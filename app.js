@@ -676,11 +676,22 @@ function photoSheet(exId,after){
 }
 
 /* ============ exercise photos (bank) ============ */
-const photoOf=ex=>PHOTOS[ex.id]||((window.PHOTO_DB&&window.EX_PHOTO&&EX_PHOTO[ex.id]&&PHOTO_DB[EX_PHOTO[ex.id]])?PHOTO_DB[EX_PHOTO[ex.id]][0]:null);
-const framesOf=ex=>{const k=window.EX_PHOTO&&EX_PHOTO[ex.id];return (k&&window.PHOTO_HD&&PHOTO_HD[k])||(k&&window.PHOTO_DB&&PHOTO_DB[k])||[]};
-const focusOf=ex=>{const k=!PHOTOS[ex.id]&&window.EX_PHOTO&&EX_PHOTO[ex.id],f=k&&window.PHOTO_FOCUS&&PHOTO_FOCUS[k];return f?` style="object-position:${f[0]}% ${f[1]}%"`:''};
+/* illustration d'un exercice : par son identifiant, sinon par son nom (exercices perso, imports) */
+const PH_STOP=new Set(['de','du','des','la','le','les','a','au','aux','en','avec','sur','et','the','with','on','to','of','machine','single','arm']);
+const phNorm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(w=>w&&!PH_STOP.has(w)).map(w=>w.length>3?w.replace(/(es|s|x)$/,''):w);
+const PH_SYN={halter:'db',haltere:'db',dumbbell:'db',barre:'barbell',poulie:'cable',vi:'cable',elevation:'raise',laterale:'lateral',lateral:'lateral',developpe:'press',presse:'press',couche:'bench',tirage:'pulldown',rowing:'row',traction:'pull',marteau:'hammer',jambe:'leg',cuisse:'leg',mollet:'calf',souleve:'deadlift',terre:'deadlift',roumain:'romanian',fente:'lunge',split:'split',ecarte:'fly',oiseau:'reverse',abducteur:'abduction',releve:'raise',dip:'dips',haussement:'shrug',epaule:'shoulder',militaire:'ohp',pectoral:'chest',triceps:'tricep',biceps:'bicep',nuque:'overhead',front:'skull',pupitre:'preacher',larry:'preacher',scott:'preacher',escalier:'stair',marche:'walk',tapis:'treadmill',bulgare:'bulgarian',assis:'seated',debout:'standing',guidee:'smith',butterfly:'pec'};
+const phTok=t=>phNorm(t).map(w=>PH_SYN[w]||w);
+let PH_IDX=null,PH_W=null;const PH_CACHE={};const PH_EQ=new Set(['db','barbell','cable','smith','ez','bar','kettlebell','bw','seated','standing']);
+const phIndex=()=>{if(PH_IDX)return PH_IDX;if(!window.EX_PHOTO)return [];PH_IDX=[];for(const e of LIB){const k=EX_PHOTO[e.id];if(k)PH_IDX.push([k,new Set(phTok(e.n))])}for(const k of new Set(Object.values(EX_PHOTO)))PH_IDX.push([k,new Set(phTok(k.replace(/^R:/,'').replace(/-/g,' ')))]);
+  const df={};for(const [,t] of PH_IDX)for(const w of t)df[w]=(df[w]||0)+1;PH_W=w=>Math.log(1+PH_IDX.length/(df[w]||1))*(PH_EQ.has(w)?.35:1);return PH_IDX};
+const phKey=ex=>{if(!ex||!window.EX_PHOTO)return null;if(EX_PHOTO[ex.id])return EX_PHOTO[ex.id];const n=ex.n||'';if(n in PH_CACHE)return PH_CACHE[n];const idx=phIndex(),q=new Set(phTok(n));let best=null,bs=0;
+  if(q.size){const sw=t=>{let x=0;for(const w of t)x+=PH_W(w);return x},sq=sw(q);for(const [k,t] of idx){let m=0;for(const w of q)if(t.has(w))m+=PH_W(w);if(!m)continue;const sc=m/Math.max(sq,sw(t));if(sc>bs+1e-9){bs=sc;best=k}}}
+  return PH_CACHE[n]=bs>=.45?best:null};
+const photoOf=ex=>{if(PHOTOS[ex.id])return PHOTOS[ex.id];const k=phKey(ex);return (k&&window.PHOTO_DB&&PHOTO_DB[k])?PHOTO_DB[k][0]:null};
+const framesOf=ex=>{const k=phKey(ex);return (k&&window.PHOTO_HD&&PHOTO_HD[k])||(k&&window.PHOTO_DB&&PHOTO_DB[k])||[]};
+const focusOf=ex=>{const k=!PHOTOS[ex.id]&&phKey(ex),f=k&&window.PHOTO_FOCUS&&PHOTO_FOCUS[k];return f?` style="object-position:${f[0]}% ${f[1]}%"`:''};
 let BOOTED=false;
-window.addEventListener('photodb',()=>{if(!BOOTED)return;if(S.active&&$('#workout').classList.contains('open'))drawWorkout();else render()});
+window.addEventListener('photodb',()=>{PH_IDX=null;for(const k in PH_CACHE)delete PH_CACHE[k];if(!BOOTED)return;if(S.active&&$('#workout').classList.contains('open'))drawWorkout();else render()});
 /* ============ biceps / triceps split ============ */
 const PICK_MUS=['Pectoraux','Dos','Épaules','Jambes','Biceps','Triceps','Abdos'];
 const MUS_IC={Pectoraux:'chest',Dos:'back',Lombaires:'back',Trapèzes:'back','Épaules':'shoulders',Deltoïdes:'shoulders',Jambes:'legs',Quadriceps:'legs',Ischios:'legs','Ischio-jambiers':'legs',Mollets:'legs',Adducteurs:'legs',Abducteurs:'glutes',Fessiers:'glutes',Biceps:'muscle','Avant-bras':'muscle',Triceps:'arms',Bras:'muscle',Abdos:'abs',Abdominaux:'abs',Obliques:'abs',Cardio:'cardio'};
@@ -1316,7 +1327,7 @@ function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.get
 /* Photo d'en-tête d'un programme : photo perso (window.PROG_PHOTOS, par mot-clé du nom) sinon illustration du 1er exercice */
 function progPhoto(r){const P=window.PROG_PHOTOS||{},n=(r.name||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
   for(const k in P){if(n.includes(k))return {src:P[k],photo:true}}
-  const ex=r.items.map(i=>getEx(i.exId)).find(Boolean),k=ex&&window.EX_PHOTO&&EX_PHOTO[ex.id],hd=(k&&window.PHOTO_HD&&PHOTO_HD[k])||[];return {src:hd[1]||hd[0]||'',photo:false}}
+  const ex=r.items.map(i=>getEx(i.exId)).find(Boolean),k=ex&&phKey(ex),hd=(k&&window.PHOTO_HD&&PHOTO_HD[k])||[];return {src:hd[1]||hd[0]||'',photo:false}}
 function nextRoutine(){const w0=mqMonday(Date.now()),last=r=>S.sessions.filter(s=>s.routineId===r.id).reduce((a,s)=>Math.max(a,s.date),0),dw=r=>S.sessions.some(s=>s.routineId===r.id&&s.date>=w0);
   return [...S.routines].filter(r=>!dw(r)).sort((a,b)=>last(a)-last(b))[0]||[...S.routines].sort((a,b)=>last(a)-last(b))[0]||null}
 
