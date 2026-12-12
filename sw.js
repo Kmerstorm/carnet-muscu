@@ -1,5 +1,5 @@
-const VERSION = 'ironlog-v26';
-const SHELL = ['./', './index.html', './photos.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './icon-maskable-512.png', './icon-core.svg', './icon-gympt.svg', './favicon-48.png'];
+const VERSION = 'ironlog-v27';
+const SHELL = ['./', './index.html', './app.js', './app.css', './fonts.css', './photos.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './icon-maskable-512.png', './icon-core.svg', './icon-gympt.svg', './favicon-48.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
@@ -24,7 +24,21 @@ self.addEventListener('fetch', e => {
     })());
     return;
   }
-  // Fonts & static files: cache first, then network (and store)
+  // Code (app.js, app.css, photos.js…): network first so every update shows up, cache when offline
+  if (url.origin === location.origin && /\.(js|css|webmanifest)$/.test(url.pathname) && !/fonts\.css$/.test(url.pathname)) {
+    e.respondWith((async () => {
+      const cache = await caches.open(VERSION);
+      try {
+        const net = await Promise.race([fetch(req, { cache: 'no-cache' }), new Promise((_, j) => setTimeout(j, 3000))]);
+        if (net && net.ok) cache.put(req, net.clone());
+        return net;
+      } catch {
+        return (await cache.match(req)) || Response.error();
+      }
+    })());
+    return;
+  }
+  // Images & fonts: cache first, then network (and store)
   if (url.origin === location.origin || url.host.endsWith('gstatic.com') || url.host.endsWith('googleapis.com')) {
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
       if (res && (res.ok || res.type === 'opaque')) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
