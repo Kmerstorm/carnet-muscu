@@ -1,4 +1,4 @@
-const VERSION = 'ironlog-v25';
+const VERSION = 'ironlog-v26';
 const SHELL = ['./', './index.html', './photos.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './icon-maskable-512.png', './icon-core.svg', './icon-gympt.svg', './favicon-48.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
