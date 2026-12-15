@@ -1,12 +1,12 @@
 const PREFIX='repush-'+new URL(self.registration.scope).pathname+'-';
-const VERSION=PREFIX+'v38.1-20261215';
+const VERSION=PREFIX+'v38.2-20261215';
 const HOME='./index.html';
 const EXTRA=['./icon-192.png','./icon-512.png','./manifest.webmanifest','./confidentialite.html'];
 const full=k=>new URL(k,self.registration.scope).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(VERSION);
  const r=await fetch(full(HOME),{cache:'reload'});
- if(!r.ok||r.redirected||!(await r.clone().text()).includes('data-repush="38.1"'))throw Error('Mise à jour REPUSH incomplète');
+ if(!r.ok||r.redirected||!(await r.clone().text()).includes('data-repush="38.2"'))throw Error('Mise à jour REPUSH incomplète');
  await c.put(HOME,r);
  await self.skipWaiting();
 })()));
