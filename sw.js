@@ -1,12 +1,12 @@
 const PREFIX='repush-'+new URL(self.registration.scope).pathname+'-';
-const VERSION=PREFIX+'v38-20261215';
+const VERSION=PREFIX+'v38.1-20261215';
 const HOME='./index.html';
-const EXTRA=['./visuels37.js','./icon-192.png','./icon-512.png','./manifest.webmanifest','./confidentialite.html'];
+const EXTRA=['./icon-192.png','./icon-512.png','./manifest.webmanifest','./confidentialite.html'];
 const full=k=>new URL(k,self.registration.scope).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(VERSION);
  const r=await fetch(full(HOME),{cache:'reload'});
- if(!r.ok||r.redirected||!(await r.clone().text()).includes('data-repush="38"'))throw Error('Mise à jour REPUSH incomplète');
+ if(!r.ok||r.redirected||!(await r.clone().text()).includes('data-repush="38.1"'))throw Error('Mise à jour REPUSH incomplète');
  await c.put(HOME,r);
  await self.skipWaiting();
 })()));
@@ -14,7 +14,7 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
  await self.clients.claim();
  for(const k of await caches.keys())if(k.startsWith(PREFIX)&&k!==VERSION)await caches.delete(k);
  const c=await caches.open(VERSION);
- await Promise.allSettled(EXTRA.filter(k=>k!=='./visuels37.js').map(k=>c.add(k)));
+ await Promise.allSettled(EXTRA.map(k=>c.add(k)));
 })()));
 self.addEventListener('fetch',e=>{
  const req=e.request;
@@ -28,7 +28,7 @@ self.addEventListener('fetch',e=>{
      const hit=await c.match(req)
      if(hit)return hit
      const res=await fetch(req)
-     if(res.ok&&!res.redirected&&res.status===200)await c.put(req,res.clone()).catch(()=>{})
+     if(res.ok&&!res.redirected&&res.status===200&&/javascript/i.test(res.headers.get('content-type')||''))await c.put(req,res.clone()).catch(()=>{})
      return res
     })())
    }
