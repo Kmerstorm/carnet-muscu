@@ -1,12 +1,12 @@
 const PREFIX='repush-'+new URL(self.registration.scope).pathname+'-';
-const VERSION=PREFIX+'v35-20261215';
+const VERSION=PREFIX+'v38-20261215';
 const HOME='./index.html';
-const EXTRA=['./visuels35.js','./icon-192.png','./icon-512.png','./manifest.webmanifest','./confidentialite.html'];
+const EXTRA=['./visuels37.js','./icon-192.png','./icon-512.png','./manifest.webmanifest','./confidentialite.html'];
 const full=k=>new URL(k,self.registration.scope).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(VERSION);
  const r=await fetch(full(HOME),{cache:'reload'});
- if(!r.ok||r.redirected||!(await r.clone().text()).includes('data-repush="35"'))throw Error('Mise à jour REPUSH incomplète');
+ if(!r.ok||r.redirected||!(await r.clone().text()).includes('data-repush="38"'))throw Error('Mise à jour REPUSH incomplète');
  await c.put(HOME,r);
  await self.skipWaiting();
 })()));
@@ -14,14 +14,26 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
  await self.clients.claim();
  for(const k of await caches.keys())if(k.startsWith(PREFIX)&&k!==VERSION)await caches.delete(k);
  const c=await caches.open(VERSION);
- await Promise.allSettled(EXTRA.filter(k=>k!=='./visuels35.js').map(k=>c.add(k)));
+ await Promise.allSettled(EXTRA.filter(k=>k!=='./visuels37.js').map(k=>c.add(k)));
 })()));
 self.addEventListener('fetch',e=>{
  const req=e.request;
  if(req.method!=='GET')return;
  const u=new URL(req.url);u.search='';u.hash='';
  const key=(u.href===full('./')||u.href===full(HOME))?HOME:EXTRA.find(k=>u.href===full(k));
- if(!key)return;
+ if(!key){
+   if(u.href.startsWith(full('./media37/'))&&/\/[ld][tabv][0-9]+\.js$/.test(u.pathname)){
+    e.respondWith((async()=>{
+     const c=await caches.open(VERSION)
+     const hit=await c.match(req)
+     if(hit)return hit
+     const res=await fetch(req)
+     if(res.ok&&!res.redirected&&res.status===200)await c.put(req,res.clone()).catch(()=>{})
+     return res
+    })())
+   }
+   return
+ }
  e.respondWith((async()=>{
    const c=await caches.open(VERSION);
    const saved=await c.match(key);
