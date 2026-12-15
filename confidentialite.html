@@ -1,12 +1,6 @@
-<!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Iron Log — confidentialité</title>
-<style>body{font:16px/1.55 system-ui,-apple-system,sans-serif;max-width:640px;margin:0 auto;padding:28px 20px;background:#050505;color:#eee}h1{font-size:26px}h2{font-size:18px;margin-top:28px}a{color:#fff}</style></head>
-<body>
-<h1>Confidentialité — Iron Log</h1>
-<p>Iron Log est un carnet de musculation personnel. Il n’a ni compte, ni serveur, ni publicité, ni outil de mesure d’audience.</p>
-<h2>Tes séances</h2>
-<p>Tes séances, programmes et mesures restent enregistrés sur ton téléphone. Ils n’en sortent que si tu exportes toi-même une sauvegarde.</p>
-<h2>Données de santé (version Android)</h2>
-<p>Si tu connectes Health Connect, Iron Log lit uniquement tes pas, tes calories brûlées et tes calories mangées du jour et des 7 derniers jours, pour les afficher sur l’écran d’accueil. Ces données ne sont ni modifiées, ni copiées ailleurs, ni partagées. Tu peux retirer l’autorisation à tout moment dans Health Connect ou dans Réglages → Applis connectées.</p>
-</body></html>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>REPUSH · Confidentialité / Privacy</title>
+<style>body{color-scheme:dark;font:16px/1.6 system-ui;max-width:620px;margin:auto;padding:28px 20px;background:#101014;color:white}h2{font-size:20px;margin-top:24px}button{background:#282830;color:white;font:inherit;border:none;border-radius:22px;padding:9px 16px}button[aria-pressed=true]{background:white;color:black}</style></head>
+<body><button onclick="show('fr')">Français</button> <button onclick="show('en')">English</button>
+<section lang="fr"><h1>REPUSH · Confidentialité</h1><p>REPUSH est un carnet de musculation sans compte REPUSH, publicité ni outil de mesure d’audience.</p><h2>Tes séances</h2><p>La version web conserve tes séances, programmes, photos personnelles et mesures sur ton appareil. Si tu exportes ou partages une sauvegarde, tu choisis où l’envoyer.</p><h2>Trainer</h2><p>Si tu actives le coach avec ta clé API, la clé reste enregistrée sur ton appareil. Lorsque tu lui écris, le navigateur envoie directement à Anthropic ta demande, le contexte d’entraînement et la clé nécessaire à l’authentification.</p><h2>Health Connect sur Android</h2><p>Avec ton autorisation, l’application Android lit tes pas et les calories brûlées et consommées du jour et des sept derniers jours. Tu peux retirer l’accès dans Health Connect ou dans les réglages des applis connectées.</p></section>
+<section lang="en" hidden><h1>REPUSH · Privacy</h1><p>REPUSH is a workout log with no REPUSH account, advertising or analytics.</p><h2>Your workouts</h2><p>The web app stores workouts, programs, personal photos and measurements on your device. You choose where to send exported or shared backups.</p><h2>Trainer</h2><p>If you enable Trainer with your API key, the key is stored on your device. When you send a message, the browser sends your request, training context and authentication key directly to Anthropic.</p><h2>Health Connect on Android</h2><p>With your permission, the Android app reads steps and calories burned and consumed for today and the previous seven days. You can revoke access through Health Connect or connected app settings.</p></section>
+<script>function show(l){document.documentElement.lang=l;document.querySelectorAll('section').forEach(x=>x.hidden=x.lang!==l);document.querySelectorAll('button').forEach((x,i)=>x.setAttribute('aria-pressed',l===(i?'en':'fr')))}show(localStorage.getItem('repush.lang')==='en'?'en':'fr')</script></body></html>
