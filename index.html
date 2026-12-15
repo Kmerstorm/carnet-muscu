@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-skin="core" data-repush="38.2">
+<html lang="fr" data-skin="core" data-repush="38.1">
 <head>
 <script>/* thème mémorisé appliqué avant le premier rendu (aucun flash) */
 (function(){var k='core';try{k=localStorage.getItem('ironlog.skin')||'core'}catch(e){}if(k!=='gympt')k='core';var d=document.documentElement;d.setAttribute('data-skin',k);d.style.background=k==='core'?'#09090b':'#f1f3f8';window.__IL_SKIN=k})();</script>
@@ -4140,7 +4140,7 @@ customElements.define('rp-thumb',class extends HTMLElement{
  async show37(){
   const id=this.dataset.ex37,theme=theme37()
   try{
-   const url=fastImage(await resource37(id,'a',theme))
+   const url=fastImage(await resource37(id,this.classList.contains('groupimg')?'a':'t',theme))
    if(!this.isConnected||theme!==theme37())return
    this.style.setProperty('--shot37','url("'+url+'")')
    this.dataset.ready='yes'
