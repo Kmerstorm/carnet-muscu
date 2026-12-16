@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-skin="core" data-repush="41">
+<html lang="fr" data-skin="core" data-repush="42">
 <head>
 <script>/* thème mémorisé appliqué avant le premier rendu (aucun flash) */
 (function(){var k='core';try{k=localStorage.getItem('ironlog.skin')||'core'}catch(e){}if(k!=='gympt')k='core';var d=document.documentElement;d.setAttribute('data-skin',k);d.style.background=k==='core'?'#09090b':'#f1f3f8';window.__IL_SKIN=k})();</script>
@@ -4706,13 +4706,10 @@ const presets41=[
  [3,['Jambes','Legs'],'3squat 3rdl 3leg_press 2leg_ext 3seated_leg_curl 3calf'],
  [4,['Épaules et abdos','Shoulders and abs'],'3db_press 3cable_lateral 3rear_delt 2shrug 3cable_crunch'],
  [5,['Bras','Arms'],'3close_grip 3curl 3pushdown 3hammer 2skull 2preacher']]},
- {name:'Push / Pull / Legs',photo:'bench',level:['Avancé','Advanced'],desc:['Deux cycles de poussée, tirage et jambes. À réserver aux pratiquants habitués à six séances.','Two push, pull and leg cycles. For lifters already used to training six days a week.'],source:['StrengthLog · PPL','https://www.strengthlog.com/push-pull-legs-split/'],days:[
- [0,'Push A','3bench! 3incline_db 2db_press 3lateral 3pushdown'],
- [1,'Pull A','3lat_pulldown 3row 2seated_row 2rear_delt 3curl'],
- [2,['Jambes A','Legs A'],'3squat! 3rdl 2leg_ext 3seated_leg_curl 3calf 2cable_crunch'],
- [3,'Push B','3incline_bench 3ap_95155308 2cable_fly 3cable_lateral 3skull'],
- [4,'Pull B','3seated_row 3lat_pulldown 2pullover 3face_pull 3hammer'],
- [5,['Jambes B','Legs B'],'3leg_press 3hip_thrust 2bulgarian 3leg_curl 3calf 2cable_crunch']]}
+ {name:'Push / Pull / Legs',savedNames:['PPL · 3 jours','PPL · 3 days'],photo:'bench',level:['Intermédiaire','Intermediate'],desc:['Une séance de poussée, une de tirage et une pour les jambes. Laisse un jour de repos entre les séances.','One push, one pull and one leg session. Leave a rest day between workouts.'],source:['StrengthLog · PPL','https://www.strengthlog.com/push-pull-legs-split/'],days:[
+ [0,'Push','3bench! 3incline_db 2db_press 3lateral 3pushdown'],
+ [2,'Pull','3lat_pulldown 3row 2seated_row 2rear_delt 3curl'],
+ [4,['Jambes','Legs'],'3squat! 3rdl 2leg_ext 3seated_leg_curl 3calf 2cable_crunch']]}
 ]
 const local41=v=>Array.isArray(v)?v[eng29?1:0]:v
 const day41=i=>(eng29?['Mon','Tue','Wed','Thu','Fri','Sat','Sun']:['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'])[i]
@@ -4725,7 +4722,7 @@ function items41(spec){
 }
 function models41(i=-1){
  const p=presets41[i],b=planBook(),t=l40
- const existing=p&&[b,...b.others].find(x=>x.name.toLowerCase()===p.name.toLowerCase())
+ const existing=p&&[b,...b.others].find(x=>(p.savedNames||[p.name]).some(n=>x.name.toLowerCase()===n.toLowerCase()))
  const header=`<div class="top41"><button class="icon-btn" onclick="${p?'models41()':'plans()'}" aria-label="${t('Retour','Back')}">${ic('chevron-left',21)}</button><strong>REPUSH</strong><button class="icon-btn" onclick="closeModal()" aria-label="${t('Fermer','Close')}">${ic('close',19)}</button></div>`
  const title=t('Programmes prêts à suivre','Ready-made plans')
  const meta=x=>(x.name==='Push / Pull / Legs'?'PPL · ':'')+local41(x.level)+' · '+x.days.length+t(' j / semaine',' days / week')
@@ -4745,7 +4742,7 @@ function models41(i=-1){
   if(!p)return
   $('#use41',sh).onclick=()=>{
    if(existing)return plans()
-   const fresh={name:p.name,routines:p.days.map(([day,name,spec])=>({id:uid(),name:local41(name),items:items41(spec)}))}
+   const fresh={name:local41(p.savedNames||p.name),routines:p.days.map(([day,name,spec])=>({id:uid(),name:local41(name),items:items41(spec)}))}
    if(S.active){b.others.push(fresh);Store.saveMeta();plans()}else activatePlan(fresh)
   }
  })
