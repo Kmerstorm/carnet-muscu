@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-skin="core" data-repush="44">
+<html lang="fr" data-skin="core" data-repush="45">
 <head>
 <script>/* thème mémorisé appliqué avant le premier rendu (aucun flash) */
 (function(){var k='core';try{k=localStorage.getItem('ironlog.skin')||'core'}catch(e){}if(k!=='gympt')k='core';var d=document.documentElement;d.setAttribute('data-skin',k);d.style.background=k==='core'?'#09090b':'#f1f3f8';window.__IL_SKIN=k})();</script>
@@ -7497,7 +7497,7 @@ let wakeLock=null;
 async function keepAwake(on){try{if(on&&S.settings.wake&&'wakeLock' in navigator&&!wakeLock&&document.visibilityState==='visible'){wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null})}else if(!on&&wakeLock){await wakeLock.release();wakeLock=null}}catch(e){wakeLock=null}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(S.active&&$('#workout').classList.contains('open'))keepAwake(true);if(rest.iv){tickRest();if(rest.iv&&S.active)restBig(true)}}});
 
-const support44=''
+const support44='repush-support@gmail.com'
 const oldKey44=PROF==='main'?'palier.apikey':'palier.apikey.'+PROF
 function privacy44(){
  const t=t43
@@ -7535,17 +7535,23 @@ async function erase44(){
 function feedback44(){
  const t=t43
  openModal(`<div class="vault43 privacy44"><h3>${t('Aide et suggestions','Help and feedback')}</h3>
- <p>${support44?support44:t('Choisis le destinataire dans le menu de partage. Rien ne part automatiquement.','Choose the recipient in the share menu. Nothing is sent automatically.')}</p>
+ <p style="overflow-wrap:anywhere;user-select:text">${support44}</p>
  <label>${t('Sujet','Topic')}<select id="topic44">${[t('Signaler un bug','Report a bug'),t('Proposer une idée','Suggest a feature'),t('Demander un exercice','Request an exercise'),t('Confidentialité','Privacy')].map(x=>`<option>${x}</option>`).join('')}</select></label>
  <label>${t('Message','Message')}<textarea id="msg44" maxlength="1200" rows="5" placeholder="${t('Que souhaitais-tu faire ? Que s’est-il passé ?','What did you expect? What happened?')}"></textarea></label>
- <p>${t('Ne joins ni coordonnées ni données de santé. Seuls le sujet, le message et la version de REPUSH sont inclus.','Leave out contact and health details. Only the topic, message and REPUSH version are included.')}</p>
- <button id="send44" class="btn pri block">${support44?t('Préparer le mail','Draft email'):navigator.share?t('Partager…','Share…'):t('Copier le message','Copy message')}</button>
- <button class="btn block" onclick="closeModal()">${t('Annuler','Cancel')}</button></div>`,sh=>{
+ <p>${t('Vérifie le brouillon dans ta messagerie avant l’envoi. Le support verra ton adresse e-mail. Aucun carnet joint. Évite les données de santé.','Review the draft in your email app before sending. Support will see your email address. No log is attached. Leave out health details.')}</p>
+ <button id="send44" class="btn pri block">${t('Préparer l’e-mail','Draft email')}</button>
+ <button id="copy45" class="btn block">${t('Copier le message','Copy message')}</button>
+ <button class="btn block" onclick="closeModal()">${t('Fermer','Close')}</button></div>`,sh=>{
  const input=sh.querySelector('#msg44')
- sh.querySelector('#send44').onclick=async()=>{
- if(!input.value.trim()){input.focus();return}
- const text='REPUSH '+document.documentElement.dataset.repush+' · '+sh.querySelector('#topic44').value+'\n'+input.value.trim()
- if(support44){location.href='mailto:'+support44+'?subject='+encodeURIComponent(text.split('\n')[0])+'&body='+encodeURIComponent(input.value.trim());return}try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);toast(t('Copié. Colle le message dans ta messagerie.','Copied. Paste into your messaging app.'))}}catch(e){if(e.name!=='AbortError'){input.select();toast(t('Copie le texte sélectionné','Copy selected text'))}}
+ const subject=()=>'REPUSH '+document.documentElement.dataset.repush+' · '+sh.querySelector('#topic44').value
+ sh.querySelector('#send44').onclick=()=>{
+  if(!input.value.trim()){input.focus();return}
+  location.href='mailto:'+support44+'?subject='+encodeURIComponent(subject())+'&body='+encodeURIComponent(input.value.trim().replace(/\r?\n/g,'\r\n'))
+ }
+ sh.querySelector('#copy45').onclick=async()=>{
+  if(!input.value.trim()){input.focus();return}
+  try{await navigator.clipboard.writeText(subject()+'\n'+input.value.trim());toast(t('Message copié','Message copied'))}
+  catch{input.focus();input.select();toast(t('Copie le texte sélectionné','Copy selected text'))}
  }
  })
 }
