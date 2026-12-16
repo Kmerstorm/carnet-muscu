@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-skin="core" data-repush="43">
+<html lang="fr" data-skin="core" data-repush="44">
 <head>
 <script>/* thème mémorisé appliqué avant le premier rendu (aucun flash) */
 (function(){var k='core';try{k=localStorage.getItem('ironlog.skin')||'core'}catch(e){}if(k!=='gympt')k='core';var d=document.documentElement;d.setAttribute('data-skin',k);d.style.background=k==='core'?'#09090b':'#f1f3f8';window.__IL_SKIN=k})();</script>
@@ -3680,7 +3680,7 @@ html[data-skin] body #app .trk+.mq-tabs:has([data-id=analyse]) button{width:auto
 #sheet .vault43 .alt43>span{display:grid;gap:3px}
 #sheet .vault43 .alt43 small{color:inherit;opacity:.9}
 .insights43 .map43 p,.insights43 p{opacity:.89}
-</style></head>
+</style><style>.privacy44 :is(textarea,select){display:block;width:100%;margin:7px 0 15px;padding:12px;border-radius:16px;background:var(--s1);color:inherit;font:inherit;border:1px solid #8886}.privacy44 label{display:block;text-align:left}.privacy44 a{color:inherit}</style></head>
 <body><button id="rpIntro" aria-label="Passer l’animation REPUSH" hidden><span class="rp-lock"><svg xmlns="http://www.w3.org/2000/svg" class="rp-arm" aria-hidden="true" viewBox="-56 -56 112 112"><g color="currentColor" fill="currentColor" opacity="1"><g transform="rotate(0 -32 21)"><path d="M-46 17Q-44 -8 -29 -35L-18 -44L1 -38L4 -25L-5 -19L-16 -23L-21 -12L-21 7L-29 17L-23 26L-38 25Z"/></g><path d="M-46 17Q-46 33 -12 39Q14 45 39 28L46 8L35 11Q29 19 16 22Q27 14 29 4Q13 -16 -12 5L-25 16L-32 12Z"/><g transform="translate(0 10) scale(1 1) translate(0 -10)"><path d="M-16 0Q-7 -16 10 -16Q24 -16 33 -3L43 -7L46 8L32 16L23 5Q8 -8 -16 0Z"/></g></g></svg><svg xmlns="http://www.w3.org/2000/svg" class="rp-name" aria-hidden="true" viewBox="-145 -29 290 58"><g fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="round" transform="scale(1.45) translate(-95 -17) skewX(-6)"><path transform="translate(0)" d="M4 34V4H16Q24 4 24 12Q24 20 16 20H4M15 20L25 34"/><path transform="translate(33)" d="M25 4H4V30H25M4 17H22"/><path transform="translate(62)" d="M4 34V4H15Q24 4 24 13Q24 22 15 22H4"/><path transform="translate(94)" d="M4 0V20Q4 30 14 30Q24 30 24 20V0"/><path transform="translate(126)" d="M24 11Q24 4 14 4Q4 4 4 11C4 20 24 14 24 23Q24 30 14 30Q4 30 4 23"/><path transform="translate(158)" d="M4 0V34M24 0V34M4 17H24"/></g></svg><span class="rp-line"></span></span></button>
 <script>window.ilReady=()=>{document.documentElement.style.background='';if(window.IL_FRESH)welcomeSheet()}</script>
 <div class="app" id="app"><div class="loading">Chargement…</div></div>
@@ -4319,7 +4319,7 @@ function picto(ex,cls='pic'){
   return anatCache[key]=svg;
 }
 
-let IS_PWA=!(window.claude&&typeof window.claude.use==='function');
+let IS_PWA=true;
 let DATA_TXT=IS_PWA?'Enregistrées sur ce téléphone uniquement. Sauvegarde de temps en temps (Fichiers, Drive…) pour ne rien perdre.':'Enregistrées sur ton compte Claude et synchronisées entre tes appareils.';
 /* ============ state ============ */
 const DEF_SETTINGS={theme:'light',goal:4,bw:80,rest:120,incBarbell:2.5,incDumbbell:2,incMachine:5,incCable:2.5,incBw:2.5,img:'illu',ui:'compact',rpe:false,sound:true,wake:true,notif:false};
@@ -4586,7 +4586,6 @@ function applyShared(){if(S.settings.localPrefs43)return;S.settings.localPrefs43
 const Store={mode:'local',col:null,chains:{},timers:{},
   async init(){
     let db=null,user=null;
-    try{ if(window.claude&&typeof claude.use==='function'){ [db,user]=await timeout(Promise.all([claude.use('db'),claude.use('user')]),11000); } }catch(e){}
     if(db&&user){ IS_PWA=false;DATA_TXT='Enregistrées sur ton compte Claude et synchronisées entre tes appareils.'; try{ const id=await user.id(); if(id) this.col=db.collection('data/users/'+id); }catch(e){} }
     const local=readLocal();
     if(this.col){
@@ -4637,7 +4636,7 @@ const Store={mode:'local',col:null,chains:{},timers:{},
 /* ============ photos ============ */
 const PHOTOS={};
 const photoPrefix43=PROF==='main'?'':PROF+':'
-async function purge43(id){
+async function purge43(id,strict=false){
  try{
   await vault43(()=>null,id)
   const db=await Photos.openIdb()
@@ -4648,7 +4647,7 @@ async function purge43(id){
     c.continue()}
    tx.oncomplete=ok;tx.onabort=no
   })
- }catch{toast(t43('Vérifie les copies locales','Check local copies'))}
+ }catch(err){if(strict)throw err;toast(t43('Vérifie les copies locales','Check local copies'))}
 }
 const Photos={idb:null,
   openIdb(){if(this.idb)return this.idb;return this.idb=new Promise((res,rej)=>{const r=indexedDB.open('palier-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
@@ -6015,6 +6014,8 @@ function userHeader40(p,name,ss,goal,wk,gl,R,reg){
  <section class="card40"><div class="line40"><h2>${l40('Objectif de la semaine','Weekly goal')}</h2><b>${wk} / ${goal}</b></div>
  <div class="progress40">${Array.from({length:Math.min(goal,14)},(_,i)=>`<i class="${i<wk?'filled':''}"></i>`).join('')}</div>
  <a href="#charges" class="link40">${ic('dumbbell',20)}${l40('Programmes de charge','Load plans')}${ic('chevron-right',17)}</a>
+<button class="link40" onclick="privacy44()">${ic('shield',20)}${t43('Confidentialité et données','Privacy and data')}${ic('chevron-right',17)}</button>
+<button class="link40" onclick="feedback44()">${ic('chat',20)}${t43('Aide et suggestions','Help and feedback')}${ic('chevron-right',17)}</button>
  <button class="link40" onclick="vaultSheet43()">${ic('shield',20)}${t43('Sauvegardes et transfert','Backups and transfer')}${ic('chevron-right',17)}</button>
  <a href="#corps" class="link40">${ic('body',20)}${l40('Mensurations','Measurements')}${ic('chevron-right',17)}</a></section>
  <section class="card40 people40"><h2>${l40('Profils sur cet appareil','Profiles on this device')}</h2>${profileRows40()}</section>`
@@ -6195,12 +6196,12 @@ function workBackdrop40(){
 
 
 function welcomeSheet(){if(S.active)return;
-  openModal(`<div class="wel-h">Bienvenue sur REPUSH</div>${lang29()}<p class="muted" style="font-size:14px;margin:0 0 14px">Ton carnet d’entraînement, rien qu’à toi sur ce téléphone.</p>
-   <label class="lbl">Ton prénom</label><input id="wlN" placeholder="Ex. Marine" autocomplete="off">
+  openModal(`<div class="wel-h">Bienvenue sur REPUSH</div>${lang29()}<p class="muted" style="font-size:14px;margin:0 0 14px">${t43('Sans compte. Les profils de cet appareil sont accessibles à ses utilisateurs.','No account. Anyone using this device can open its profiles.')} <a href="./confidentialite.html" target="_blank" rel="noopener">${t43('Confidentialité','Privacy')}</a></p>
+   <label class="lbl">${t43('Pseudo (facultatif)','Nickname (optional)')}</label><input id="wlN" placeholder="Ex. Marine" autocomplete="off">
    <button class="btn pri block" id="wlOk" style="margin-top:16px">Commencer</button>
    <button class="link" id="wlImp" style="display:block;margin:14px auto 0">J’ai une sauvegarde à importer</button>`,
-  sh=>{const go=()=>{const n=$('#wlN',sh).value.trim();if(!n){toast('Indique ton prénom');return}const l=Prof.list();const me=l.find(p=>p.id==='main')||{id:'main',c:'#6210F9'};me.name=n;if(!l.some(p=>p.id==='main'))l.unshift(me);if(!Prof.save(l))return;S.settings._welcomed=1;
-      if(/marine/i.test(n)&&!S.routines.length){try{addPack(0)}catch(e){}}Store.saveMeta();closeModal();render();toast('✓ Profil créé')};
+  sh=>{const go=()=>{const n=$('#wlN',sh).value.trim()||t43('Moi','Me');const l=Prof.list();const me=l.find(p=>p.id==='main')||{id:'main',c:'#6210F9'};me.name=n;if(!l.some(p=>p.id==='main'))l.unshift(me);if(!Prof.save(l))return;S.settings._welcomed=1;
+Store.saveMeta();closeModal();render();toast('✓ Profil créé')};
     $('#wlOk',sh).onclick=go;$('#wlN',sh).onkeydown=e=>{if(e.key==='Enter')go()};
     $('#wlImp',sh).onclick=()=>{S.settings._welcomed=1;Store.saveMeta();closeModal();setTimeout(()=>{const b=document.createElement('button');b.dataset.a='import';b.style.display='none';$('#app').appendChild(b);b.click();b.remove()},380)}})}
 function profileAdd(){const L=Prof.list();
@@ -6743,7 +6744,7 @@ function vSettings(){
     ${NOTIF_OK?sw('notif',l40('Notification de fin de repos','Notify me when rest ends'),Notification.permission==='denied'?l40('Bloquée dans les réglages Android','Blocked in Android settings'):''):''}
     ${sw('rpe',ic('fire',18,'ri')+'Saisir le RPE','')}
   </div>
-  ${IS_PWA?`<h2>${ic('cardio',16,'hi')}Trainer</h2><div class="card"><div class="faint" style="font-size:12.5px;margin-bottom:8px">Clé API Anthropic (console.anthropic.com). Gardée uniquement sur ce téléphone.</div><input type="password" id="apiKey" placeholder="sk-ant-…" value="${esc(getKey())}" autocomplete="off"></div>`:''}
+<button class="link40" onclick="privacy44()">${ic('shield',20)}${t43('Confidentialité et données','Privacy and data')}${ic('chevron-right',17)}</button>
   <h2>${ic('plus',16,'hi')}Incréments (kg)</h2>
   <div class="card" style="padding:4px 16px">${nf('incBarbell','Barre')}${nf('incDumbbell','Haltères')}${nf('incMachine','Machine')}${nf('incCable','Poulie')}${nf('incBw','Lest')}<div class="set-row"><div>Disques dispo</div><input id="platesIn" value="${esc(S.settings.plates||'25,20,15,10,5,2.5,1.25')}" style="width:170px"></div></div>
   <h2>${ic('plates',16,'hi')}Disques disponibles</h2>
@@ -6877,7 +6878,7 @@ function drawWorkout(){
   clearTimeout(autoNext32);actSet=null;
   $('#workout').innerHTML=`<div aria-hidden="true" class="back32"></div><div class="wk-head"><div class="in"><button class="icon-btn" data-w="min" aria-label="Réduire">${ic('chevron-down',22)}</button>
     <div class="grow"><div class="wk-wrap" data-value="${esc(A.name)}"><textarea rows="1" class="wk-name" aria-label="Nom de la séance" data-w="name" oninput="this.parentNode.dataset.value=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}">${esc(A.name)}</textarea></div><div class="wk-time num" id="wkTime">${A.past?'Séance passée · '+fdate(A.start):fdur((Date.now()-A.start)/1000)}</div></div>
-    <button class="icon-btn" data-w="wall" aria-label="Fond d’écran">${ic('wall',20)}</button><button class="icon-btn" data-w="trainer"  aria-label="Trainer" style="background:var(--s1);color:var(--blue)">${ic('chat',21)}</button><button class="btn pri" data-w="finish">Terminer</button></div></div>
+    <button class="icon-btn" data-w="wall" aria-label="Fond d’écran">${ic('wall',20)}</button><button class="icon-btn" data-w="trainer"  aria-label="${t43('Aide et suggestions','Help and feedback')}" style="background:var(--s1);color:var(--blue)">${ic('chat',21)}</button><button class="btn pri" data-w="finish">Terminer</button></div></div>
     <div id="itinerary"></div><div class="tabs" id="wkTabs"></div>
     <div class="slider" id="wkSlider"></div>`;
   workBackdrop40();showGroup32(null,false);
@@ -7132,7 +7133,7 @@ $('#workout').addEventListener('click',async e=>{
     if(a==='addEx'){addWorkoutMove32();return}
     if(a==='cancel'){if(await ask('Abandonner cette séance ? Rien ne sera enregistré.','Abandonner',true)){S.active=null;Store.saveActive();closeWorkout()}return}
     if(a==='finish'){finishWorkout();return}
-    if(a==='trainer'){openTrainer();return}
+    if(a==='trainer'){feedback44();return}
     return;
   }
   const t=e.target.closest('[data-x]');if(!t)return;
@@ -7496,105 +7497,58 @@ let wakeLock=null;
 async function keepAwake(on){try{if(on&&S.settings.wake&&'wakeLock' in navigator&&!wakeLock&&document.visibilityState==='visible'){wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null})}else if(!on&&wakeLock){await wakeLock.release();wakeLock=null}}catch(e){wakeLock=null}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(S.active&&$('#workout').classList.contains('open'))keepAwake(true);if(rest.iv){tickRest();if(rest.iv&&S.active)restBig(true)}}});
 
-/* ============ trainer chat ============ */
-const KEY_LS=PROF==='main'?'palier.apikey':'palier.apikey.'+PROF;
-const getKey=()=>{try{return localStorage.getItem(KEY_LS)||''}catch(e){return ''}};
-const setKey=v=>{try{v?localStorage.setItem(KEY_LS,v):localStorage.removeItem(KEY_LS)}catch(e){}};
-let SAMPLE;
-async function getSample(){if(SAMPLE!==undefined)return SAMPLE;try{SAMPLE=(window.claude&&typeof claude.use==='function')?await timeout(claude.use('sample'),11000):null}catch(e){SAMPLE=null}return SAMPLE}
-const TRAINER_RULES=`Tu es le coach de musculation de l'utilisateur, dans son appli de suivi « REPUSH ». Il est à la salle, en pleine séance, et t'écrit entre deux séries depuis son téléphone.
-Règles :
-- ${eng29?'Respond in English in 1–3 short sentences.':'Réponds en français, tutoiement, 1 à 3 phrases courtes.'} Direct et concret, pas de blabla.
-- Base-toi sur l'ÉTAT DE LA SÉANCE fourni (séries faites, prévues, historique, conseil du coach automatique).
-- S'il n'arrive pas à faire les reps : baisse la charge des séries restantes (≈5-10 %, sur une charge qu'il a déjà utilisée si possible) ou réduis les reps cibles ; s'il est épuisé, réduis le nombre de séries. Si c'est trop facile : monte la charge.
-- Machine/matériel indisponible : propose un remplacement pris UNIQUEMENT dans la liste "remplacements possibles" de l'exercice.
-- Douleur articulaire ou vive : dis-lui d'arrêter cet exercice, propose une alternative plus douce ou de passer à la suite ; si douleur forte ou inhabituelle, conseille de consulter. Ne pose pas de diagnostic.
-- Si tu proposes des modifications, termine ta réponse par UN bloc \`\`\`json avec {"actions":[...]} :
-  {"type":"load","ex":"<uid>","kg":nombre,"reps":nombre}  → charge/reps des séries restantes de l'exercice
-  {"type":"sets","ex":"<uid>","count":nombre}  → nombre total de séries de travail de l'exercice
-  {"type":"rest","ex":"<uid>","sec":nombre}  → temps de repos
-  {"type":"swap","ex":"<uid>","to":"<id exercice>"}  → remplacer l'exercice
-  N'utilise que les uid et id fournis. Pas de bloc json si rien ne change.`;
-function trainerContext(){
-  const A=S.active;if(!A)return '';
-  const cur=A.exercises.find(e=>e.sets.some(s=>!s.done&&!s.warm));
-  const lines=[`Séance « ${A.name} », démarrée il y a ${fdur((Date.now()-A.start)/1000)}. Poids de corps ${fmt(S.settings.bw)} kg.`,cur?`Exercice en cours probable : ${getEx(cur.exId).n} (uid ${cur.uid}).`:'Toutes les séries sont faites.'];
-  for(const e of A.exercises){const ex=getEx(e.exId),r=recOf(e);
-    const sets=e.sets.map((s,i)=>`${s.warm?'É':''}${i+1}:${s.done?`fait ${fmt(s.kg)}kg×${s.reps}${s.rpe?' @'+fmt(s.rpe):''}`:`prévu ${fmt(s.kg??r.w)}kg×${s.reps??r.reps}`}`).join(' | ');
-    const alts=allEx().filter(x=>x.id!==ex.id&&x.m===ex.m&&x.iso===ex.iso).sort((a,b)=>(histFor(b.id).length>0)-(histFor(a.id).length>0)).slice(0,10).map(x=>`${x.id}=${x.n}`).join('; ');
-    lines.push(`\n• ${ex.n} [uid ${e.uid}] ${KINDS[ex.k]}${ex.k==='bw'?' (kg = lest)':''}, fourchette ${e.min}-${e.max} reps, repos ${e.rest}s.\n  Séries : ${sets}\n  Conseil auto : ${r.w!=null?`${fmt(r.w)}kg×${r.reps}`:'aucun historique'}. Dernière fois : ${r.last?setsStr(r.last.sets)+' ('+fshort(r.last.date)+')':'—'}. Charges déjà utilisées : ${knownLoads(e.exId).slice(-8).map(fmt).join(', ')||'—'}.\n  Remplacements possibles : ${alts||'—'}`);}
-  return lines.join('\n');
+const support44=''
+const oldKey44=PROF==='main'?'palier.apikey':'palier.apikey.'+PROF
+function privacy44(){
+ const t=t43
+ let key=false
+ try{key=!!localStorage.getItem(oldKey44)}catch{}
+ openModal(`<div class="vault43 privacy44"><h3>${t('Tes données','Your data')}</h3>
+ <p>${t('Ton carnet reste sur cet appareil. Les autres personnes qui y ont accès peuvent ouvrir tes profils. Les copies locales disparaissent si tu effaces les données du site.','Your log stays on this device. People with access to it can open your profiles. Clearing site data removes local backups.')}</p>
+ <button class="btn pri block" onclick="vaultSheet43()">${t('Sauvegarder ou transférer','Back up or transfer')}</button>
+ <a class="link40" href="./confidentialite.html" target="_blank" rel="noopener">${t('Politique de confidentialité','Privacy policy')} ↗</a>
+ <button class="link40" onclick="feedback44()">${t('Aide et suggestions','Help and feedback')} ${ic('chevron-right',18)}</button>
+ ${key?`<p>${t('Trainer est en pause. Une ancienne clé API est encore enregistrée localement.','Trainer is paused. An old API key is still stored locally.')}</p><button id="forget44" class="btn block">${t('Retirer la clé de cet appareil','Remove key from device')}</button>`:''}
+ <button class="btn block danger" onclick="erase44()">${t('Supprimer ce profil et ses données','Delete this profile and its data')}</button>
+ <button class="btn block" onclick="closeModal()">${t('Fermer','Close')}</button></div>`,sh=>{
+ const b=sh.querySelector('#forget44')
+ if(b)b.onclick=()=>{localStorage.removeItem(oldKey44);privacy44()}
+ })
 }
-async function trainerCall(turns,onText,signal){
-  // merge consecutive same-role turns, keep the last 12
-  const t=[];for(const m of turns.slice(-12)){if(t.length&&t[t.length-1].role===m.role)t[t.length-1].content+='\n\n'+m.content;else t.push({...m})}
-  while(t.length&&t[0].role!=='user')t.shift();
-  if(!IS_PWA){
-    const sample=await getSample();if(!sample)throw {code:'unavailable'};
-    const r=await sample([{role:'user',content:TRAINER_RULES},...t],{cache:false,modelTier:'quick',signal,onText:({text})=>onText(text)});return r.text;
-  }
-  const key=getKey();if(!key)throw {code:'nokey'};
-  if(!navigator.onLine)throw {code:'offline'};
-  const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal,headers:{'x-api-key':key,'anthropic-version':'2023-06-01','content-type':'application/json','anthropic-dangerous-direct-browser-access':'true'},
-    body:JSON.stringify({model:'claude-haiku-5-5',max_tokens:700,system:TRAINER_RULES,messages:t})});
-  if(!res.ok){throw {code:res.status===401?'badkey':res.status===429?'rate_limited':'upstream_error',message:await res.text().catch(()=>'')}}
-  const j=await res.json();const txt=(j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');onText(txt);return txt;
+async function erase44(){
+ const t=t43
+ if(stale43||S.active)return toast(t('Termine la séance ou recharge ton profil.','Finish the workout or reload your profile.'))
+ const name=Prof.get()?.name||'REPUSH'
+ if(!await ask(t('Supprimer « ','Delete “')+name+t(' » avec ses séances, mesures, photos, clé et copies locales ? Les fichiers exportés resteront.','” with its workouts, measurements, photos, key and local copies? Exported files remain.'),t('Continuer','Continue'),true))return
+ if(!await ask(t('Suppression définitive sur cet appareil. Confirmer ?','Permanently delete from this device?'),t('Supprimer','Delete'),true)||stale43||S.active)return
+ try{
+  clearTimeout(pending32);pending32=0;swPost({type:'rest-cancel'})
+  const restList=Prof.list().filter(p=>p.id!==PROF)
+  await load38(true)
+  await purge43(PROF,true)
+  localStorage.removeItem(oldKey44);localStorage.removeItem(journal43);localStorage.removeItem(LS)
+  if(restList.length){if(!Prof.save(restList))throw Error();Prof.set(restList[0].id)}
+  else{for(const k of [PROF_CUR,PROF_LS,'ironlog.custom','ironlog.shared'])localStorage.removeItem(k)}
+  failed43=false;location.reload()
+ }catch{toast(t('Suppression incomplète. Réessaie depuis le profil.','Deletion incomplete. Retry from Profile.'),5500)}
 }
-function splitReply(text){const m=text.match(/```json\s*([\s\S]*?)```/i);let actions=[];
-  if(m){try{const o=JSON.parse(m[1]);actions=Array.isArray(o.actions)?o.actions:[]}catch(e){}}
-  return {say:text.replace(/```json[\s\S]*?(```|$)/i,'').trim(),actions};}
-function describeAction(a){const A=S.active;const e=A&&A.exercises.find(x=>x.uid===a.ex);if(!e)return null;const n=getEx(e.exId).n;
-  if(a.type==='load'&&(a.kg!=null||a.reps!=null))return `${n} : séries restantes ${a.kg!=null?fmt(+a.kg)+' kg':''}${a.reps!=null?' × '+(+a.reps):''}`;
-  if(a.type==='sets'&&a.count>0)return `${n} : ${+a.count} séries`;
-  if(a.type==='rest'&&a.sec>=0)return `${n} : repos ${fmin(+a.sec)}`;
-  if(a.type==='swap'&&allEx().some(x=>x.id===a.to))return `Remplacer ${n} par ${getEx(a.to).n}`;
-  return null;}
-function applyActions(actions){const A=S.active;if(!A)return 0;let n=0;
-  for(const a of actions){if(!describeAction(a))continue;const e=A.exercises.find(x=>x.uid===a.ex);
-    if(a.type==='load'){for(const s of e.sets)if(!s.done&&!s.warm){if(a.kg!=null)s.kg=Math.max(0,+a.kg);if(a.reps!=null)s.reps=Math.max(1,Math.round(+a.reps))}n++}
-    else if(a.type==='sets'){const want=Math.max(1,Math.min(10,Math.round(+a.count)));let work=e.sets.filter(s=>!s.warm);
-      while(work.length>want){const i=e.sets.map(s=>!s.warm&&!s.done).lastIndexOf(true);if(i<0)break;e.sets.splice(i,1);work=e.sets.filter(s=>!s.warm)}
-      while(work.length<want){const last=work[work.length-1];e.sets.push({kg:last?last.kg:null,reps:null,rpe:null,warm:false,done:false});work=e.sets.filter(s=>!s.warm)}n++}
-    else if(a.type==='rest'){e.rest=Math.max(0,Math.round(+a.sec));n++}
-    else if(a.type==='swap'){const left=Math.max(1,e.sets.filter(s=>!s.done&&!s.warm).length);const ne=newExEntry(a.to,left);const i=A.exercises.indexOf(e);
-      if(e.sets.some(s=>s.done))A.exercises.splice(i+1,0,ne);else A.exercises.splice(i,1,ne);n++}}
-  if(n){recCache={};Store.saveActive();drawWorkout()}return n;}
-let chatCtl=null;
-const QUICK=['Je n’arrive pas à finir','Trop facile','J’ai une gêne / douleur','Machine prise','Je suis cramé'];
-function openTrainer(){
-  const A=S.active;if(!A)return;A.chat=A.chat||[];
-  openModal(`<div class="row between" style="margin-bottom:8px"><h3 style="margin:0">Trainer</h3><button class="icon-btn" id="trClose" aria-label="Fermer">${ic('close',20)}</button></div>
-    <div id="trLog" class="chat-log"></div>
-    <div class="chips" id="trQuick" style="margin:10px 0 8px">${QUICK.map(q=>`<button class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
-    <form id="trForm" class="row" style="gap:8px"><input id="trIn" placeholder="Ex. 3e série : 6 reps au lieu de 8" autocomplete="off" enterkeyhint="send"><button class="btn pri" id="trSend" style="padding:12px 16px" aria-label="Envoyer">${ic('arrow-up',20)}</button></form>`,
-  sh=>{
-    const log=$('#trLog',sh);
-    const draw=()=>{const msgs=A.chat;
-      log.innerHTML=msgs.length?msgs.map((m,i)=>{if(m.role==='user')return `<div class="bub me">${esc(m.content)}</div>`;
-        const {say,actions}=splitReply(m.content);const desc=actions.map(describeAction).filter(Boolean);
-        return `<div class="bub">${esc(say||'…').replace(/\n/g,'<br>')}${desc.length?`<div class="prop">${desc.map(d=>`<div>• ${esc(d)}</div>`).join('')}${m.applied?'<div class="faint" style="margin-top:6px">'+ic('check',14,'inl')+' Appliqué</div>':`<button class="btn sm pri" data-apply="${i}" style="margin-top:8px">Appliquer</button>`}</div>`:''}</div>`}).join('')
-        :`<div class="faint" style="font-size:13.5px;padding:8px 2px">Dis-moi comment se passe ta série (reps faites, sensation, douleur, machine prise…) et j’adapte la suite.</div>`;
-      log.scrollTop=log.scrollHeight};
-    draw();
-    const send=async txt=>{txt=String(txt||'').trim();if(!txt||chatCtl)return;
-      A.chat.push({role:'user',content:txt});Store.saveActive();$('#trIn',sh).value='';
-      const turns=A.chat.map((m,i)=>i===A.chat.length-1?{role:'user',content:`ÉTAT DE LA SÉANCE :\n${trainerContext()}\n\nMESSAGE : ${txt}`}:{role:m.role,content:m.content});
-      A.chat.push({role:'assistant',content:''});const idx=A.chat.length-1;draw();
-      const bubble=()=>log.querySelector('.bub:last-child');
-      if(bubble())bubble().innerHTML='<span class="faint">Je réfléchis…</span>';
-      chatCtl=new AbortController();
-      try{const text=await trainerCall(turns,t=>{A.chat[idx].content=t;const b=bubble();if(b)b.innerHTML=esc(splitReply(t).say||'…').replace(/\n/g,'<br>');log.scrollTop=log.scrollHeight},chatCtl.signal);
-        A.chat[idx].content=text;}
-      catch(e){A.chat.pop();const msg={nokey:'Ajoute ta clé API Anthropic dans Réglages pour activer le Trainer.',badkey:'Clé API refusée : vérifie-la dans Réglages.',offline:'Pas de réseau : le Trainer a besoin d’internet.',unavailable:'Le Trainer n’est pas disponible ici.',not_granted:'Accès à Claude refusé pour cette page.',rate_limited:'Trop de messages d’un coup, réessaie dans un moment.',cancelled:''}[e&&e.code];
-        if(msg!=='')toast(msg||'Le Trainer n’a pas pu répondre, réessaie.',3500)}
-      finally{chatCtl=null;if(A.chat.length>40)A.chat.splice(0,A.chat.length-40);Store.saveActive();draw()}};
-    $('#trForm',sh).onsubmit=e=>{e.preventDefault();send($('#trIn',sh).value)};
-    $('#trQuick',sh).onclick=e=>{const b=e.target.closest('[data-q]');if(b){const cur=S.active.exercises.find(x=>x.sets.some(s=>!s.done&&!s.warm));send(b.dataset.q+(cur?` (${getEx(cur.exId).n})`:''))}};
-    log.onclick=e=>{const b=e.target.closest('[data-apply]');if(!b)return;const m=A.chat[+b.dataset.apply];const n=applyActions(splitReply(m.content).actions);m.applied=true;Store.saveActive();toast(n?'Séance adaptée':'Rien à appliquer');closeModal()};
-    $('#trClose',sh).onclick=closeModal;
-  },()=>{if(chatCtl){chatCtl.abort();chatCtl=null}});
+function feedback44(){
+ const t=t43
+ openModal(`<div class="vault43 privacy44"><h3>${t('Aide et suggestions','Help and feedback')}</h3>
+ <p>${support44?support44:t('Choisis le destinataire dans le menu de partage. Rien ne part automatiquement.','Choose the recipient in the share menu. Nothing is sent automatically.')}</p>
+ <label>${t('Sujet','Topic')}<select id="topic44">${[t('Signaler un bug','Report a bug'),t('Proposer une idée','Suggest a feature'),t('Demander un exercice','Request an exercise'),t('Confidentialité','Privacy')].map(x=>`<option>${x}</option>`).join('')}</select></label>
+ <label>${t('Message','Message')}<textarea id="msg44" maxlength="1200" rows="5" placeholder="${t('Que souhaitais-tu faire ? Que s’est-il passé ?','What did you expect? What happened?')}"></textarea></label>
+ <p>${t('Ne joins ni coordonnées ni données de santé. Seuls le sujet, le message et la version de REPUSH sont inclus.','Leave out contact and health details. Only the topic, message and REPUSH version are included.')}</p>
+ <button id="send44" class="btn pri block">${support44?t('Préparer le mail','Draft email'):navigator.share?t('Partager…','Share…'):t('Copier le message','Copy message')}</button>
+ <button class="btn block" onclick="closeModal()">${t('Annuler','Cancel')}</button></div>`,sh=>{
+ const input=sh.querySelector('#msg44')
+ sh.querySelector('#send44').onclick=async()=>{
+ if(!input.value.trim()){input.focus();return}
+ const text='REPUSH '+document.documentElement.dataset.repush+' · '+sh.querySelector('#topic44').value+'\n'+input.value.trim()
+ if(support44){location.href='mailto:'+support44+'?subject='+encodeURIComponent(text.split('\n')[0])+'&body='+encodeURIComponent(input.value.trim());return}try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);toast(t('Copié. Colle le message dans ta messagerie.','Copied. Paste into your messaging app.'))}}catch(e){if(e.name!=='AbortError'){input.select();toast(t('Copie le texte sélectionné','Copy selected text'))}}
+ }
+ })
 }
-
 /* rest timer */
 let rest={end:0,total:0,iv:null},actx=null;
 function startRest(sec){rest.paused=0;clockButton();if(!sec){stopRest();return}try{if(!actx&&S.settings.sound)actx=new (window.AudioContext||window.webkitAudioContext)();actx&&actx.resume&&actx.resume()}catch(e){}
@@ -7711,11 +7665,10 @@ $('#app').addEventListener('click',async e=>{
       $('#imF',sh).onchange=async ev=>{const fl=ev.target.files[0];if(!fl)return;try{$('#imT',sh).value=await fl.text();$('#imGo',sh).click()}catch(err){toast('Fichier illisible')}};
       $('#imGo',sh).onclick=async()=>{let d;try{d=JSON.parse($('#imT',sh).value)}catch(err){toast('Texte invalide');return}
       preview43(JSON.stringify(d))}})}
-  else if(a==='wipe'){if(await ask('Effacer toutes tes séances, programmes et réglages ? C’est définitif.','Tout effacer',true)){const old=S.sessions.map(s=>s.id);hydrate({});stopRest();await Store.pushAll(old);if(!failed43){await vault43(()=>null).catch(()=>{});lastBackup43='';render();toast('Données effacées')}}}
+  else if(a==='wipe'){await erase44()}
 });
 $('#app').addEventListener('change',e=>{
   if(e.target.id==='platesIn'){S.settings.plates=e.target.value;Store.saveMeta();toast('Disques enregistrés');return}
-  if(e.target.id==='apiKey'){setKey(e.target.value.trim());toast(e.target.value.trim()?'Clé enregistrée':'Clé supprimée');return}
   if(e.target.id==='histF'){histF=e.target.value;render();return}
   if(e.target.id==='progSel'){progEx=e.target.value;progAll=false;render();return}
   if(e.target.dataset.setSel){const k=e.target.dataset.setSel;S.settings[k]=k==='weekStart'?+e.target.value:e.target.value;Store.saveMeta();toast('✓ Enregistré');if(k==='skin')render();return}
