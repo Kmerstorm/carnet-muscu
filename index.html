@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-skin="core" data-repush="45">
+<html lang="fr" data-skin="core" data-repush="46">
 <head>
 <script>/* thème mémorisé appliqué avant le premier rendu (aucun flash) */
 (function(){var k='core';try{k=localStorage.getItem('ironlog.skin')||'core'}catch(e){}if(k!=='gympt')k='core';var d=document.documentElement;d.setAttribute('data-skin',k);d.style.background=k==='core'?'#09090b':'#f1f3f8';window.__IL_SKIN=k})();</script>
@@ -6753,7 +6753,7 @@ function vSettings(){
   <div class="card">
     <button class="btn block" onclick="vaultSheet43()" style="margin-bottom:10px">${t43('Copies et transfert entre appareils','Backups and device transfer')}</button>
     <div class="row" style="flex-wrap:wrap;gap:8px">${IS_PWA?'<button class="btn sm" data-a="export">'+ic('download',17,'inl')+' Sauvegarder</button>':'<button class="btn sm" data-a="copy">'+ic('download',17,'inl')+' Copier une sauvegarde</button>'}<button class="btn sm" data-a="import">${ic('upload',17,'inl')} Importer</button><div class="grow"></div><button class="btn sm danger" data-a="wipe">${ic('trash',17,'inl')} Tout effacer</button></div>
-    <div class="faint" style="font-size:12px;margin-top:10px">${DATA_TXT}</div><div class="faint" style="font-size:11.5px;margin-top:6px"><a href="./confidentialite.html#credits" target="_blank" rel="noopener">Crédits</a></div>
+    <div class="faint" style="font-size:12px;margin-top:10px">${DATA_TXT}</div><div class="faint" style="font-size:11.5px;margin-top:6px"><a href="./confidentialite.html#mentions" target="_blank" rel="noopener">${t43('Édition et hébergement','Publisher and hosting')}</a> · <a href="./confidentialite.html#credits" target="_blank" rel="noopener">Crédits</a></div>
   </div>
   <div class="card" style="margin-top:8px"><details class="more"><summary>${ic('help',16,'inl')} Comment le coach décide ${ic('chevron-right',14,'inl')}</summary><div class="method" style="margin-top:10px">
     <p style="margin-top:0"><b>Double progression.</b> Même charge tant que toutes les séries n’atteignent pas le haut de la fourchette ; ensuite +1 incrément et retour en bas.</p>
@@ -7507,6 +7507,7 @@ function privacy44(){
  <p>${t('Ton carnet reste sur cet appareil. Les autres personnes qui y ont accès peuvent ouvrir tes profils. Les copies locales disparaissent si tu effaces les données du site.','Your log stays on this device. People with access to it can open your profiles. Clearing site data removes local backups.')}</p>
  <button class="btn pri block" onclick="vaultSheet43()">${t('Sauvegarder ou transférer','Back up or transfer')}</button>
  <a class="link40" href="./confidentialite.html" target="_blank" rel="noopener">${t('Politique de confidentialité','Privacy policy')} ↗</a>
+ <a class="link40" href="./confidentialite.html#mentions" target="_blank" rel="noopener">${t43('Édition et hébergement','Publisher and hosting')} ↗</a>
  <button class="link40" onclick="feedback44()">${t('Aide et suggestions','Help and feedback')} ${ic('chevron-right',18)}</button>
  ${key?`<p>${t('Trainer est en pause. Une ancienne clé API est encore enregistrée localement.','Trainer is paused. An old API key is still stored locally.')}</p><button id="forget44" class="btn block">${t('Retirer la clé de cet appareil','Remove key from device')}</button>`:''}
  <button class="btn block danger" onclick="erase44()">${t('Supprimer ce profil et ses données','Delete this profile and its data')}</button>
