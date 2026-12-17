@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-skin="core" data-repush="47">
+<html lang="fr" data-skin="core" data-repush="48">
 <head>
 <script>/* thème mémorisé appliqué avant le premier rendu (aucun flash) */
 (function(){var k='core';try{k=localStorage.getItem('ironlog.skin')||'core'}catch(e){}if(k!=='gympt')k='core';var d=document.documentElement;d.setAttribute('data-skin',k);d.style.background=k==='core'?'#09090b':'#f1f3f8';window.__IL_SKIN=k})();</script>
@@ -5268,7 +5268,7 @@ function planForm(rename){
 function openDrawer(){
  const dr=$('#drawer'),trigger=$('#hub');
  if(dr.classList.contains('open'))return;
- const links=[['profil','profile','Mon profil'],['historique','history','Historique'],['corps','body','Mensurations'],['plans','bookmark','Mes programmes'],['charges','dumbbell',l40('Programmes de charge','Load plans')],['tractions','pullup','Tractions'],['wrapped','medal','Bilan '+wrapYear()],['plates','plates','Disques'],['plus','plus','Ajouter une séance'],['reglages','settings','Réglages']];
+ const links=[['profil','profile','Mon profil'],['my48','chat','My Coach'],['alarm48','clock','Rappels'],['historique','history','Historique'],['corps','body','Mensurations'],['plans','bookmark','Mes programmes'],['charges','dumbbell',l40('Programmes de charge','Load plans')],['tractions','pullup','Tractions'],['wrapped','medal','Bilan '+wrapYear()],['plates','plates','Disques'],['plus','plus','Ajouter une séance'],['reglages','settings','Réglages']];
  if(S.active)links.unshift(['resume','play','Reprendre']);
  dr.innerHTML=`<div class="dr-back" data-dr="close"></div><aside role="dialog" aria-modal="true" aria-label="Menu" tabindex="-1">
  <div class="wall-header"><div class="menu-title"><small>REPUSH</small><h3>Menu</h3></div><button class="icon-btn" aria-label="Fermer" data-dr="close">${ic('close',26)}</button></div>
@@ -5368,6 +5368,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-a=menu]')){openDrawer();return}
   const d=e.target.closest('#drawer [data-dr]');if(!d)return;const v=d.dataset.dr;
   if(v==='close'){closeDrawer();return}
+  if(v==='my48'||v==='alarm48'){e.preventDefault();closeDrawer();return v==='my48'?rp48('my'):alarm47()}
   if(v==='progres')exFrom=false;
   if(v==='resume'){e.preventDefault();closeDrawer();openWorkout();return}
   if(v==='plans'){e.preventDefault();closeDrawer();plans();return}if(v==='plates'){e.preventDefault();closeDrawer();plateSheet(null);return}
@@ -5756,8 +5757,20 @@ function chooseScene(work=false){
 const today47=()=> (new Date().getDay()+6)%7
 const labels47=()=>eng29?['Breakfast','Lunch','Snack','Dinner','Extras']:['Petit-déjeuner','Déjeuner','Collation','Dîner','En complément']
 const empty47=()=>Array.from({length:7},()=>({food:['','','','',''],work:null}))
+function badge48(){
+ try{return JSON.parse(localStorage.getItem('repush.demo48.'+PROF))?.unread?' •':''}catch{return ''}
+}
+async function notify48(body){
+ try{
+ if(window.Notification?.permission!=='granted')return
+ const sw=await navigator.serviceWorker?.getRegistration()
+ const opts={body,tag:'repush-coach-'+PROF,icon:'./icon-192.png'}
+ if(sw)await sw.showNotification('REPUSH · My Coach',opts)
+ else new Notification('REPUSH · My Coach',opts)
+ }catch{}
+}
 function home47(){
- return `<div class="quick47"><button onclick="coach47()">${ic('profile',19)}My Coach</button><button onclick="coach47(1)">${ic('bookmark',17)}Nutrition</button><button aria-label="${t43('Rappels','Reminders')}" onclick="alarm47()">${ic('clock',20)}</button></div>`
+ return `<div class="quick47"><button onclick="rp48('my')">${ic('profile',19)}My Coach<span class="badge48">${badge48()}</span></button><button onclick="coach47(1)">${ic('bookmark',17)}Nutrition</button><button aria-label="${t43('Rappels','Reminders')}" onclick="alarm47()">${ic('clock',20)}</button></div>`
 }
 function panel47(title,html,fn){
  openModal(`<div class="c47"><div class="row47"><h2>${title}</h2><button class="icon-btn" onclick="closeModal()" aria-label="${t43('Fermer','Close')}">${ic('close',18)}</button></div>${html}</div>`,sh=>{sh.classList.add('full');fn?.(sh)})
@@ -5867,7 +5880,7 @@ function review47(plan){
  }
  s.client47=plan
  if(!cacheLocal()){Object.assign(S,JSON.parse(before));return}
- closeModal();render();toast(t('Semaine appliquée','Week applied'))
+ closeModal();render();if(S.settings.coachAlerts48)notify48(t('Nouveau plan importé','New plan imported'));toast(t('Semaine appliquée','Week applied'))
  }
  })
 }
@@ -5931,7 +5944,7 @@ function alarm47(){
  }
  })
 }
-function title47(a){return S.routines.find(r=>r.id===a.id)?.name||t43('Jour d’entraînement','Training day')}
+function title47(a){return a.id&&S.routines.find(r=>r.id===a.id)?.name||t43('Jour d’entraînement','Training day')}
 async function tick47(){
  const a=S?.settings?.alarm47,d=new Date(),date=d.toDateString()
  if(!a||stale43||a.last===date||!a.days.includes(today47())||d.toTimeString().slice(0,5)!==a.time||!('Notification'in window)||Notification.permission!=='granted')return
@@ -6172,7 +6185,7 @@ function profileRows40(){
  ${Prof.list().length>1?`<button data-delete40="${esc(p.id)}" aria-label="Supprimer ${esc(p.name)}">${ic('trash',19)}</button>`:''}</div>`).join('')+`<button class="more40" onclick="profileAdd()">${ic('plus',18)}${l40('Ajouter un profil','Add profile')}</button>`
 }
 function profileSwitch(){
- openModal(`<div class="people40"><h3>${l40('Changer de profil','Switch profile')}</h3>${profileRows40()}<button class="solid40" id="editMe40">${l40('Mon profil','My profile')}</button></div>`,sh=>{
+ openModal(`<div class="people40"><h3>${l40('Changer de profil','Switch profile')}</h3>${profileRows40()}<button class="solid40" id="editMe40">${l40('Mon profil','My profile')}</button>${mode48()}</div>`,sh=>{
   sh.querySelector('#editMe40').onclick=()=>{closeModal();location.hash='#profil'}
  })
 }
@@ -6204,7 +6217,7 @@ async function deleteProfile40(id){
    if(!remain.length||JSON.parse(localStorage.getItem(key)||'{}').active)return
    Prof.save(remain);if(Prof.list().some(x=>x.id===id))return toast('Stockage indisponible')
    if(id===PROF){Prof.set(remain[0].id);clearTimeout(pending32);pending32=0}
-   localStorage.removeItem(key);localStorage.removeItem(key+'.workout')
+   localStorage.removeItem(key);localStorage.removeItem(key+'.workout');localStorage.removeItem('repush.demo48.'+id)
    localStorage.removeItem(id==='main'?'palier.apikey':'palier.apikey.'+id)
    await purge43(id)
    await db38(s=>['core-home','gympt-home','core-work','gympt-work'].forEach(k=>s.delete(id+':'+k))).catch(()=>{})
@@ -6598,7 +6611,7 @@ function vProfil(){
   const weeks=first?Math.max(1,Math.ceil((Date.now()-mqMonday(first))/(7*DAY))):0;
   const N=Math.min(20,weeks||0);let act=0;for(let i=0;i<N;i++){const a=w0-i*7*DAY;if(ss.some(s=>s.date>=a&&s.date<a+7*DAY))act++}
   const reg=N?Math.round(act/N*100):0,gl=(GOALS.find(g=>g[0]===S.settings.objective)||GOALS[0])[1];
-  return userHeader40(p,name,ss,goal,wk,gl,R,reg)+`<section class="mq-card mq-gap" id="profForm"><h2>Informations personnelles</h2>
+  return userHeader40(p,name,ss,goal,wk,gl,R,reg)+mode48()+`<section class="mq-card mq-gap" id="profForm"><h2>Informations personnelles</h2>
     <div class="mq-field"><label>Nom</label><input id="pfName" value="${esc(name)}" autocomplete="off"></div>
     <div class="mq-g2"><div class="mq-field"><label>Objectif principal</label><select id="pfObj">${GOALS.map(g=>`<option value="${g[0]}" ${S.settings.objective===g[0]?'selected':''}>${g[1]}</option>`).join('')}</select></div>
     <div class="mq-field"><label>Niveau</label><select id="pfLvl">${LEVELS.map(g=>`<option value="${g[0]}" ${(S.settings.level||'inter')===g[0]?'selected':''}>${g[1]}</option>`).join('')}</select></div></div>
@@ -7737,7 +7750,7 @@ async function erase44(){
   const restList=Prof.list().filter(p=>p.id!==PROF)
   await load38(true)
   await purge43(PROF,true)
-  localStorage.removeItem(oldKey44);localStorage.removeItem(journal43);localStorage.removeItem(LS)
+  localStorage.removeItem(oldKey44);localStorage.removeItem(journal43);localStorage.removeItem(LS);localStorage.removeItem('repush.demo48.'+PROF)
   if(restList.length){if(!Prof.save(restList))throw Error();Prof.set(restList[0].id)}
   else{for(const k of [PROF_CUR,PROF_LS,'ironlog.custom','ironlog.shared'])localStorage.removeItem(k)}
   failed43=false;location.reload()
@@ -8267,5 +8280,203 @@ document.addEventListener('click',e=>{
  }
  })
 },true)
-</script></body>
+</script><script>
+function mode48(){return '<div class="quick47" style="margin:14px 0;display:flex;flex-wrap:wrap"><button style="flex:1" onclick="rp48(\'dash\')">REPUSH Personal ⇄ Coach Pro</button><button style="width:auto;padding:0 12px" onclick="rp48(\'my\')">My Coach</button></div>'}
+function rp48(start){
+ if(S.active)return toast(t43('Termine ta séance pour changer d’espace','Finish your workout first'))
+ closeModal()
+ const dialog=document.createElement('dialog')
+ dialog.style.cssText='position:fixed;inset:0;margin:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;border:none;background:transparent;overflow:hidden'
+ document.body.append(dialog);dialog.style.zoom=String(1/(parseFloat(document.documentElement.style.zoom)||1))
+
+ const box=document.createElement('div');dialog.append(box)
+ const r=box.attachShadow({mode:'open'})
+ r.innerHTML=`<style>
+ *{box-sizing:border-box}button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation;border:0;background:none;text-align:left;padding:0;transition:transform .16s,background .2s}button:active{transform:scale(.966)}svg{flex:none}
+ #wrap{--fg:#f5f8ff;--mut:#b8c5d6;--ice:#9bdcff;--edge:#ffffff22;--gl:linear-gradient(125deg,#ffffff12,#ffffff04),#111c2caa;--base:#07101c;--wash:#091321cb;--pic:var(--ph1552106);--warn:#ffc483;color:var(--fg);font:15px/1.45 'DM Sans',system-ui,sans-serif;background:linear-gradient(170deg,var(--wash),var(--base) 84%),var(--pic) center 30%/cover,var(--base);height:100dvh;overflow:auto;overscroll-behavior:contain;color-scheme:dark;overflow-wrap:anywhere}
+ #wrap.light{--fg:#10243e;--mut:#445977;--ice:#3255b9;--edge:#597aab33;--gl:linear-gradient(120deg,#ffffffdf,#f5faffad);--base:#edf4ff;--wash:#e1eeffd6;--pic:var(--ph6551145);--warn:#9b4a07;color-scheme:light}
+ main,header,nav{max-width:640px;margin:auto}header,.line,.row,nav,.flex,.btn{display:flex;align-items:center;gap:11px}header,.line,nav{justify-content:space-between}header{padding:max(18px,env(safe-area-inset-top)) 18px 8px}main{padding:10px 17px calc(124px + env(safe-area-inset-bottom));animation:enter .22s ease-out}header b{font-size:17px;font-weight:950;letter-spacing:-.7px;font-style:italic}small,.sub{color:var(--mut);font-size:13px}em{font:800 10px system-ui;letter-spacing:1.6px;color:var(--ice);text-transform:uppercase}h1,h2,p{margin:0}h1{font-size:clamp(28px,8vw,36px);line-height:1.12;letter-spacing:-1.4px;margin:6px 0 18px}h2{font-size:18px;letter-spacing:-.5px;margin:22px 2px 10px}p{margin:7px 0;white-space:pre-line}
+ .glass,.btn,.round,nav,input,textarea,select{background:var(--gl);border:1px solid var(--edge);backdrop-filter:blur(24px) saturate(135%);border-radius:23px}
+ .glass{display:block;width:100%;margin:10px 0;padding:16px;box-shadow:0 10px 28px #0614330c,inset 0 1px #ffffff12}
+ .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}.grid>*{margin:0}.row{width:100%;min-height:59px;padding:10px 0}.row+.row{border-top:1px solid var(--edge)}.row>span:nth-child(2),.grow{flex:1;min-width:0}.row b,.row small{display:block}.round,.avatar{width:43px;height:43px;display:grid;place-items:center;flex:none;border-radius:50%}.avatar{background:linear-gradient(135deg,#82dbff44,#8886ff22);border:1px solid var(--edge);font-size:13px;font-weight:800;color:var(--ice)}
+ .hero{background:linear-gradient(110deg,#3b93df42,#b6f3ff09),var(--gl);padding:19px}.big{font-size:36px;font-weight:750;letter-spacing:-1.6px}.ice{color:var(--ice)}.warn{color:var(--warn)}.track{height:6px;border-radius:6px;background:var(--edge);margin:10px 0 4px}.track div{height:100%;background:var(--ice);border-radius:inherit}
+ .btn{width:100%;justify-content:center;min-height:48px;padding:11px;font-weight:700;font-size:14px;border-radius:16px;text-align:center}.primary,.current{background:var(--ice);color:var(--base)}.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.actions .btn{flex-direction:column;font-size:12px;gap:5px}
+ nav{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:10px;right:10px;z-index:3;box-shadow:0 8px 34px #0003;padding:8px 4px;background:color-mix(in srgb,var(--base) 84%,transparent);border-radius:28px}nav button{display:grid;justify-items:center;gap:4px;width:20%;font-size:clamp(10px,2.9vw,12px);color:var(--mut);font-weight:600}nav .on{color:var(--ice)}nav .add{margin:-16px auto 0;background:var(--ice);color:var(--base);padding:10px;border-radius:50%}
+ label{display:block;margin:14px 0;font-weight:600;font-size:14px}input,textarea,select{width:100%;padding:13px;border-radius:15px;display:block;margin-top:6px;font-size:16px;font-weight:400}textarea{min-height:100px;resize:vertical}option{background:var(--base)}input[type=checkbox]{width:21px;height:21px;accent-color:var(--ice)}.chat{border-radius:18px 18px 18px 3px;width:86%}.mine{margin-left:auto;border-radius:18px 18px 3px 18px;background:linear-gradient(120deg,#439cec44,#83cdff22),var(--gl)}
+ @keyframes enter{from{opacity:0;transform:translateY(7px)}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+ </style><div id="wrap"></div>`
+ let clipURL=''
+ function cleanClip(){if(clipURL)URL.revokeObjectURL(clipURL);clipURL=''}
+ const w=r.querySelector('#wrap'), key='repush.demo48.'+PROF
+ const fields=['Nom complet','Spécialité','Présentation','Diplômes et certifications','Expérience','Lieu et format','Disponibilités','Délai de réponse','E-mail','Téléphone','Réseaux sociaux','Accompagnement et tarif']
+ const cats=['Objectifs','Évolution corporelle','Performances','Assiduité','Calories','Programme','Nutrition','Photos','Bilans']
+ const seed=[
+ ['Alex Martin','Prise de force','Haut du corps',1,82,84,95,11,2450,2670,'Bonne énergie, prêt à progresser sur le développé couché.','Je garde la même charge jeudi ?'],
+ ['Lina Bernard','Recomposition','Bas du corps',0,62,64,50,8,1940,2210,'Semaine chargée, je préfère trois séances.','On peut décaler la séance ?'],
+ ['Noé Garcia','Endurance','Cardio',1,75,76,70,12,2250,2520,'','Merci pour le programme !'],
+ ['Jade Petit','Mobilité','Repos',2,59,59,40,9,1800,1950,'','À lundi !'],
+ ['Hugo Roy','Hypertrophie','Dos et bras',0,79,77,85,10,2720,2610,'',''],
+ ['Inès Morel','Force','Jambes',1,68,67,60,12,2100,2350,'','']
+ ]
+ let data={coach:['Camille Laurent','Force & préparation physique','Je t’accompagne dans la construction de tes séances et j’ajuste ton programme chaque semaine à partir de tes retours.','BPJEPS AF · Licence STAPS','8 ans de coaching','Paris · En salle et à distance','Lun – ven · 8 h à 19 h','Sous 24 h en semaine','camille@example.com','01 99 00 12 34','@camille_demo','Suivi individuel · 89 €/mois'],people:seed.map(([name,goal,work,status,kg,prev,pr,done,eat,burn,check,msg],i)=>({name,goal,work,status,kg,prev,pr,done,eat,burn,check,seen:false,allow:cats.map((_,j)=>j!==7&&!(i===1&&[1,4,6].includes(j))),messages:msg?[[0,msg]]:[],note:'',plan:work==='Repos'?'Mobilité':work,food:'Petit-déjeuner · Avoine et fruits\nDéjeuner · Riz, légumes et poulet\nDîner · Lentilles et légumes'})),invites:[]}
+ try{data=JSON.parse(localStorage.getItem(key))||data}catch{}
+ const people=data.people,C=data.coach,E=esc,I=ic
+ let page=start,id=0,history48=[],pro=start!=='my',error=''
+ const save=()=>{try{localStorage.setItem(key,JSON.stringify(data))}catch{error='Stockage indisponible. Modifications temporaires.'}}
+ const btn=(a,t,i='',cl='')=>`<button class="btn ${cl}" data-go="${a}">${i?I(i,20):''}${E(t)}</button>`
+ const card=(html,cl='')=>`<section class="glass ${cl}">${html}</section>`
+ const row=(a,i,t,s='',end='')=>`<button class="row" data-go="${a}"><span class="avatar">${i.startsWith('@')?E(i.slice(1)):I(i,20)}</span><span><b>${E(t)}</b><small>${E(s)}</small></span>${end||I('chevron-right',17)}</button>`
+ const initials=n=>'@'+n.split(' ').map(x=>x[0]).join('').slice(0,2)
+ const title=(t,k='Coach Pro')=>`<em>${E(k)}</em><h1>${E(t)}</h1>`
+ const input=(name,t,v='',multi=false)=>`<label>${E(t)}${multi?`<textarea required maxlength="1600" name="${name}">${E(v)}</textarea>`:`<input required maxlength="100" name="${name}" value="${E(v)}">`}</label>`
+ const form=(html,t='Enregistrer')=>`<form>${html}<button class="btn primary">${t}</button></form>`
+ const tabs=['dash','list','create','stats','profile'],names=['Dashboard','Athlètes','Créer','Suivi','Profil']
+ const status=['Prévue','Réalisée','Repos'],pct=p=>Math.round(p.done*100/12)
+ const meter=n=>`<div class="track"><div style="width:${n}%"></div></div>`
+ const list=(fn)=>people.map(fn).join('')||'<p class="sub">Rien en attente.</p>'
+ const actions=()=>'<div class="actions">'+btn('program','Programme','dumbbell')+btn('invite','Inviter','user')+btn('food','Nutrition','bookmark')+'</div>'
+ const alert=(p,i)=>!p.allow[3]?'':i===1?'Séance manquée hier':i===4?'Objectif de régularité non atteint':''
+ const convo=()=>people.flatMap((p,i)=>p.messages.length?[{p,i}]:[]).sort((a,b)=>(b.p.time||0)-(a.p.time||0)).map(({p,i})=>row('chat:'+i,initials(p.name),p.name,p.messages.at(-1)[1].slice(0,58))).join('')
+ function draw(){
+ cleanClip();const p=people[id],x=p.allow,planned=people.filter(a=>a.allow[3]&&a.status!==2),done=planned.filter(a=>a.status===1).length
+ const checks=people.filter(a=>a.check&&a.allow[8]&&!a.seen).length
+ const warnings=people.filter(alert).length
+ const metric=(a,n,t,i)=>`<button class="glass" data-go="${a}"><div class="line"><strong class="big">${n}</strong><span class="ice">${I(i,23)}</span></div>${t}</button>`
+ const info=(a,b)=>`<div class="row"><div><small>${E(a)}</small><p>${E(b)}</p></div></div>`
+ const bio=()=>card('<span class="avatar">'+E(initials(C[0]).slice(1))+'</span><h2>'+E(C[0])+'</h2><b class="ice">'+E(C[1])+'</b><p>'+E(C[2])+'</p>','hero')
+ const details=()=>card(C.slice(3).map((v,i)=>info(fields[i+3],v)).join(''))
+ const chart=()=>{let a=[p.prev,p.prev+(p.kg-p.prev)*.4,p.prev+(p.kg-p.prev)*.65,p.kg],m=Math.max(...a);return '<svg width="100%" viewBox="0 0 300 65" class="ice" aria-label="Poids sur quatre semaines"><polyline stroke="currentColor" stroke-width="3" fill="none" points="'+a.map((v,i)=>(10+i*93)+','+(10+(m-v)*20)).join(' ')+'"/>'+a.map((v,i)=>'<circle cx="'+(10+i*93)+'" cy="'+(10+(m-v)*20)+'" r="5" fill="currentColor"/>').join('')+'</svg>'}
+ let h=''
+ switch(page){
+ case 'dash':h=title('Tableau de bord',new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))+
+ `<button class="glass hero" data-go="today"><div class="line"><b>Activité du jour</b>${I('arrow-right')}</div><div><strong class="big">${done} / ${planned.length}</strong> séances réalisées</div>${meter(planned.length?100*done/planned.length:0)}<small>${planned.length-done} restantes · séances partagées</small></button>`+
+ '<div class="grid">'+metric('list',people.length,'Mes athlètes','profile')+metric('checks',checks,'Check-ins à lire','note')+'</div>'+
+ card(row('alerts','bell','Alertes',warnings+' à consulter','<b class="warn">'+warnings+'</b>'))+
+ '<h2>Actions rapides</h2>'+actions()+'<h2>Messages</h2>'+card(convo()+btn('inbox','Toutes les conversations'));break
+ case 'list':h=title('Mes athlètes',people.length+' actifs')+'<input type="search" placeholder="Rechercher un athlète" aria-label="Rechercher un athlète">'+card(list((a,i)=>row('ath:'+i,initials(a.name),a.name,a.allow[0]?a.goal:'Objectif privé')))+btn('invite','Inviter un client','plus');break
+ case 'today':case 'alerts':case 'checks':case 'stats':case 'inbox':
+ h=title(({today:'Séances du jour',alerts:'Alertes',checks:'Bilans hebdomadaires',stats:'Suivi sur 4 semaines',inbox:'Messages'})[page])+card(page==='inbox'?convo():list((a,i)=>{
+ if(page==='alerts'&&!alert(a,i)||page==='checks'&&(!a.check||!a.allow[8])||page==='today'&&!planned.includes(a))return ''
+ return row((page==='checks'?'check:':'ath:')+i,initials(a.name),a.name,page==='alerts'?alert(a,i):page==='checks'?a.seen?'Consulté':'À lire':page==='today'?status[a.status]+(a.allow[5]?' · '+a.work:''):[a.allow[3]?pct(a)+' % de présence':'Assiduité privée',a.allow[2]?'DC · '+a.pr+' kg':'Performances privées'].join(' · '))
+ }));break
+ case 'ath':h=title(p.name,'Fiche athlète')+'<div class="grid">'+btn('chat','Messages','chat')+btn('note','Note privée','note')+'</div>'+
+ card(cats.map((c,j)=>{
+ if(!x[j])return info(c,'Non partagé')
+ if(j===7&&p.photo)return '<h2>Photos de progression</h2><img style="width:100%;border-radius:16px" alt="Progression" src="'+E(p.photo)+'">' ;if(j===8)return row('check','note',c,p.check?(p.seen?'Consulté':'À lire'):'Aucun bilan')
+ if(j===5||j===6)return row(j===5?'program':'food',j===5?'dumbbell':'bookmark',c,j===5?p.plan:p.food)
+ return info(c,[p.goal,p.prev+' → '+p.kg+' kg sur 4 semaines','Développé couché · '+p.pr+' kg (+'+(id+1)*2.5+' kg)',p.done+' séances sur 12 · '+pct(p)+' %',p.eat+' kcal consommées · '+p.burn+' kcal dépensées','','','Aucune photo déposée'][j])+(j===1?chart():j===3?meter(pct(p)):'')
+ }).join(''));break
+ case 'create':h=title('Créer')+actions()+'<h2>Plans par athlète</h2>'+card(list((a,i)=>row('ath:'+i,initials(a.name),a.name,a.allow[5]?a.plan:'Programme privé')))+btn('studio','Éditeur hebdomadaire V47','calendar');break
+ case 'invite':h=title('Inviter un client')+form(input('name','Prénom et nom')+'<label>E-mail<input name="mail" type="email" required maxlength="160"></label><p class="sub">Simulation locale · aucun e-mail envoyé.</p>','Préparer l’invitation')+'<h2>Invitations préparées</h2>'+card(data.invites.map(a=>info(a.name,a.mail)).join('')||'Aucune invitation');break
+ case 'program':case 'food':{
+ const j=page==='program'?5:6
+ h=title(j===5?'Programme':'Plan nutritionnel')+form('<label>Athlète<select name="client">'+people.map((a,i)=>'<option value="'+i+'" '+(i===id?'selected':'')+'>'+E(a.name)+'</option>').join('')+'</select></label>'+(x[j]?input('plan',j===5?'Séances, exercices et séries':'Repas et quantités',j===5?p.plan:p.food,true):'<p>Partage désactivé par cet athlète.</p>'),'Enregistrer le plan')
+ if(!x[j])h=h.replace('<button class="btn primary"','<button disabled hidden style="display:none"')
+ break}
+ case 'profile':h=title('Profil professionnel')+btn('exit','Coach Pro ⇄ REPUSH Personal','repeat','primary')+bio()+btn('edit','Modifier ma fiche publique','edit')+details()+btn('my','Aperçu My Coach','eye');break
+ case 'edit':h=title('Ma fiche publique')+form(fields.map((f,i)=>input('f'+i,f,C[i],i===2)).join(''));break
+ case 'video':
+ h=title('Vidéo d’exécution','My Coach')+card(
+ '<label>Mouvement<input id="move48" maxlength="90" placeholder="Ex. Squat barre"></label>'+
+ '<label>Question au coach<textarea id="question48" maxlength="500" placeholder="Est-ce que je descends assez bas ?"></textarea></label>'+
+ '<label>Filmer ou choisir une vidéo<input type="file" id="clip48" accept="video/*"></label>'+
+ '<video hidden playsinline controls style="width:100%;max-height:34vh;border-radius:16px"></video>'+
+ '<p class="sub">Vérifie la vidéo, puis choisis ton coach dans ta messagerie. REPUSH ne conserve aucune copie. Certaines messageries ignorent la légende.</p>'+
+ btn('sendClip','Partager la vidéo','chat','primary')+btn('copyCaption','Copier la légende'));break
+ case 'my':h=title('My Coach','REPUSH Personal · Alex')+
+ (data.unread?card('<b class="ice">Nouveauté · '+E(data.unread)+'</b><p>'+E(data.unread==='Message'?p.messages.filter(m=>m[0]).at(-1)?.[1]:data.unread==='Nutrition'?p.food:p.plan)+'</p>'+btn('seen48','Marquer comme lu','check'),'hero'):'')+
+ btn('video','Envoyer une vidéo d’exécution','play','primary')+
+ '<div class="grid">'+btn('alarm','Rappels','clock')+btn('alerts48',S.settings.coachAlerts48?'Alertes activées':'Activer les alertes','chat')+'</div>'+
+ '<p class="sub">Alertes sur cet appareil pour les nouveautés de la démo et les plans importés. À distance, les alertes viennent de ta messagerie.</p>'+bio()+btn('chat','Écrire à mon coach','chat','primary')+'<div class="grid">'+btn('check','Mon bilan','note')+btn('access','Partage','shield')+'</div><h2>Mes plans de démonstration</h2>'+card(info('Entraînement',p.plan)+info('Nutrition',p.food))+btn('week','Ma semaine et mes imports','calendar')+'<h2>À propos du coach</h2>'+details()+btn('dash','Personal ⇄ REPUSH Coach Pro','repeat');break
+ case 'access':h=title('Données partagées','My Coach · Alex')+'<p>Choisis ce que ton coach peut consulter dans cette démo.</p>'+card(cats.map((c,i)=>'<label class="line">'+c+'<input type="checkbox" data-cat="'+i+'" '+(x[i]?'checked':'')+'></label>').join(''))+card('<label>Photo de démonstration<input type="file" accept="image/jpeg,image/png,image/webp" id="photo"></label><small>Utilise une image fictive. Elle reste sur cet appareil.</small>'+(p.photo?'<img style="width:100%;border-radius:16px" alt="Progression" src="'+E(p.photo)+'">'+btn('removePhoto','Retirer la photo'):''))+btn('back','Terminé','check','primary');break
+ case 'check':h=title('Bilan hebdomadaire',p.name)+(pro?card('<p>'+E(x[8]?p.check||'Aucun bilan':'Non partagé')+'</p>')+(x[8]&&p.check&&!p.seen?btn('read','Marquer comme lu','check','primary'):''):form(input('text','Comment s’est passée ta semaine ?',p.check,true)+'<p class="sub">'+(x[8]?'Visible par le coach dans la démo':'Bilan privé')+'</p>'));break
+ case 'note':h=title('Note privée',p.name)+form(input('text','Visible uniquement dans Coach Pro',p.note,true));break
+ case 'chat':h=title(pro?p.name:C[0],'Messages')+(pro?'':btn('video','Vidéo d’exécution','play'))+p.messages.map(([from,msg])=>card('<small>'+E(from?C[0]:p.name)+'</small><p>'+E(msg)+'</p>','chat '+(from===+pro?'mine':''))).join('')+form(input('text','Ton message'),'Envoyer dans la démo');break
+ }
+ if(pro&&['program','food','chat'].includes(page))h+='<p class="sub">Pour prévenir le destinataire sur son téléphone, partage le contenu du champ via ta messagerie. Vérifie le contact avant envoi.</p>'+btn('shareText','Partager par messagerie','chat')
+ const active=tabs.indexOf(page)
+ w.className=skin32()==='core'?'':'light'
+ w.innerHTML='<header><button class="round" data-go="back" aria-label="Retour">'+I('arrow-left')+'</button><div class="grow"><b>REPUSH</b> <em>'+(pro?'Coach Pro':'Personal')+'</em><br><small>Démo locale · données fictives</small></div><button class="round" data-go="theme" aria-label="Changer de thème">'+I(skin32()==='core'?'sun':'moon')+'</button></header><main>'+h+'<p class="warn" role="status">'+error+'</p></main>'+(pro?'<nav>'+tabs.map((a,i)=>'<button data-go="'+a+'" class="'+(active===i?'on':'')+'"><span class="'+(i===2?'add':'')+'">'+I(['home','profile','plus','chart-line','user'][i],22)+'</span>'+names[i]+'</button>').join('')+'</nav>':'')
+ w.scrollTop=page==='chat'&&p.messages.length>4?w.scrollHeight:0
+ }
+ function leave(){
+ cleanClip();dialog.close();dialog.remove()
+ document.querySelectorAll('.badge48').forEach(el=>el.textContent=badge48())
+ }
+ async function share48(a){
+ const get=sel=>w.querySelector(sel),status=msg=>{if(get('[role=status]'))get('[role=status]').textContent=msg}
+ try{
+ const text=a==='shareText'?get('[name=plan],[name=text]').value.trim():[get('#move48').value.trim(),get('#question48').value.trim()].filter(Boolean).join(' · ')
+ if(!text&&a!=='sendClip')return status('Ajoute du texte avant de partager.')
+ if(a==='copyCaption'||(a==='shareText'&&!navigator.share)){
+ await navigator.clipboard.writeText(text);return status('Texte copié. Colle-le dans ta messagerie.')}
+ const payload={title:'REPUSH',text:'REPUSH · '+({food:'Nutrition',program:'Programme',chat:'Message du coach'}[page]||'Vidéo d’exécution')+' — '+text}
+ if(a==='sendClip'){
+ const file=get('#clip48').files[0]
+ if(!file?.size||!file.type.startsWith('video/'))return status('Sélectionne une vidéo valide.')
+ if(!navigator.canShare?.({files:[file]}))return status('Partage indisponible pour ce fichier. Joins la vidéo directement dans ta messagerie.')
+ payload.files=[file]
+ }
+ await navigator.share(payload);status('Vérifie l’envoi dans ta messagerie.')
+ }catch(err){status(err.name==='AbortError'?'Partage annulé.':'Partage impossible. Utilise directement ta messagerie.')}
+ }
+ async function toggleAlerts(){
+ if(!S.settings.coachAlerts48){
+ try{if(await Notification.requestPermission()!=='granted')throw Error()}
+ catch{w.querySelector('[role=status]').textContent='Autorise les notifications dans les réglages du site.';return}
+ }
+ S.settings.coachAlerts48=!S.settings.coachAlerts48
+ if(!cacheLocal())S.settings.coachAlerts48=!S.settings.coachAlerts48
+ draw()
+ }
+ function go(a){
+ if(a==='alarm'){leave();return alarm47()}
+ if(a==='alerts48')return toggleAlerts()
+ if(a==='seen48'){delete data.unread;save();draw();return}
+ if(['sendClip','copyCaption','shareText'].includes(a))return share48(a)
+ if(a==='exit')return leave()
+ if(a==='week'||a==='studio'){leave();return coach47(a==='studio'?2:0)}
+ if(a==='theme'){switchSkin();dialog.style.zoom=String(1/(parseFloat(document.documentElement.style.zoom)||1));w.classList.toggle('light',skin32()==='gympt');return}
+ if(a==='removePhoto'){delete people[0].photo;save();draw();return}if(a==='read'){people[id].seen=true;save();a='back'}
+ if(a==='back'){if(!history48.length)return leave();[page,id,pro]=history48.pop()}
+ else{
+ const [dest,num]=a.split(':')
+ if(tabs.includes(dest)&&pro){history48=[];id=0}else history48.push([page,id,pro])
+ if(num!==undefined)id=Number(num)
+ if(dest==='my'||dest==='dash'){pro=dest==='dash';id=0}
+ page=dest
+ }
+ draw()
+ }
+ w.onclick=e=>{const b=e.target.closest('[data-go]');if(b){e.preventDefault();go(b.dataset.go)}}
+ w.oninput=e=>{if(e.target.type==='search')w.querySelectorAll('.row').forEach(b=>b.style.display=b.textContent.toLowerCase().includes(e.target.value.toLowerCase())?'':'none')}
+ w.onchange=async e=>{const t=e.target;if(t.id==='clip48'){
+ cleanClip();const video=w.querySelector('video'),file=t.files[0]
+ video.hidden=true;video.removeAttribute('src')
+ if(file?.type.startsWith('video/')){clipURL=URL.createObjectURL(file);video.src=clipURL;video.hidden=false}
+ return
+ }if(t.id==='photo'&&t.files[0]){try{let img=await createImageBitmap(t.files[0]),canvas=document.createElement('canvas'),scale=Math.min(1,720/Math.max(img.width,img.height));canvas.width=img.width*scale;canvas.height=img.height*scale;canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);img.close();people[0].photo=canvas.toDataURL('image/jpeg',.78);save()}catch{error='Image illisible.'}draw();return}if(t.name==='client'){id=+t.value;draw()}if(t.dataset.cat!==undefined){people[0].allow[+t.dataset.cat]=t.checked;save()}}
+ w.onsubmit=e=>{
+ e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),p=people[id]
+ if(Object.values(f).some(v=>!v.trim())){w.querySelector('[role=status]').textContent='Complète tous les champs.';return}
+ if(page==='invite')data.invites.unshift(f)
+ if(page==='edit')fields.forEach((_,i)=>C[i]=f['f'+i])
+ if(page==='program'&&p.allow[5])p.plan=f.plan
+ if(page==='food'&&p.allow[6])p.food=f.plan
+ if(page==='note')p.note=f.text
+ if(page==='check'){p.check=f.text;p.seen=false}
+ if(page==='chat'){p.messages.push([+pro,f.text]);p.time=Date.now()}
+ if(pro&&id===0&&['chat','program','food'].includes(page)){
+ data.unread={chat:'Message',program:'Entraînement',food:'Nutrition'}[page]
+ if(S.settings.coachAlerts48)notify48('Démo · Nouvelle information du coach · '+data.unread)
+ }
+ save()
+ if(['invite','chat'].includes(page))draw();else go('back')
+ }
+ dialog.oncancel=e=>{e.preventDefault();go('back')}
+ dialog.addEventListener('keydown',e=>e.stopPropagation())
+ draw();dialog.showModal()
+}
+</script>
+</body>
 </html>
