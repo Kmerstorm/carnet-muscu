@@ -1,12 +1,12 @@
 const PREFIX='repush-'+new URL(self.registration.scope).pathname+'-';
-const VERSION=PREFIX+'v48-20261217-1';
+const VERSION=PREFIX+'v52-20261217-1';
 const HOME='./index.html';
 const EXTRA=['./icon-192.png','./icon-512.png','./manifest.webmanifest','./confidentialite.html'];
 const full=k=>new URL(k,self.registration.scope).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(VERSION);
  const r=await fetch(full(HOME),{cache:'reload'});
- if(!r.ok||r.redirected||!(await r.clone().text()).includes('data-repush="48"'))throw Error('Mise à jour REPUSH incomplète');
+ if(!r.ok||r.redirected||!(await r.clone().text()).includes('data-repush="52"'))throw Error('Mise à jour REPUSH incomplète');
  await c.put(HOME,r);
  await self.skipWaiting();
 })()));
@@ -88,5 +88,3 @@ self.addEventListener('notificationclick',e=>{
   if(!act||act==='done'||act==='skip')await w.focus().catch(()=>{})
  })())
 })
-
-
