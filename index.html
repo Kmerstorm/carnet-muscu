@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-skin="core" data-repush="60">
+<html lang="fr" data-skin="core" data-repush="61">
 <head><script>
 const account52=/*ACCOUNT*/null,canCoach52=!account52||account52.role==='coach'
 const scope52=account52?account52.id+'.':''
@@ -4207,8 +4207,48 @@ html:root body #gate51.single54 .layout54 .title54{display:block;font-size:27px}
 html:root body #gate51.single54 .layout54 .title54 span{display:inline;margin-left:.23em}
 }
 
+html:root[data-skin] body #gate51.single54{border:0!important;box-shadow:none!important;background-color:#080808!important;overflow:hidden!important}
+html:root[data-skin] body #gate51.single54:before{inset:-5px!important;width:auto!important;height:auto!important;background-size:cover!important}
+html:root[data-skin] body #gate51.single54>div.layout54{grid-template-rows:auto minmax(0,1fr) clamp(49px,6.35dvh,56px)!important;padding-inline:6.5%!important;border:none!important;box-shadow:none!important}
+@media(min-height:540px){
+html:root body #gate51.single54 .layout54 .title54{margin-bottom:5dvh!important}
+html:root body #gate51.single54 .layout54 header{justify-content:flex-end!important;position:static!important}
+html:root body #gate51.single54 .layout54 .mark53{position:absolute!important;left:6.5%;bottom:calc(max(6.5dvh,22px + env(safe-area-inset-bottom)) + clamp(49px,6.35dvh,56px) + clamp(16px,3.8dvh,33px) + 5dvh + clamp(71px,22.05vw,108px) + 14px);filter:drop-shadow(0 1px 5px #0006)}
+}
+#rpIntro .coach61{display:none}
+#rpIntro[data-coach58] .coach61{display:block;color:#d0f0ff;font:bold italic 21px/1.3 sans-serif;letter-spacing:.28em;padding-left:.28em;margin-top:8px}
+.studio53 .head49 .mark53{width:auto!important}
+.studio53 .coach61{font:bold italic 15px/1 sans-serif;color:#acdfff;letter-spacing:.04em}
+#week61{--p61:#60d7e8;--g61:#baa1ff;--l61:#ffb16e;display:grid;grid-template-columns:100%;gap:14px;padding-bottom:75px}
+#week61 .days61,#week61 .macro61{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:12px 0}
+#week61 .days61 button{display:grid;place-items:center;gap:6px;padding:10px 0;width:100%;min-width:0;background:#879ec21c;border-radius:16px;font-size:14px;color:inherit}
+#week61 .days61 button[aria-pressed=true]{background:#c9e8ff;color:#102637}
+#week61 i{width:5px;height:5px;border-radius:50%}
+#week61 .set61{background:currentColor}
+#week61 .card61{border-radius:26px;padding:18px 12px 4px;background:#869bc51a;border:1px solid #aac3e538;backdrop-filter:blur(16px)}
+#week61 .stat61{display:flex;align-items:center;justify-content:space-evenly;gap:8px;font-size:22px}
+#week61 .ring61{display:flex;flex-direction:column;justify-content:center;align-items:center;position:relative;width:40%;max-width:145px;aspect-ratio:1;font-size:14px}
+#week61 .ring61:before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--pie);mask:radial-gradient(closest-side,transparent 83%,black 85%)}
+#week61 .ring61 strong{font-size:clamp(18px,5.6vw,27px);letter-spacing:-.04em}
+#week61 .avg61{font-size:14px;opacity:.8;margin-top:6px;line-height:1.55}
+#week61 .macro61{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:18px}
+#week61 .macro61 label{display:block;text-align:center;margin:0;font-size:15px;color:inherit}
+#week61 .macro61 b{display:block;font-size:13px;margin-bottom:6px}
+#week61 .macro61 b:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;background:var(--p61)}
+#week61 b.nut1:before{background:var(--g61)}
+#week61 b.nut2:before{background:var(--l61)}
+#week61 .macro61 input{display:inline-block;width:74%;padding:10px 0;margin:0;text-align:center;font-size:17px;border-radius:13px}
+#week61 .copy61,#week61 summary{text-align:center;padding:12px;color:inherit;font-weight:600;background:transparent;font-size:15px}
+#week61 .meal61{display:block;margin:10px 0;font-weight:600;font-size:16px;color:inherit}
+#week61 .meal61 textarea{display:block;min-height:56px;height:64px;margin-top:6px;font-weight:400}
+#week61 p{white-space:pre-wrap;overflow-wrap:anywhere;font-weight:400}
+#gate51.single54:focus,#rpIntro:focus{outline:none!important}
+html:root body .mc49.studio53 #week61 :is(input,textarea){background:linear-gradient(120deg,#d9efff14,#a3d8ff09),#061a335e!important;color:#eff8ff!important;border:1px solid #acd9ff38!important;box-shadow:inset 0 1px 3px #03101f24!important;border-radius:14px!important}
+#week61 .meal61 textarea{resize:vertical;padding:10px 12px}
+#week61 .meal61 p{opacity:.95;color:inherit}
+#week61 .ring61 strong{font-variant-numeric:tabular-nums}
 </style><div id="gate51" hidden><div class="layout54"><header><div class="mark53" aria-label="REPUSH"><svg xmlns="http://www.w3.org/2000/svg" class="rp-arm" aria-hidden="true" viewBox="-56 -56 112 112"><g color="currentColor" fill="currentColor" opacity="1"><g transform="rotate(0 -32 21)"><path d="M-46 17Q-44 -8 -29 -35L-18 -44L1 -38L4 -25L-5 -19L-16 -23L-21 -12L-21 7L-29 17L-23 26L-38 25Z"/></g><path d="M-46 17Q-46 33 -12 39Q14 45 39 28L46 8L35 11Q29 19 16 22Q27 14 29 4Q13 -16 -12 5L-25 16L-32 12Z"/><g transform="translate(0 10) scale(1 1) translate(0 -10)"><path d="M-16 0Q-7 -16 10 -16Q24 -16 33 -3L43 -7L46 8L32 16L23 5Q8 -8 -16 0Z"/></g></g></svg><svg xmlns="http://www.w3.org/2000/svg" class="rp-name" aria-hidden="true" viewBox="-145 -29 290 58"><g fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="round" transform="scale(1.45) translate(-95 -17) skewX(-6)"><path transform="translate(0)" d="M4 34V4H16Q24 4 24 12Q24 20 16 20H4M15 20L25 34"/><path transform="translate(33)" d="M25 4H4V30H25M4 17H22"/><path transform="translate(62)" d="M4 34V4H15Q24 4 24 13Q24 22 15 22H4"/><path transform="translate(94)" d="M4 0V20Q4 30 14 30Q24 30 24 20V0"/><path transform="translate(126)" d="M24 11Q24 4 14 4Q4 4 4 11C4 20 24 14 24 23Q24 30 14 30Q4 30 4 23"/><path transform="translate(158)" d="M4 0V34M24 0V34M4 17H24"/></g></svg></div><div class="theme57" role="group" aria-label="Thème"><button type="button" aria-label="Thème sombre" data-skin57="core" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round"><path d="M20.7 14A9 9 0 0 1 10 3.3 9 9 0 1 0 20.7 14Z"/></svg></button><button type="button" aria-label="Thème clair" data-skin57="gympt" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button></div></header><div class="title54">Choisis ton<span>espace.</span></div><button class="portal53" onclick="enter51('seance',this)">Athlète</button><button class="portal53" onclick="enter51('mycoach-coach',this)">Coach</button></div></div>
-<button id="rpIntro" aria-label="Passer l’animation REPUSH" hidden><span class="rp-lock"><svg xmlns="http://www.w3.org/2000/svg" class="rp-arm" aria-hidden="true" viewBox="-56 -56 112 112"><g color="currentColor" fill="currentColor" opacity="1"><g transform="rotate(0 -32 21)"><path d="M-46 17Q-44 -8 -29 -35L-18 -44L1 -38L4 -25L-5 -19L-16 -23L-21 -12L-21 7L-29 17L-23 26L-38 25Z"/></g><path d="M-46 17Q-46 33 -12 39Q14 45 39 28L46 8L35 11Q29 19 16 22Q27 14 29 4Q13 -16 -12 5L-25 16L-32 12Z"/><g transform="translate(0 10) scale(1 1) translate(0 -10)"><path d="M-16 0Q-7 -16 10 -16Q24 -16 33 -3L43 -7L46 8L32 16L23 5Q8 -8 -16 0Z"/></g></g></svg><svg xmlns="http://www.w3.org/2000/svg" class="rp-name" aria-hidden="true" viewBox="-145 -29 290 58"><g fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="round" transform="scale(1.45) translate(-95 -17) skewX(-6)"><path transform="translate(0)" d="M4 34V4H16Q24 4 24 12Q24 20 16 20H4M15 20L25 34"/><path transform="translate(33)" d="M25 4H4V30H25M4 17H22"/><path transform="translate(62)" d="M4 34V4H15Q24 4 24 13Q24 22 15 22H4"/><path transform="translate(94)" d="M4 0V20Q4 30 14 30Q24 30 24 20V0"/><path transform="translate(126)" d="M24 11Q24 4 14 4Q4 4 4 11C4 20 24 14 24 23Q24 30 14 30Q4 30 4 23"/><path transform="translate(158)" d="M4 0V34M24 0V34M4 17H24"/></g></svg><span class="rp-line"></span></span></button>
+<button id="rpIntro" aria-label="Passer l’animation REPUSH" hidden><span class="rp-lock"><svg xmlns="http://www.w3.org/2000/svg" class="rp-arm" aria-hidden="true" viewBox="-56 -56 112 112"><g color="currentColor" fill="currentColor" opacity="1"><g transform="rotate(0 -32 21)"><path d="M-46 17Q-44 -8 -29 -35L-18 -44L1 -38L4 -25L-5 -19L-16 -23L-21 -12L-21 7L-29 17L-23 26L-38 25Z"/></g><path d="M-46 17Q-46 33 -12 39Q14 45 39 28L46 8L35 11Q29 19 16 22Q27 14 29 4Q13 -16 -12 5L-25 16L-32 12Z"/><g transform="translate(0 10) scale(1 1) translate(0 -10)"><path d="M-16 0Q-7 -16 10 -16Q24 -16 33 -3L43 -7L46 8L32 16L23 5Q8 -8 -16 0Z"/></g></g></svg><svg xmlns="http://www.w3.org/2000/svg" class="rp-name" aria-hidden="true" viewBox="-145 -29 290 58"><g fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="round" transform="scale(1.45) translate(-95 -17) skewX(-6)"><path transform="translate(0)" d="M4 34V4H16Q24 4 24 12Q24 20 16 20H4M15 20L25 34"/><path transform="translate(33)" d="M25 4H4V30H25M4 17H22"/><path transform="translate(62)" d="M4 34V4H15Q24 4 24 13Q24 22 15 22H4"/><path transform="translate(94)" d="M4 0V20Q4 30 14 30Q24 30 24 20V0"/><path transform="translate(126)" d="M24 11Q24 4 14 4Q4 4 4 11C4 20 24 14 24 23Q24 30 14 30Q4 30 4 23"/><path transform="translate(158)" d="M4 0V34M24 0V34M4 17H24"/></g></svg><span class="coach61">COACH</span><span class="rp-line"></span></span></button>
 <script>window.ilReady=()=>{document.documentElement.style.background='';if(window.IL_FRESH&&!canCoach52)welcomeSheet()}</script>
 <div class="app" id="app"><div class="loading">Chargement…</div></div>
 <nav class="bar" id="nav"><div class="in">
@@ -6285,6 +6325,9 @@ function clean52(plan){
  })}
  })}
 }
+function kcal61(v){
+ return Math.round((4*Number(v[1])+4*Number(v[2])+9*Number(v[3]))*100)/100
+}
 function operate(rows,u,q,token){
  const pro=u.role==='coach',text=(v,n=6000)=>{if(typeof v!=='string'||!v.trim()||v.length>n)throw Error('Champ invalide');return v.trim()}
  const now=Date.now(), stamp=()=>({by:u.role,time:now,msg:text(q.msg)})
@@ -6301,10 +6344,24 @@ function operate(rows,u,q,token){
  else if(pro&&q.op==='renew'&&!a.member){a.invite=token();a.until=now+604800000}
  else if(pro&&q.op==='meals'){
  const labels=['Énergie (kcal)','Protéines (g)','Glucides (g)','Lipides (g)','Matin','Midi','Collation','Soir','Consignes','Alternatives','Adaptation au repos','Courses']
- const values=labels.map((_,i)=>String(q['f'+i]||'').trim().slice(0,500))
+ const weekly=q.days!==undefined
+ const rows61=weekly?q.days:[labels.map((_,i)=>String(q['f'+i]??''))]
+ if(!Array.isArray(rows61)||rows61.length!==(weekly?7:1))throw Error('Semaine invalide')
+ const days=rows61.map(row=>{
+ if(!Array.isArray(row)||row.length!==12||row.some(v=>typeof v!=='string'||v.length>500))throw Error('Menu invalide')
+ const v=row.map(x=>x.trim())
+ for(let i=1;i<=3;i++)if(v[i]){
+ v[i]=v[i].replace(',','.')
+ if(!/^\d+(?:\.\d{1,2})?$/.test(v[i])||Number(v[i])>9999)throw Error('Quantité invalide')
+ }
+ if(v.slice(1,4).some(Boolean))v[0]=String(kcal61(v))
+ else if(v[0]&&(!Number.isFinite(+v[0])||+v[0]<0))throw Error('Énergie invalide')
+ return v
+ })
+ const values=days.find(v=>v.some(Boolean))
+ if(!values)throw Error('Complète au moins un champ')
  const msg=labels.map((k,i)=>values[i]?k+' · '+values[i]:'').filter(Boolean).join('\n')
- if(!msg)throw Error('Complète au moins un champ')
- a.food={values,msg,key:token(),time:now}
+ a.food={values,msg,key:token(),time:now,...(weekly?{days}:{})}
  }else if(pro&&q.op==='assign'&&a.member){
  const plan=clean52(q.plan)
  if(a.assignment)a.versions=[a.assignment,...(a.versions||[])].slice(0,24)
@@ -6430,19 +6487,67 @@ function signals52(a){
  if(a.week!==week51())alerts.push('Bilan attendu')
  return alerts
 }
+
+let week61,day61,edit61
+function meals61(a,pro){
+ if(!pro&&!a.food?.values&&!a.food?.days)return '<p>'+esc(a.food?.msg||'Aucun plan disponible')+'</p>'
+ edit61=pro
+ week61=a.food?.days?clone(a.food.days):Array.from({length:7},()=>Array.from({length:12},(_,i)=>a.food?.values?.[i]??(i===8?a.food?.msg||'':'')))
+ day61=today47()
+ return '<form id="week61" onsubmit="event.preventDefault();run50({op:\'meals\',id:id50,days:week61})"><div id="day61">'+panel61()+'</div>'+
+ (pro?'<button class="action49">Publier la semaine</button><details><summary>Mes modèles</summary><select aria-label="Modèles nutrition" onchange="fillMeal52(this.value);this.value=\'\'"><option value="">Charger un modèle</option>'+(prefs52().meals||[]).map((m,i)=>'<option value="'+i+'">'+esc(m.name)+'</option>').join('')+'</select><button type="button" class="action49" onclick="saveMeal52()">Enregistrer comme modèle</button></details>':'<button type="button" class="action49" onclick="nutrition52(data50.rows[0])">'+(S.settings.meals52?.key===a.food.key?'Réappliquer':'Intégrer')+' ma semaine</button>')+'</form>'
+}
+function panel61(){
+ const v=week61[day61]
+ return '<div class="days61">'+week61.map((r,i)=>'<button type="button" aria-pressed="'+(day61===i)+'" onclick="show61('+i+')">'+day41(i)+'<i '+(r.some(Boolean)?'class="set61"':'')+'></i></button>').join('')+'</div><div class="card61"><div class="stat61">'+stats61()+'</div><div class="macro61">'+['Protéines','Glucides','Lipides'].map((name,i)=>'<label><b class="nut'+i+'">'+name+'</b>'+(edit61?'<input type="number" inputmode="decimal" step="0.01" min="0" max="9999" aria-label="'+name+' en grammes" value="'+esc(v[i+1])+'" placeholder="–" oninput="change61(this,'+(i+1)+')">':('<strong>'+esc(v[i+1]||'–')+'</strong>'))+' g</label>').join('')+'</div></div>'+
+ (edit61?'<button class="copy61" type="button" onclick="copy61()">Copier ce jour sur la semaine</button>':!v.some(Boolean)?'<p>Aucun menu pour ce jour.</p>':'')+
+ ['Matin','Midi','Collation','Soir','Consignes','Alternatives','Adaptation au repos','Courses'].map((n,i)=>{const x=esc(v[i+4]);return edit61?'<label class="meal61">'+n+'<textarea rows="2" maxlength="500" oninput="change61(this,'+(i+4)+')">'+x+'</textarea></label>':x?'<div class="meal61"><b>'+n+'</b><p>'+x+'</p></div>':''}).join('')
+}
+function stats61(){
+ const v=week61[day61],total=kcal61(v),pct=[4,4,9].map((k,i)=>total?100*k*v[i+1]/total:0),rows=week61.filter(r=>r[0]!==''),avg=rows.length?Math.round(rows.reduce((a,r)=>a+Number(r[0]),0)/rows.length):'–'
+ return '<div class="ring61" style="--pie:'+(total?'conic-gradient(var(--p61) '+pct[0]+'%,var(--g61) 0 '+(pct[0]+pct[1])+'%,var(--l61) 0)':'#99b2ce45')+'"><strong>'+esc(v[0]||'–')+'</strong>kcal</div><div><b>'+['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'][day61]+'</b><div class="avg61">Moyenne · '+avg+' kcal<br>'+rows.length+' / 7 jours avec kcal</div></div>'
+}
+function show61(i){
+ if(!document.getElementById('week61').reportValidity())return
+ day61=i;document.getElementById('day61').innerHTML=panel61()
+}
+function change61(el,i){
+ const v=week61[day61];el.form.dataset.dirty=1;v[i]=el.value
+ if(i<4){v[0]=v.slice(1,4).some(Boolean)?String(kcal61(v)):'';document.querySelector('#week61 .stat61').innerHTML=stats61()}
+ document.querySelectorAll('#week61 i')[day61].classList.toggle('set61',v.some(x=>x.trim()))
+}
+function copy61(){
+ if(!document.getElementById('week61').reportValidity()||!week61[day61].some(x=>x.trim()))return toast('Complète ce jour')
+ if(!confirm('Remplacer les six autres jours par ce menu et ses macros ?'))return
+ week61=week61.map(()=>week61[day61].slice());document.getElementById('week61').dataset.dirty=1;show61(day61)
+}
 function nutrition52(a){
- const values=a.food.values||[],days=empty47()
- for(const d of days)d.food=[...values.slice(4,8),[values[8],values[9],values[10]].filter(Boolean).join('\n')]
- if(!confirm('Remplacer le menu de la semaine par ce plan quotidien ?'))return
- S.settings.client47={...S.settings.client47,name:a.coach,days:days.map((d,i)=>({...d,work:S.settings.client47?.days?.[i]?.work||null}))}
+ if(!confirm('Intégrer les jours renseignés au menu de la semaine ? Les séances seront conservées.'))return
+ const days=empty47()
+ days.forEach((d,i)=>{
+ const v=week61[i],old=S.settings.client47?.days?.[i]
+ d.work=old?.work||null
+ if(!v.some(Boolean)){if(old)d.food=old.food;return}
+ const note=[v[0]&&v[0]+' kcal',...['Protéines','Glucides','Lipides'].map((k,j)=>v[j+1]&&k+' '+v[j+1]+' g')].filter(Boolean).join(' · ')
+ d.food=[...v.slice(4,8),[note,...v.slice(8)].filter(Boolean).join('\n')]
+ })
+ S.settings.client47={...S.settings.client47,name:a.coach,days}
  S.settings.meals52=clone(a.food);Store.saveMeta();render();toast('Plan intégré')
 }
-function saveMeal52(form){
- const vals=Object.fromEntries(new FormData(form)),name=prompt('Nom du modèle nutritionnel')
+function saveMeal52(){
+ if(!document.getElementById('week61').reportValidity())return
+ const name=prompt('Nom du modèle nutritionnel')
  if(!name)return
- const list=prefs52().meals||[];list.push({name,vals});pref52({meals:list});toast('Modèle enregistré')
+ const list=prefs52().meals||[];list.push({name,days:clone(week61)});pref52({meals:list});toast('Modèle enregistré')
 }
-function fillMeal52(n){if(n==='')return;const f=document.querySelector('.mc49 form');for(const [k,v] of Object.entries(prefs52().meals[n].vals))if(f.elements[k])f.elements[k].value=v;f.dataset.dirty=1}
+function fillMeal52(n){
+ if(n===''||!confirm('Remplacer la semaine par ce modèle ?'))return
+ const m=prefs52().meals[n]
+ week61=m.days?clone(m.days):week61.map(()=>Array.from({length:12},(_,i)=>m.vals['f'+i]||''))
+ week61.forEach(v=>{if(v.slice(1,4).some(Boolean))v[0]=String(kcal61(v))})
+ document.getElementById('week61').dataset.dirty=1;document.getElementById('day61').innerHTML=panel61()
+}
+
 function mediaDB52(key,file){
  return new Promise((ok,no)=>{
  const r=indexedDB.open('repush-clips-52',1);r.onupgradeneeded=()=>r.result.createObjectStore('v')
@@ -6862,7 +6967,7 @@ function mcPage49(){
  const area=(label,val='',name='msg',len=6000)=>`<label>${label}<textarea name="${name}" maxlength="${len}" required rows="${len===500?2:4}">${E(val)}</textarea></label>`
  const hero=(label,title,sub)=>`<div class="banner50" data-wall="${pro?'lift':'rope'}"><strong>${label}</strong><h1>${E(title)}</h1><div>${E(sub)}</div></div>`
  const back=pro?(a&&p?go('','Fiche','arrow-left','','back50'):a||p==='new'?go('people','Athlètes','arrow-left','','back50'):'<button class="back50" onclick="document.getElementById(&quot;gate51&quot;).hidden=false">‹ Changer d’espace</button>'):p?(p==='new'||(pro&&!a)?go('','Athlètes','arrow-left','','back50'):go('','Retour','arrow-left','','back50')):pro&&a?`<button class="back50" onclick="goto50('',null)">‹ Athlètes</button>`:`<a href="#seance">${I('arrow-left',18)} Accueil</a>`
- let h=`<div class="mc49 ${pro?'studio53':''}"><div class="head49">${pro?`<div class="mark53" aria-label="REPUSH"><svg xmlns="http://www.w3.org/2000/svg" class="rp-arm" aria-hidden="true" viewBox="-56 -56 112 112"><g color="currentColor" fill="currentColor" opacity="1"><g transform="rotate(0 -32 21)"><path d="M-46 17Q-44 -8 -29 -35L-18 -44L1 -38L4 -25L-5 -19L-16 -23L-21 -12L-21 7L-29 17L-23 26L-38 25Z"/></g><path d="M-46 17Q-46 33 -12 39Q14 45 39 28L46 8L35 11Q29 19 16 22Q27 14 29 4Q13 -16 -12 5L-25 16L-32 12Z"/><g transform="translate(0 10) scale(1 1) translate(0 -10)"><path d="M-16 0Q-7 -16 10 -16Q24 -16 33 -3L43 -7L46 8L32 16L23 5Q8 -8 -16 0Z"/></g></g></svg><svg xmlns="http://www.w3.org/2000/svg" class="rp-name" aria-hidden="true" viewBox="-145 -29 290 58"><g fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="round" transform="scale(1.45) translate(-95 -17) skewX(-6)"><path transform="translate(0)" d="M4 34V4H16Q24 4 24 12Q24 20 16 20H4M15 20L25 34"/><path transform="translate(33)" d="M25 4H4V30H25M4 17H22"/><path transform="translate(62)" d="M4 34V4H15Q24 4 24 13Q24 22 15 22H4"/><path transform="translate(94)" d="M4 0V20Q4 30 14 30Q24 30 24 20V0"/><path transform="translate(126)" d="M24 11Q24 4 14 4Q4 4 4 11C4 20 24 14 24 23Q24 30 14 30Q4 30 4 23"/><path transform="translate(158)" d="M4 0V34M24 0V34M4 17H24"/></g></svg></div><button class="glassIcon53" aria-label="Menu" onclick="switch53()">${ic('menu',22)}</button>`:back+'<span class="tag49">My Coach</span>'}</div>${pro&&(a||p==='new')?back:''}<p role="alert" id="err50">${E(error50)}</p>`
+ let h=`<div class="mc49 ${pro?'studio53':''}"><div class="head49">${pro?`<div class="mark53" aria-label="REPUSH Coach"><svg xmlns="http://www.w3.org/2000/svg" class="rp-arm" aria-hidden="true" viewBox="-56 -56 112 112"><g color="currentColor" fill="currentColor" opacity="1"><g transform="rotate(0 -32 21)"><path d="M-46 17Q-44 -8 -29 -35L-18 -44L1 -38L4 -25L-5 -19L-16 -23L-21 -12L-21 7L-29 17L-23 26L-38 25Z"/></g><path d="M-46 17Q-46 33 -12 39Q14 45 39 28L46 8L35 11Q29 19 16 22Q27 14 29 4Q13 -16 -12 5L-25 16L-32 12Z"/><g transform="translate(0 10) scale(1 1) translate(0 -10)"><path d="M-16 0Q-7 -16 10 -16Q24 -16 33 -3L43 -7L46 8L32 16L23 5Q8 -8 -16 0Z"/></g></g></svg><svg xmlns="http://www.w3.org/2000/svg" class="rp-name" aria-hidden="true" viewBox="-145 -29 290 58"><g fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="round" transform="scale(1.45) translate(-95 -17) skewX(-6)"><path transform="translate(0)" d="M4 34V4H16Q24 4 24 12Q24 20 16 20H4M15 20L25 34"/><path transform="translate(33)" d="M25 4H4V30H25M4 17H22"/><path transform="translate(62)" d="M4 34V4H15Q24 4 24 13Q24 22 15 22H4"/><path transform="translate(94)" d="M4 0V20Q4 30 14 30Q24 30 24 20V0"/><path transform="translate(126)" d="M24 11Q24 4 14 4Q4 4 4 11C4 20 24 14 24 23Q24 30 14 30Q4 30 4 23"/><path transform="translate(158)" d="M4 0V34M24 0V34M4 17H24"/></g></svg><span class="coach61">COACH</span></div><button class="glassIcon53" aria-label="Menu" onclick="switch53()">${ic('menu',22)}</button>`:back+'<span class="tag49">My Coach</span>'}</div>${pro&&(a||p==='new')?back:''}<p role="alert" id="err50">${E(error50)}</p>`
  const end=()=>h+(pro?tabs51(p,a):'')+(!demo50&&data50?`<button class="action49" onclick="accountView53()">Mon compte · <span class="sync53">${esc(state53)}</span></button>`:'')+'</div>'
  if(!data50){
  h+=error50?`<button class="action49" onclick="run50()">Réessayer</button>`:'Chargement…' 
@@ -6910,11 +7015,7 @@ function mcPage49(){
  }else{
  h+=`<small>${E(pro?a.name:a.coach)}</small><h1>${tabs.find(t=>t[0]===p)?.[1]}</h1>`
  if(p==='metrics')h+=box(report55(a))+summary52(a)+'<button class="action49" onclick="export52()">Rapport des 30 derniers jours</button>'
- else if(p==='food'&&!pro)h+=box('<p>'+E(a.food?.msg||'Aucun plan disponible')+'</p>'+(a.food?.values?`<button class="action49" onclick="nutrition52(data50.rows[0])">${S.settings.meals52?.key===a.food.key?'Réappliquer':'Intégrer'} mon plan</button>`:''))
- else if(p==='food'&&pro){
- const fields=['Énergie (kcal)','Protéines (g)','Glucides (g)','Lipides (g)','Matin','Midi','Collation','Soir','Consignes','Alternatives','Adaptation au repos','Courses']
- h+='<select aria-label="Modèles nutrition" onchange="fillMeal52(this.value)"><option value="">Mes modèles nutrition</option>'+(prefs52().meals||[]).map((m,i)=>'<option value="'+i+'">'+E(m.name)+'</option>').join('')+'</select>'
- h+=form('meals',fields.map((k,i)=>{const v=E(a.food?.values?.[i]??(i===8?a.food?.msg:''));return `<label>${k}${i<4?`<input type="number" step="any" min="0" name="f${i}" value="${v}">`:`<textarea maxlength="500" name="f${i}">${v}</textarea>`}</label>`}).join('')+'<button type="button" class="action49" onclick="saveMeal52(this.form)">Enregistrer comme modèle</button>','Publier le plan')
+ else if(p==='food'){h+=meals61(a,pro)
  }else if(p==='training'){
  if(!pro)h+='<div class="pref56">'+picker52(false)+'</div>';const x=a.assignment
  if(x)h+=box('<small>Version '+x.version+' · '+(x.accepted?'Intégrée':'Proposée')+'</small><h2>'+E(x.name)+'</h2>'+x.routines.map(work47).join('')+(pro?'':S.settings.imports51?.includes(x.key)?'<p>Déjà intégré</p>':'<p>Le programme actuel restera dans Mes programmes.</p><button class="action49" onclick="import51()">Intégrer à mes programmes</button>'))
