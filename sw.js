@@ -1,5 +1,5 @@
 const PREFIX='repush-'+new URL(self.registration.scope).pathname+'-';
-const VERSION=PREFIX+'v61-20261218-1';
+const VERSION=PREFIX+'v62-20261218-2';
 const HOME='./index.html';
 const EXTRA=['./icon-192.png','./icon-512.png','./manifest.webmanifest','./confidentialite.html'];
 const full=k=>new URL(k,self.registration.scope).href;
