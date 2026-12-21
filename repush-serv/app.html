@@ -6421,7 +6421,17 @@ return async q=>{
  if(!r.ok)throw Error(data.error||'Échec de synchronisation')
  if(data.account!==window.serv70.id){location.replace('./');throw Error('Compte modifié')}
  if(!data.rows)return data
- if(data.profile&&canCoach52&&window.readProfile74&&q.op==='read'&&!window.localProfile74){const c=window.readProfile74();if(!c.photo&&!c.name)Object.assign(c,data.profile)}
+ if(canCoach52&&window.readProfile74&&q.op==='read'&&!window.localProfile74){
+ const c=window.readProfile74(),p=data.profile,valid=n=>n&&n.trim()&&!/^(Moi|Coach REPUSH|Espace coach|Mon coach)$/i.test(n.trim())
+ if(p&&valid(p.name)&&p.name!=='Mon coach')c.name=p.name
+ if(p?.photo)c.photo=p.photo
+ if(!valid(c.name)&&valid(prefs52().name))c.name=prefs52().name
+ if((valid(c.name)&&!valid(p?.name)||c.photo&&!p?.photo)&&!window.sending75){
+ window.sending75=true
+ try{return await access72({op:'profile',name:valid(c.name)?c.name.trim().slice(0,60):'Mon coach',photo:c.photo||''})}finally{window.sending75=false}
+ }
+ }
+ if(!canCoach52){const a=data.rows[0];if(a&&/^Coach REPUSH$/i.test(a.coach))a.coach='Mon coach';inbox75(a)}
  if(!canCoach52)storage52.setItem('link72',JSON.stringify(data.rows[0]?{coach:data.rows[0].coach,coachPhoto:data.rows[0].coachPhoto,assignment:!!data.rows[0].assignment}:null))
  return data
  }catch(e){if(e.status===401||e.status===400)throw Error('Reconnecte-toi via SERV · V72');throw e}
@@ -6537,32 +6547,44 @@ function dietPDF74(name,coach,days){
  let stream='',y=0
  function label(x,y,size,t,c='0.04 0.13 0.26',bold=true){stream+='BT /F'+(bold?2:1)+' '+size+' Tf '+c+' rg '+x+' '+(842-y)+' Td ('+fmt(t)+') Tj ET\n'}
  function rect(x,y,w,h,c){stream+=c+' rg '+x+' '+(842-y-h)+' '+w+' '+h+' re f\n'}
- function finish(){if(!stream)return;label(34,817,10,'REPUSH    /    NUTRITION                                      '+new Date().toLocaleDateString('fr')+'                                    '+(pages.length+1));let n=obj.length;pages.push(n+' 0 R');obj.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+(n+1)+' 0 R >>','<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream');stream=''}
- function start(){finish();rect(0,0,595,86,'0.035 0.12 0.25');label(32,40,25,'REPUSH','1 1 1');label(356,39,16,'PLAN NUTRITION','0.57 0.82 1');label(34,66,11,name.slice(0,33)+'   /   Coach : '+coach.slice(0,32),'1 1 1');y=104}
+ const logo=atob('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')
+ obj.push('<< /Type /XObject /Subtype /Image /Width 192 /Height 192 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+logo.length+' >>\nstream\n'+logo+'\nendstream')
+ const navy='0.035 0.095 0.19',blue='0.055 0.32 0.85',ice='0.93 0.965 1',white='1 1 1'
+ const crop=(t,w)=>{let a='',n=0;for(const c of String(t||'-').replace(/\s+/g,' ')){n+=/[WM@%]/.test(c)?1:/[ il.,]/.test(c)?.3:/[A-Z]/.test(c)?.78:.59;if(n>w)return a+'...';a+=c}return a}
+ function finish(){if(!stream)return;rect(30,796,535,1,'0.81 0.87 0.95');label(30,816,9,'REPUSH   /   COACH',blue);label(233,816,9,new Date().toLocaleDateString('fr'),navy,false);label(518,816,9,'PAGE  0'+(pages.length+1),navy);let n=obj.length;pages.push(n+' 0 R');obj.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Logo 5 0 R >> /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+(n+1)+' 0 R >>','<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream');stream=''}
+ function start(){finish();rect(0,0,595,99,navy);rect(0,99,595,4,blue)
+ stream+='q 52 0 0 52 30 767 cm /Logo Do Q\n'
+ label(97,36,13,'REPUSH   /   COACH','0.56 0.8 1');label(96,69,26,pages.length?'Menus et conseils':'Ma semaine',white)
+ label(353,35,10,'PLAN NUTRITION',white);label(353,54,12,crop(name,16),white);label(353,71,10,'Coach  /  '+crop(coach,16),'0.72 0.85 1',false);y=123}
  const labels=['Matin','Midi','Collation','Soir','Consignes','Alternatives','Repos','Courses']
  start()
- label(32,122,19,'Ma semaine');label(32,142,10,'APERÇU DES REPAS    /    QUANTITÉS ET CONSIGNES DANS LES PAGES SUIVANTES')
  const days74=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche']
  days.forEach((v,i)=>{
- const startY=160+i*88
- rect(32,startY,531,81,i%2?'0.94 0.96 1':'0.89 0.93 1')
- label(42,startY+19,13,days74[i],'0.04 0.29 0.74')
- if(!v.some(Boolean)){label(175,startY+19,10,'Non renseigné');return}
- label(175,startY+19,10,(v[0]||'-')+' kcal    /    Protéines '+(v[1]||'-')+' g    /    Glucides '+(v[2]||'-')+' g    /    Lipides '+(v[3]||'-')+' g')
- v.slice(4,8).forEach((m,k)=>{label(42,startY+34+13*k,9,labels[k]);label(110,startY+34+13*k,9,m.length>60?m.slice(0,57)+'...':m,undefined,false)})
+ const x=30+i%2*274,t=124+Math.floor(i/2)*166
+ rect(x,t,261,151,ice);rect(x,t,261,32,i%2?navy:blue)
+ label(x+12,t+21,13,days74[i],white);label(x+179,t+21,11,(v[0]||'-')+' kcal',white)
+ if(!v.some(Boolean)){label(x+12,t+84,11,'Journée libre · non renseignée',navy,false);return}
+ v.slice(4,8).forEach((m,k)=>{label(x+12,t+51+k*21,9,labels[k],blue);label(x+69,t+51+k*21,9,crop(m,18.5),navy,false)})
+ rect(x+12,t+124,237,1,'0.78 0.86 0.98')
+ label(x+12,t+140,9,'P   '+(v[1]||'-')+' g',navy);label(x+90,t+140,9,'G   '+(v[2]||'-')+' g',navy);label(x+170,t+140,9,'L   '+(v[3]||'-')+' g',navy)
  })
- start()
+ rect(304,622,261,151,navy);label(318,648,11,'MOYENNE PAR JOUR','0.56 0.8 1')
+ const avg=k=>{const a=days.filter(v=>v[k]!==''&&isFinite(+v[k]));return a.length?Math.round(a.reduce((n,v)=>n+Number(v[k]),0)/a.length):'-'}
+ label(318,682,25,avg(0)+' kcal',white)
+ ;['Protéines','Glucides','Lipides'].forEach((n,i)=>{label(318,705+16*i,10,n,white,false);label(480,705+16*i,10,avg(i+1)+' g',white)})
+ label(30,788,8,'Aperçu des repas   /   Retrouve les quantités et les consignes dans les pages suivantes.',navy,false)
+ if(days.some(v=>v.some(Boolean)))start()
  days.forEach((v,i)=>{
  if(!v.some(Boolean))return
  const day=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'][i]
- function head(extra=''){rect(32,y,531,32,'0.88 0.94 1');label(42,y+21,13,day+extra,'0.04 0.29 0.74');label(198,y+21,10,(v[0]||'-')+' kcal    /    Protéines '+(v[1]||'-')+' g    /    Glucides '+(v[2]||'-')+' g    /    Lipides '+(v[3]||'-')+' g');y+=48}
+ function head(extra=''){rect(32,y,531,32,ice);rect(32,y,4,32,blue);label(42,y+21,13,day+extra,blue);label(198,y+21,10,(v[0]||'-')+' kcal    /    Protéines '+(v[1]||'-')+' g    /    Glucides '+(v[2]||'-')+' g    /    Lipides '+(v[3]||'-')+' g');y+=48}
  if(y>693)start();head()
  v.slice(4).forEach((value,k)=>{
  if(!value)return
  let first=true
  for(let line of value.split(/\r?\n/)){
  let w=0,t=''
- function emit(){if(y>780){start();head(' (suite)');first=true}if(first)label(42,y,10,labels[k]);first=false;label(130,y,10,t,undefined,false);y+=14;w=0;t=''}
+ function emit(){if(y>780){start();head(' (suite)');first=true}if(first)label(42,y,10,labels[k],blue);first=false;label(130,y,10,t,undefined,false);y+=14;w=0;t=''}
  for(const part of line.match(/\S{1,40}\s*|\s+/g)||[]){let size=[...part].reduce((n,c)=>n+(/[MW@%]/.test(c)?10:/[il.,' ]/.test(c)?3:/[A-Z]/.test(c)?8:6),0);if(w+size>415&&t)emit();t+=part;w+=size}
  if(t)emit()
  }y+=5
@@ -6598,7 +6620,7 @@ function face74(a){return a?.coachPhoto?'<img class="face74" src="'+esc(a.coachP
 let timer74
 window.profile74=async()=>{
  clearTimeout(timer74);window.localProfile74=true
- try{const c=window.readProfile74();const result=await access72({op:'profile',name:c.name||'',photo:c.photo||''});if(pro50())data50=result;toast('Profil transmis aux athlètes')}catch(e){toast(e.message)}
+ try{const c=window.readProfile74();const result=await access72({op:'profile',name:String(c.name||'').trim().slice(0,60),photo:c.photo||''});if(pro50())data50=result;toast('Profil transmis aux athlètes')}catch(e){toast(e.message)}
 }
 const cloud74=async action=>{
  try{
@@ -6636,7 +6658,7 @@ async function push74(el){
  }catch(e){toast(e.message)}
 }
 function cloudMenu74(){
- openModal('<div class="mc49"><h2>REPUSH SERV · V74</h2><p>Carnet, programmes et préférences. Hors photos et vidéos locales. Restauration manuelle.</p><label><input type="checkbox" '+(localStorage.getItem(scope52+'auto74')==='1'?'checked':'')+' onchange="localStorage.setItem(scope52+\'auto74\',this.checked?\'1\':\'0\');if(this.checked)cloud74(\'save\')"> Sauvegarde automatique après modification</label><button class="action49" onclick="cloud74(\'save\')">Sauvegarder sur Supabase</button><button class="action49" onclick="cloud74(\'restore\')">Restaurer le carnet</button><button class="action49" onclick="push74(this)">'+(localStorage.getItem("sub74")===serv70.id?"Désactiver":"Activer")+' les notifications</button><a class="action49" href="./">Mon compte et déconnexion</a><button class="action49" onclick="closeModal()">Fermer</button></div>')
+ openModal('<div class="mc49"><h2>REPUSH SERV · V74.1</h2><p>Carnet, programmes et préférences. Hors photos et vidéos locales. Restauration manuelle.</p><label><input type="checkbox" '+(localStorage.getItem(scope52+'auto74')==='1'?'checked':'')+' onchange="localStorage.setItem(scope52+\'auto74\',this.checked?\'1\':\'0\');if(this.checked)cloud74(\'save\')"> Sauvegarde automatique après modification</label><button class="action49" onclick="cloud74(\'save\')">Sauvegarder sur Supabase</button><button class="action49" onclick="cloud74(\'restore\')">Restaurer le carnet</button><button class="action49" onclick="push74(this)">'+(localStorage.getItem("sub74")===serv70.id?"Désactiver":"Activer")+' les notifications</button><a class="action49" href="./">Mon compte et déconnexion</a><button class="action49" onclick="closeModal()">Fermer</button></div>')
 }
 let week61,day61,edit61
 function meals61(a,pro){
@@ -6877,6 +6899,15 @@ function import51(){
  if(!failed43)queue52({op:'accept',...source52});toast(failed43?'Sauvegarde locale à vérifier':'Programme intégré')
 }
 
+function stats75(){
+ const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7)
+ const start=+d,now=Date.now(),logs=[]
+ for(;+d<=now;d.setDate(d.getDate()+1))logs.push(window.log75?.(+d)||{})
+ const mean=v=>{const a=v.filter(x=>x!=null&&x!==''&&isFinite(+x));return a.length?Math.round(a.reduce((s,n)=>s+Number(n),0)*10/a.length)/10:''}
+ const avg=k=>mean(logs.map(v=>v[k]))
+ const sessions=S.sessions.filter(x=>x.date>=start&&x.date<=now)
+ return {count:sessions.length,sleep:mean(logs.map(v=>v.sleep).filter(h=>h>0&&h<=24)),w:mean(S.body.filter(x=>x.t>=start&&x.t<=now&&x.w>0).map(x=>x.w)),notes:[['steps','pas'],['water','ml d’eau'],['kcal','kcal']].filter(([k])=>avg(k)!=='').map(([k,u])=>avg(k)+' '+u+' / jour').join(' · ')}
+}
 function report51(ev){
  ev.preventDefault();const d=new FormData(ev.target)
  run50({op:'weekly',id:id50,msg:'Semaine du '+week51()+'\nSéances réalisées · '+d.get('count')+'\nFatigue · '+d.get('energy')+'/10\nMotivation · '+d.get('mot')+'/10\nSommeil (h) · '+(d.get('sleep')||'—')+'\nPoids (kg) · '+(d.get('weight')||'—')+'\n'+d.get('note')})
@@ -7087,7 +7118,7 @@ function mode48(){
 }
 function home47(){return mode48()}
 function pro50(){return canCoach52&&view==='mycoach-coach'}
-function goto50(p='',id=id50){page50=p;id50=id;error50='';render();window.scrollTo(0,0);document.querySelector('.mc49')?.scrollIntoView({block:'start'})}
+function goto50(p='',id=id50){page50=p;if(!canCoach52)seen75(p);id50=id;error50='';render();window.scrollTo(0,0);document.querySelector('.mc49')?.scrollIntoView({block:'start'})}
 function local50(q,pro=pro50()){
  const key='repush50.'+PROF, token=()=>crypto.randomUUID(), db=JSON.parse(storage52.getItem(key)||'null')||{rows:[{id:'sample',name:'Alex',coach:'Camille',owner:'test',member:'sample',training:{msg:'Haut du corps\nTractions · 4 × 6\nDéveloppé couché · 3 × 10\nRowing · 3 × 12'},food:{msg:'Déjeuner\nRiz, poulet grillé et légumes de saison.'},chat:[{by:'coach',msg:'Comment se sont passées tes tractions ?',time:Date.now()}],feedback:[]}],active:'sample'}
  const member=q.op==='join'?token():db.active
@@ -7107,12 +7138,17 @@ async function run50(q={op:'read'},silent=false){
   if(!pro50()&&!result.rows[0]?.share&&prefs52().share)pref52({share:null,live:null})
  if(route!==view)return
  const changed=JSON.stringify(data50)!==JSON.stringify(result)
+ if(window.open75&&!pro50()&&result.rows[0]){const dest=window.open75;window.open75='';data50=result;return goto50(dest,result.rows[0].id)}
+ if(silent&&changed&&page50==='chat'&&document.getElementById('log75')){
+ const a=result.rows.find(x=>x.id===id50),l=document.getElementById('log75')
+ if(a){const bottom=l.scrollHeight-l.scrollTop-l.clientHeight<60;data50=result;l.innerHTML=bubbles75(a);if(bottom)l.scrollTop=l.scrollHeight;return}
+ }
  if(silent&&(!changed||document.querySelector('.mc49 video:not([hidden]),.mc49 form:has(input[type=file]:valid),#modal.open')||document.querySelector('.mc49 form:focus-within')||document.querySelector('.mc49 form[data-dirty]')))return
- if(silent&&data50&&changed&&!pro50()&&localStorage.getItem('sub74')!==serv70.id){const a=result.rows[0],b=data50.rows[0];if(a&&b&&(a.assignment?.key!==b.assignment?.key||a.food?.key!==b.food?.key||a.chat?.at(-1)?.time!==b.chat?.at(-1)?.time||a.feedback?.at(-1)?.time!==b.feedback?.at(-1)?.time))notify48('bilans','Nouveauté dans My Coach')}
+
  data50=result;error50=''
  if(q.op==='meals'){goto50('',q.id);return toast('Plan publié')}if(q.op==='assign'){toast('Programme transmis');return goto50('training',q.id)}
  if(q.op==='weekly'||q.op==='reply'||q.op==='review'){toast('Retour enregistré');return goto50('feedback',id50)}
- if(q.op==='chat'){render();return toast('Message envoyé')}
+ if(q.op==='chat'){render();return}
  if(q.op==='new')return goto50('invite',result.rows.at(-1).id)
  if(q.op==='join'){id50=result.rows[0].id;try{history.replaceState(null,'',location.pathname+'#mycoach')}catch{};window.used50=true;return goto50('form')}
  if(q.op==='form'){goto50();return toast('Questionnaire transmis')}
@@ -7128,6 +7164,7 @@ function submit50(ev,op){
 }
 function icon56(k){
  const paths={
+ chat:'M21 11.5a9 8.5 0 0 1-9 8.5 10 10 0 0 1-4-.9L3 21l1.5-4.9A8 8 0 0 1 3 11.5a9 8.5 0 1 1 18 0M8 11.5h.1m3.9 0h.1m3.9 0h.1',
  metrics:'M3 19h18M5 15l5-6 4 3 6-8M15 4h5v5',
  training:'M3 9v6m3-9v12m12-12v12m3-9v6M6 12h12',
  food:'M12 8C1 1 1 15 8 21c2 1 3-1 4-1s2 2 4 1C23 15 23 1 12 8Zm0 0c0-3 2-5 5-6-1 3-2 4-5 4',
@@ -7138,12 +7175,43 @@ function icon56(k){
  contact:'M4 17a9 9 0 1 1 4 3l-5 1zM8 11h.2M12 11h.2M16 11h.2'}
  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[k]+'"/></svg>'
 }
+let items75=[],current75
+function inbox75(a){
+ current75=a
+ const list=[],add=(m,page,title)=>{if(m?.time&&(!m.by||m.by==='coach'))list.push({time:m.time,page,title})}
+ if(a){
+ add(a.assignment,'training','Programme mis à jour');add(a.food,'food','Nouvelle diète')
+ for(const m of a.chat||[])add(m,'chat','Message de '+a.coach)
+ for(const m of a.feedback||[])add(m,'feedback','Retour sur ton bilan')
+ for(const m of a.media||[]){add(m,'feedback',m.image?'Photo reçue':'Vidéo reçue');add(m.review,'feedback','Correction reçue')}
+ }
+ const old=items75[0]?.time
+ items75=list.sort((x,y)=>y.time-x.time)
+ if(view==='mycoach'&&document.querySelector('.mc49')&&page50&&!document.hidden&&!document.querySelector('.mc49 form[data-dirty]'))seen75(page50)
+ if(old&&items75[0]?.time>old&&unread75(items75[0]))toast(items75[0].title)
+ badge75()
+}
+function unread75(m){return m.time>Number(storage52.getItem('seen75.'+current75.id+'.'+m.page)||0)}
+function seen75(p){const m=items75.find(x=>x.page===p);if(m)storage52.setItem('seen75.'+current75.id+'.'+p,String(m.time));badge75()}
+function badge75(){const b=document.getElementById('bell75');if(!b)return;b.title=current75?'Notifications du coach':'Rappels';b.setAttribute('aria-label',b.title);const n=items75.filter(unread75).length;b.querySelector('b').textContent=n?'+'+n:''}
+window.show75=()=>{
+ openModal('<div class="mc49"><h2>Notifications</h2><button class="action49" onclick="closeModal();alarm47()">Rappels de séance</button>'+(items75.slice(0,40).map(m=>`<button class="action49" onclick="jump75('${m.page}')">${unread75(m)?'● ':''}${esc(m.title)} · ${new Date(m.time).toLocaleString('fr',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</button>`).join('')||'<p>Aucune nouveauté</p>')+'<button class="action49" onclick="push74(this)">'+(localStorage.getItem('sub74')===window.serv70.id?'Désactiver':'Activer')+' les notifications du téléphone</button></div>')
+}
+window.jump75=p=>{closeModal();if(view==='mycoach')goto50(p);else{location.hash='mycoach';window.open75=p}}
+function bubbles75(a){
+ let last=''
+ return (a.chat||[]).map(m=>{const d=new Date(m.time),day=d.toLocaleDateString('fr',{weekday:'long',day:'numeric',month:'long'}),sep=day===last?'':'<small>'+day+'</small>';last=day;return sep+'<div class="'+(m.by===data50.role?'sent75':'got75')+'">'+esc(m.msg)+'<time>'+d.toLocaleTimeString('fr',{hour:'2-digit',minute:'2-digit'})+'</time></div>'}).join('')||'<small>Écris le premier message</small>'
+}
+function chat75(a,pro){
+ requestAnimationFrame(()=>{const l=document.getElementById('log75');if(l)l.scrollTop=l.scrollHeight})
+ return `<section class="talk75"><div class="person75">${pro?'':face74(a)}<b>${esc(pro?a.name:a.coach)}</b></div><div id="log75" role="log">${bubbles75(a)}</div><form onsubmit="submit50(event,'chat')"><textarea name="msg" rows="1" required maxlength="6000" aria-label="Message" placeholder="Message" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea><button aria-label="Envoyer" type="submit">↑</button></form></section>`
+}
 function member56(a){
  const fresh=a.assignment&&!S.settings.imports51?.includes(a.assignment.key)
- const n=news48().length,fs=a.feedback.filter(f=>f.week).length
- const tile=([key,name,detail])=>`<button class="tile56" onclick="goto50('${key}')"><i>${icon56(key)}</i><b>${name}</b><span>${esc(detail)}</span></button>`
+ const n=items75.filter(unread75).length,fs=a.feedback.filter(f=>f.week).length
+ const tile=([key,name,detail])=>`<button class="tile56" onclick="${key==='alerts'?'show75()':"goto50('"+key+"')"}"><i>${icon56(key)}</i><b>${name}</b><span>${esc(detail)}</span></button>`
  const main=[['chat','Messages','Discussion'],['metrics','Progression',a.share?'Bilan mensuel':'Partage inactif'],['training','Entraînement',fresh?'À intégrer':a.assignment||a.training?'Mon programme':'À venir'],['food','Nutrition',a.food?'Plan alimentaire':'À venir'],['feedback','Bilans et vidéos',fs?fs+' bilan'+(fs>1?'s':''):'Faire le point']]
- const tools=[['form','Questionnaire',a.form?'Complété':'À remplir'],['alerts','Rappels',n?n+' nouveauté'+(n>1?'s':''):S.settings.alarm47?.time||'Notifications'],['privacy','Partage',a.share?'Activé':'Désactivé']]
+ const tools=[['form','Questionnaire',a.form?'Complété':'À remplir'],['alerts','Notifications',n?n+' nouveauté'+(n>1?'s':''):S.settings.alarm47?.time||'Notifications'],['privacy','Partage',a.share?'Activé':'Désactivé']]
  if(a.linked)tools.push(['contact','WhatsApp',prefs52().contacts?.[a.id]?'Mon contact':'Ajouter'])
  return `<section class="member56"><div class="cover56">${face74(a)}<strong>MON COACH</strong><h1>${esc(a.coach)}</h1><span>Suivi de ${esc(a.name)}</span></div>
  <div class="tiles56">${main.map(tile).join('')}</div>
@@ -7214,7 +7282,7 @@ function mcPage49(){
  const fields=['Objectif principal','Niveau et expérience','Disponibilités par semaine','Matériel disponible','Préférences alimentaires','Contraintes ou exercices à éviter (ou aucune)','Durée souhaitée des séances']
  h+=pro?box(a.form?fields.map((f,i)=>`<b>${f}</b><p>${E(a.form[i])}</p>`).join(''):'En attente des réponses de '+E(a.name)):form('form','<p>Ces réponses seront visibles par '+E(a.coach)+'.</p>'+fields.map((f,i)=>area(f,a.form?.[i],['goal','level','days','gear','diet','limits','duration'][i],500)).join(''),'Transmettre à mon coach')
  }else{
- h+=`<small>${E(pro?a.name:a.coach)}</small><h1>${tabs.find(t=>t[0]===p)?.[1]}</h1>`
+ if(p!=='chat')h+=`<small>${E(pro?a.name:a.coach)}</small><h1>${tabs.find(t=>t[0]===p)?.[1]}</h1>`
  if(p==='metrics')h+=progress74(a,pro)
  else if(p==='food'){h+=meals61(a,pro)
  }else if(p==='training'){
@@ -7226,8 +7294,9 @@ function mcPage49(){
  }else if(['food','training'].includes(p))h+=pro?form(p,area(p==='food'?'Repas, quantités et consignes':'Jours, exercices, séries et répétitions',a[p]?.msg),'Publier le programme'):box(`<p>${E(a[p]?.msg||'Ton coach n’a pas encore publié ce programme.')}</p>`)
  else{
  if(p==='feedback'&&!pro)h+='<button class="action49" onclick="reminder52(data50.rows[0])">Rappel agenda · dimanche 18 h</button>'
- if(p==='feedback'&&!pro)h+=a.week===week51()?box('Bilan de la semaine transmis'):box(`<form onsubmit="report51(event)"><h2>Bilan du ${week51()}</h2><label>Séances réalisées<input name="count" value="${S.sessions.filter(s=>s.date>=mqMonday(Date.now())).length}" type="number" min="0" max="99" required></label><label>Fatigue /10<input type="number" min="1" max="10" name="energy" required></label><label>Motivation /10<input type="number" min="1" max="10" name="mot" required></label><label>Sommeil (h)<input name="sleep" type="number" min="0" max="24" step="0.5"></label><label>Poids moyen (kg)<input name="weight" type="number" min="0" step="0.1"></label><label>Ressenti, stress et alimentation<textarea name="note" maxlength="800"></textarea></label><button class="action49">Transmettre le bilan</button></form>`)
- else if(p==='chat'||!pro)h+=form(p,area(p==='chat'?'Nouveau message':'Séance, ressenti et difficultés'),'Envoyer')
+ if(p==='feedback'&&!pro)h+=a.week===week51()?box('Bilan de la semaine transmis'):box(`<form onsubmit="report51(event)"><h2>Bilan du ${week51()}</h2><label>Séances réalisées<input name="count" value="${stats75().count}" type="number" min="0" max="99" required></label><label>Fatigue /10<input type="number" min="1" max="10" name="energy" required></label><label>Motivation /10<input type="number" min="1" max="10" name="mot" required></label><small>Moyennes depuis lundi, sur les jours renseignés. Tu peux corriger les valeurs.</small><label>Sommeil moyen (h)<input name="sleep" value="${stats75().sleep}" type="number" min="0" max="24" step="0.1"></label><label>Poids moyen (kg)<input name="weight" value="${stats75().w}" type="number" min="0" step="0.1"></label><label>Ressenti, stress et alimentation<textarea name="note" maxlength="800">${stats75().notes}</textarea></label><button class="action49">Transmettre le bilan</button></form>`)
+ else if(p==='chat'){h+=chat75(a,pro);return end()}
+ else if(!pro)h+=form(p,area('Séance, ressenti et difficultés'),'Envoyer')
  h+=[...a[p]].reverse().map(m=>`<section class="glass49 ${m.by===data50.role?'mine49':'other49'}"><small>${E(m.by==='coach'?a.coach:a.name)} · ${new Date(m.time).toLocaleString('fr')}</small><p>${E(m.msg)}</p></section>`).join('')||box('Aucun échange pour le moment.')
  if(p==='feedback'&&a.linked)h+=clips52(a,pro)+(pro?form('reply',area('Retour sur le bilan'),'Envoyer mon retour'):'')
 
@@ -7236,7 +7305,7 @@ function mcPage49(){
  return end()
 }
 async function copy50(){const el=document.querySelector('#url50');el.select();try{await navigator.clipboard.writeText(el.value);toast('Lien copié')}catch{toast('Lien sélectionné à copier')}}
-setInterval(()=>{if(!document.hidden&&view.startsWith('mycoach')&&data50)run50({op:'read'},true)},12000)
+setInterval(()=>{if(!document.hidden&&view.startsWith('mycoach')&&data50)run50({op:'read'},true)},10000)
 
 
 
@@ -10614,6 +10683,7 @@ const fx=n=>fmt(Math.round(n*100)/100);
 /* ---------- 2 · OBJECTIFS DU JOUR (réels, par profil) ---------- */
 const OBJ_DEF={sleep:8,water:2500,steps:10000,kcal:2300};
 function O(){const s=S.settings;if(!s.obj62)s.obj62={...OBJ_DEF};if(!s.log62)s.log62={};return {t:s.obj62,log:s.log62}}
+window.log75=t=>dayLog(t)
 function dayLog(t=Date.now()){const {log}=O(),k=dk(t);const h=k===dk(Date.now())?healthToday():null;const v={...(log[k]||{})};
  if(h){if(v.steps==null&&h.steps!=null)v.steps=+h.steps;if(v.kcal==null&&h.kcalIn!=null)v.kcal=+h.kcalIn;if(v.sleep==null&&h.sleep!=null)v.sleep=+h.sleep;v._auto=1}
  return v}
@@ -10874,7 +10944,7 @@ const _tb51=tabs51;
 tabs51=function(p,a){const h=_tb51.apply(this,arguments);const b=`<button class="${p==='cprofile'?'active':''}" onclick="goto50('cprofile',null)">${ic('user',21)}Profil</button>`;return h.replace(/<\/div>$/,b+'</div>')};
 /* ===================== LOT 3 : My Coach, eau, espace coach ===================== */
 /* --- My Coach mis en avant sur l'accueil athlète --- */
-if(!canCoach52){const update74=async()=>{if(document.hidden||view!=='seance'||S.active)return;try{const old=storage52.getItem('link72');await access72({op:'read'});if(old!==storage52.getItem('link72')&&view==='seance'&&!S.active)render()}catch{}};setTimeout(update74,2000);window.addEventListener('focus',update74)}
+if(!canCoach52){const update74=async()=>{if(document.hidden||view.startsWith('mycoach')||window.poll75)return;window.poll75=true;try{const old=storage52.getItem('link72');await access72({op:'read'});if(old!==storage52.getItem('link72')&&view==='seance'&&!S.active)render()}catch{}finally{window.poll75=false}};setTimeout(update74,900);setInterval(update74,15000);window.addEventListener('focus',update74)}
 function coachRow62(){return JSON.parse(storage52.getItem('link72')||'null')}
 const _home47=home47;
 home47=function(){const free=account52?.role==='free',r=coachRow62(),name=r?.coach||'';
@@ -10991,8 +11061,8 @@ studio51=function(p,rows,go,box,hero){
 /* profil coach : photo, onglets sans rechargement, demandes réelles */
 window.cpTab62=v=>{cpTab.v=v;cpDraw62()};
 window.cpDraw62=()=>{const el=document.getElementById('cp62');if(!el)return rr();const y=window.scrollY;el.innerHTML=coachProfile62(x=>`<section class="glass49">${x}</section>`);window.scrollTo(0,y)};
-window.cpPhoto62=async inp=>{const f=inp.files&&inp.files[0];if(!f)return;try{const d=await fileToPhoto(f,320);CP().photo=typeof d==='string'?d:(d&&d.d)||'';save62();cpDraw62();profile74()}catch(e){toast('Photo illisible')}};
-const _cpSet=window.cpSet62;window.cpSet62=(k,v)=>{CP()[k]=v;save62();if(k==='name'){clearTimeout(timer74);timer74=setTimeout(profile74,750);try{pref52({name:String(v).slice(0,60)})}catch(e){}}if(k==='visible')cpDraw62()};
+window.cpPhoto62=async inp=>{const f=inp.files&&inp.files[0];if(!f)return;try{const d=await fileToPhoto(f,320);CP().photo=typeof d==='string'?d:(d&&d.d)||'';save62();window.profile74();cpDraw62()}catch(e){toast('Photo illisible')}};
+const _cpSet=window.cpSet62;window.cpSet62=(k,v)=>{CP()[k]=v;save62();if(k==='name'){clearTimeout(timer74);window.localProfile74=true;timer74=setTimeout(window.profile74,450);try{pref52({name:String(v).slice(0,60)})}catch(e){}}if(k==='visible')cpDraw62()};
 window.cpTog62=(k,v)=>{const a=CP()[k];const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);save62();cpDraw62()};
 window.cpAdd62=(k)=>{const c=CP();if(k==='offers')c.offers.push({t:'',p:''});else{const n=prompt('Intitulé du diplôme ou de la certification');if(n)c.dipl.push(n)}save62();cpDraw62()};
 window.cpDel62=(k,i)=>{CP()[k].splice(i,1);save62();cpDraw62()};
@@ -11043,7 +11113,7 @@ window.V62=V;
 VIEWS.push(...Object.keys(V));order33.push(...Object.keys(V));
 const TAB={coachs:'profil','coach-fiche':'profil',demandes:'profil','coach-annuaire':'profil',applis:'profil',appli:'profil','applis-coach':'profil','import':'profil',objectifs:'seance'};
 const _render=render;
-render=function(){const r=_render.apply(this,arguments);try{const acts=document.querySelectorAll('#app .mq-top .mq-acts');const A=acts[acts.length-1];if(A&&!A.querySelector('.bell62')&&!document.documentElement.hasAttribute('data-coach58')){const b=document.createElement('button');b.className='demo-toggle bell62';b.setAttribute('aria-label','Rappels');b.title='Rappels';b.innerHTML=ic('bell',20);b.onclick=()=>alarm47();const sw=A.querySelector('.switch40');A.insertBefore(b,sw||A.firstChild)}}catch(e){}mount63();if(V[view]){document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===TAB[view]))}return r};
+render=function(){const r=_render.apply(this,arguments);try{const acts=document.querySelectorAll('#app .mq-top .mq-acts');const A=acts[acts.length-1];if(A&&!A.querySelector('.bell62')&&!document.documentElement.hasAttribute('data-coach58')){const b=document.createElement('button');b.className='demo-toggle bell62';b.setAttribute('aria-label','Rappels');b.title='Rappels';b.innerHTML=ic('bell',20);b.id='bell75';b.innerHTML+='<b></b>';b.onclick=()=>current75?show75():alarm47();const sw=A.querySelector('.switch40');A.insertBefore(b,sw||A.firstChild);badge75()}}catch(e){}mount63();if(V[view]){document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===TAB[view]))}return r};
 for(const k of ['last','force','tab','anim','showCurve'])if(k in _render)render[k]=_render[k];
 const _seance=vSeance;
 vSeance=function(){const h=_seance.apply(this,arguments),M='<div class="mq-sec" style="margin-top:22px"><h2>',a=h.indexOf(M),b=a<0?-1:h.indexOf(M,a+M.length);return (b<0?h+homeObj():h.slice(0,b)+homeObj())+`<button class="music65 homeMusic65 mq-card" onclick="musicToggle64()"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 17V6l12-3v12M9 10l12-3"/><ellipse cx="6" cy="18" rx="3" ry="2.6"/><ellipse cx="18" cy="16" rx="3" ry="2.6"/></svg><b>Mes playlists</b><span>Spotify · Deezer</span>${ic('chevron-right',16)}</button>`};
@@ -11376,7 +11446,7 @@ html:root[data-coach58] body #app .weekDays58 .count68:not(.empty68){background:
 html:root[data-coach58] body #app .weekDays58 button[aria-pressed=true] .count68:not(.empty68){background:#ffffff73}
 #app .nav68 strong{text-transform:none}
 #app .nav68 strong:first-letter{text-transform:uppercase}
-</style><style>#serv70{position:fixed;top:env(safe-area-inset-top,0px);left:50%;transform:translateX(-50%);z-index:2147483646;background:#1258d9;color:white;border:0;border-radius:0 0 10px 10px;padding:2px 12px;font:700 10px Arial;letter-spacing:1px;text-decoration:none}</style><a id="serv70" href="./" onclick="event.preventDefault();cloudMenu74()" aria-label="Compte et sauvegarde">SERV · V74</a><script>window.addEventListener('pageshow',e=>{if(e.persisted)location.replace('./')});window.addEventListener('storage',e=>{if(e.key==='serv70.auth'&&!e.newValue)location.replace('./')})</script><style>
+</style><style>#serv70{position:fixed;top:env(safe-area-inset-top,0px);left:50%;transform:translateX(-50%);z-index:2147483646;background:#1258d9;color:white;border:0;border-radius:0 0 10px 10px;padding:2px 12px;font:700 10px Arial;letter-spacing:1px;text-decoration:none}</style><a id="serv70" href="./" onclick="event.preventDefault();cloudMenu74()" aria-label="Compte et sauvegarde">SERV · V74.1</a><script>window.addEventListener('pageshow',e=>{if(e.persisted)location.replace('./')});window.addEventListener('storage',e=>{if(e.key==='serv70.auth'&&!e.newValue)location.replace('./')})</script><style>
 html:root body #app#app .studio53 :is(.cl62 .hw-add62,.lk62r.top button,.short53 button){background:linear-gradient(125deg,#92c6ff32,#7299c321)!important;color:white!important;border:1px solid #b5ddff55!important;box-shadow:none!important;overflow:hidden!important;border-radius:17px!important}
 html:root body #app#app .studio53 :is(.hw-add62,.lk62r.top button,.short53 button):is(:before,:after){display:none!important}
 html:root body #app#app .studio53 .end74{background:#a6293c!important;color:white!important;border:1px solid #ff96a8!important}
@@ -11393,4 +11463,19 @@ html:root body #app#app .studio53 .end74{background:#a6293c!important;color:whit
 #app .bars74 i{width:76%;border-radius:9px;background:linear-gradient(#98d5ff,#347aea)}
 html:root body #app .studio53:before,html:root body #lightbox-bg,html:root body #gate51:before{position:fixed!important;top:0!important;bottom:auto!important;height:100lvh!important;transition:none!important;pointer-events:none}
 html:root body #lightbox-bg i,html:root body #app .banner50{transition-property:opacity!important;background-attachment:scroll!important}
+#app #bell75{position:relative;overflow:visible}
+#bell75 b:not(:empty){position:absolute;top:-2px;right:-8px;background:#1563f9;padding:2px 4px;border-radius:12px;font:700 11px Arial}
+#app .mc49 button[onclick^="watch52"]{margin:14px 0!important}
+#app .talk75{display:flex;flex-direction:column;min-height:290px;height:calc(100dvh - 207px);background:#7489a014;border:1px solid #94a8be44;border-radius:26px;overflow:hidden;backdrop-filter:blur(20px)}
+#app .person75{display:flex;align-items:center;gap:10px;justify-content:center;padding:11px;border-bottom:1px solid #8494ac44}
+#app .person75 img{width:36px;height:36px}
+#log75{display:flex;flex-direction:column;gap:5px;flex:1;overflow:auto;overscroll-behavior:contain;padding:14px}
+#app #log75 small{align-self:center;font-size:12px;margin:9px auto}
+#app #log75 div{flex:none;padding:10px 14px;max-width:83%;font-size:16px;line-height:1.28;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:21px}
+#app #log75 .sent75{align-self:flex-end;background:linear-gradient(145deg,#1979f7,#1056d7);color:white;border-bottom-right-radius:5px}
+#app #log75 .got75{align-self:flex-start;background:#869bb43b;border-bottom-left-radius:5px}
+#log75 time{display:block;text-align:right;font-size:10px;opacity:.8;margin-top:3px}
+#app .mc49 .talk75 form{display:flex;align-items:flex-end;gap:6px;border:1px solid #8395b366;border-radius:24px;margin:10px;padding:5px}
+#app .mc49 .talk75 textarea{flex:1;background:none!important;border:none!important;resize:none;max-height:105px;min-height:38px;min-width:0;padding:8px;margin:0;font:inherit;font-size:16px;color:inherit}
+#app .talk75 form button{background:#1465e9;color:white;font:600 24px Arial;width:38px;height:38px;border-radius:50%;flex:none;padding:0}
 </style></body></html>
