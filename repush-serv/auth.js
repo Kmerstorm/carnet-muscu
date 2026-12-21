@@ -1,6 +1,8 @@
 'use strict'
 const base='https://bzmxgbelyomraywzsjfc.supabase.co',apikey='sb_publishable_6V32HnqIgWm17Qu4vFLF_A_-iz8HIRM',key='serv70.auth'
 const $=id=>document.getElementById(id),form=$('login'),msg=t=>$('status').textContent=t
+const accountPage=new URLSearchParams(location.search).has('account')
+function enter75(){if(!accountPage)location.replace($('open72').href)}
 let activate=false,user,legacy=false,register=false
 $('legacy75').onclick=()=>{
  if(activate)$('switch70').click()
@@ -28,12 +30,13 @@ const r=await fetch(base+path,{method,headers,cache:'no-store',body:body?JSON.st
 if(!r.ok){const info=await r.json().catch(()=>({}));throw Object.assign(Error(),{status:r.status,code:info.code})}
 return r.status===204?null:r.json()
 }
-async function access(){
+async function access(){return navigator.locks?navigator.locks.request('repush-serv-token',accessUnlocked):accessUnlocked()}
+async function accessUnlocked(){
  const x=read()
  if(!x)throw {status:401}
  if(x.until>Date.now()+60000)return x.access_token
  const y=await api('/auth/v1/token?grant_type=refresh_token',{refresh_token:x.refresh_token})
- remember(y);return y.access_token
+ if(read()?.refresh_token!==x.refresh_token)throw {status:401};remember(y);return y.access_token
 }
 async function run(fn){
 msg('Connexion au serveur…')
@@ -59,7 +62,7 @@ async function sync(){
 async function setup75(){
  const prefix='serv70.'+user.id+'.',key=k=>prefix+k,read=k=>localStorage.getItem(key(k))
  const cloud=async q=>{const r=await api('/functions/v1/serv75',q,await access());if(r.account!==user.id)throw {notice:'Compte modifié, reconnecte-toi.'};return r.cloud}
- const ready=note=>{$('setup75').hidden=true;$('open72').hidden=false;msg(note)}
+ const ready=note=>{$('connected').hidden=false;$('setup75').hidden=true;$('open72').hidden=false;msg(note)}
  const install=(data,rev)=>{
  const list=Object.entries(data).filter(([k,v])=>typeof v==='string'&&/^(surcharge\.v1(?:\.|$)|ironlog\.(profiles|cur|custom|shared|skin)$|studio51\.|coach52\.|repush\.lang$)/.test(k))
  if(list.some(([k])=>read(k)!==null))throw {notice:'Un carnet est déjà présent. Recharge la page.'}
@@ -67,16 +70,17 @@ async function setup75(){
  try{for(const [k,v] of list){localStorage.setItem(key(k),v);done.push(k)}
  localStorage.setItem(key('revision74'),rev);localStorage.setItem(key('ready75'),'1')}
  catch{for(const k of done)localStorage.removeItem(key(k));throw {notice:'Espace local insuffisant. Le carnet d’origine reste disponible.'}}
- ready('Ton carnet est prêt.')
+ ready('Ton carnet est prêt.');enter75()
  }
  $('open72').hidden=true
  if(read('auto74')===null)localStorage.setItem(key('auto74'),'1')
  const info=await cloud({op:'cloudInfo'})
  if(read('ready75')||read('surcharge.v1')!==null){
+ if(!accountPage&&(!info||info.rev===Number(read('revision74')||0)))return enter75()
  ready(info&&info.rev!==Number(read('revision74')||0)?'Le serveur contient une autre version. Ouvre SERV · V75 pour la restaurer avant de modifier ce carnet.':'Compte connecté.')
  return
  }
- $('setup75').hidden=false;msg('')
+ $('connected').hidden=false;$('setup75').hidden=false;msg('')
  if(info){
  $('info75').textContent='Sauvegarde du '+new Date(info.saved_at).toLocaleString('fr')+'. Retrouve-la sur cet appareil.'
  $('restore75').hidden=false
@@ -115,8 +119,8 @@ async function start(){
  $('name70').textContent=role==='coach'?'Espace coach':user.email.startsWith('athlete1-')?'Athlète 1':'Athlète 2'
  const code72=new URLSearchParams(location.search).get('join')
 $('open72').href=role==='coach'?'./app.html#mycoach-coach':code72&&/^[a-f0-9-]{36}$/i.test(code72)?'./app.html?join='+code72+'#mycoach':'./app.html#seance'
-form.hidden=true;$('connected').hidden=false;form.reset()
- if(personal){$('probe').hidden=true;$('name70').textContent=user.email;$('explain75').textContent='Sauvegarde automatique du carnet activée par défaut. Retrouve les options dans SERV · V75.';await setup75()}else await sync()
+form.hidden=true;$('connected').hidden=!accountPage;form.reset()
+ if(personal){$('probe').hidden=true;$('name70').textContent=user.email;$('explain75').textContent='Sauvegarde automatique du carnet activée par défaut. Retrouve les options dans SERV · V75.';try{await setup75()}catch(e){$('connected').hidden=false;throw e}}else if(accountPage)await sync();else enter75()
 }
 form.onsubmit=e=>{e.preventDefault();run(async()=>{
  const {who:login,code,password,email}=Object.fromEntries(new FormData(form))
@@ -146,7 +150,10 @@ $('out').onclick=()=>run(async()=>{
  try{if(localStorage.getItem('sub74')){const reg=await navigator.serviceWorker.getRegistration('./');const sub=await reg?.pushManager.getSubscription();await sub?.unsubscribe();localStorage.removeItem('sub74')}}catch{}
  try{await api('/auth/v1/logout?scope=local',null,await access(),'POST')}finally{localStorage.removeItem(key);sessionStorage.removeItem('serv70.user');location.replace('./')}
 })
-if(read())run(start)
+if(read()){
+ form.hidden=true
+ run(async()=>{try{await start()}catch(e){if($('connected').hidden)form.hidden=false;throw e}})
+}
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 window.addEventListener('storage',e=>{if(e.key===key&&!e.newValue)location.reload()})
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{})
