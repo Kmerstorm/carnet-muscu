@@ -27,8 +27,16 @@ public class Main extends androidx.activity.ComponentActivity {
   if(android.os.Build.VERSION.SDK_INT>=35)page.setOnApplyWindowInsetsListener(new android.view.View.OnApplyWindowInsetsListener(){public android.view.WindowInsets onApplyWindowInsets(android.view.View v, android.view.WindowInsets i){v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i;}});
   WebSettings s=page.getSettings();
   s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);
-  s.setUserAgentString(s.getUserAgentString()+" RepushAndroid75 RepushHealth76");
+  s.setUserAgentString(s.getUserAgentString()+" RepushAndroid75 RepushHealth76 RepushHealth78");
   page.setWebViewClient(new WebViewClient(){
+   public void onReceivedError(WebView w,WebResourceRequest r,WebResourceError e){
+    if(!r.isForMainFrame()||!inside(r.getUrl().toString()))return;
+    android.widget.Button retry=new android.widget.Button(Main.this);
+    retry.setText("REPUSH  ·  Connexion indisponible\nRéessayer");
+    retry.setBackgroundColor(0xff08090c);retry.setTextColor(0xffffffff);
+    retry.setOnClickListener(v->{setContentView(page);page.loadUrl(HOME);});
+    setContentView(retry);
+   }
    public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){
     if(!r.isForMainFrame()||inside(r.getUrl().toString()))return false;
     if(r.hasGesture()&&"https".equals(r.getUrl().getScheme()))try{startActivity(new Intent(Intent.ACTION_VIEW,r.getUrl()));}catch(Exception ignored){}
@@ -56,6 +64,7 @@ public class Main extends androidx.activity.ComponentActivity {
     return true;
    }
   });
+  page.setBackgroundColor(0xff08090c);
   page.loadUrl(HOME);
  }
  protected void onActivityResult(int n,int code,Intent data){

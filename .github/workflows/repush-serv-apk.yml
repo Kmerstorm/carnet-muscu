@@ -30,10 +30,10 @@ jobs:
           cp Main.java Health76.kt src/main/java/fr/repush/serv/
           cp AndroidManifest.xml src/main/
           gradle --no-daemon -Pandroid.useAndroidX=true assembleDebug
-          cp build/outputs/apk/debug/*-debug.apk REPUSH-SERV-V76.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose REPUSH-SERV-V76.apk
+          cp build/outputs/apk/debug/*-debug.apk REPUSH-SERV-V78.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose REPUSH-SERV-V78.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: REPUSH-SERV-V76
-          path: android-serv/REPUSH-SERV-V76.apk
+          name: REPUSH-SERV-V78
+          path: android-serv/REPUSH-SERV-V78.apk
           retention-days: 7
