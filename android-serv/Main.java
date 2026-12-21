@@ -16,7 +16,7 @@ public class Main extends Activity {
   super.onCreate(b);
   page=new WebView(this);
   setContentView(page);
-  if(android.os.Build.VERSION.SDK_INT>=35)page.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i;});
+  if(android.os.Build.VERSION.SDK_INT>=35)page.setOnApplyWindowInsetsListener(new android.view.View.OnApplyWindowInsetsListener(){public android.view.WindowInsets onApplyWindowInsets(android.view.View v, android.view.WindowInsets i){v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i;}});
   WebSettings s=page.getSettings();
   s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);
   s.setUserAgentString(s.getUserAgentString()+" RepushAndroid75");
