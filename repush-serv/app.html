@@ -5796,12 +5796,12 @@ function openDrawer(modes=false){
  if(dr.classList.contains('open'))return;
  const links=[['profil','profile','Mon profil'],['historique','history','Historique'],['corps','body','Mensurations'],...(account52?.role==='free'?[]:[['mycoach','profile','My Coach']]),['plans','bookmark','Mes programmes'],['charges','dumbbell',l40('Programmes de charge','Load plans')],['wrapped','medal','Bilan '+wrapYear()],['plates','plates','Disques'],['plus','plus','Ajouter une séance'],['reglages','settings','Réglages']];
  if(canCoach52)links.unshift(['mycoach-coach','dumbbell','Mode Coach'],['seance','home','Mode Athlète'])
- if(account52)links.unshift(['account','profile','Mon compte']);if(S.active)links.unshift(['resume','play','Reprendre']);
- if(modes)links.splice(0,links.length,['seance','dumbbell','Mode Athlète'],['mycoach-coach','profile','Mode Coach'])
+ links.unshift(['offers76','medal','Abonnements']);links.unshift(['account','profile','Mon compte']);if(S.active)links.unshift(['resume','play','Reprendre']);
+ if(modes)links.splice(0,links.length,['seance','dumbbell','Mode Athlète'],['mycoach-coach','profile','Mode Coach'],['account','profile','Mon compte'],['offers76','medal','Abonnements'])
  dr.innerHTML=`<div class="dr-back" data-dr="close"></div><aside role="dialog" aria-modal="true" aria-label="Menu" tabindex="-1">
  <div class="wall-header"><div class="menu-title"><small>REPUSH</small><h3>${modes?'Mon espace':'Menu'}</h3></div><button class="icon-btn" aria-label="Fermer" data-dr="close">${ic('close',26)}</button></div>
  <div class="orbit"><svg class="rail33" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" stroke-width="1"/></svg><div class="wheel" tabindex="0" role="listbox" aria-label="Pages">${links.map(([v,i,l],k)=>`<button role="option" tabindex="-1" id="option${k}"><span>${l}</span><i>${ic(i,26)}</i></button>`).join('')}</div></div>
- ${modes?'<div class="hint54">Glisse pour changer de mode</div>':''}<a class="wheelGo" data-dr="plans">Ouvrir</a></aside>`;
+ ${modes?'<div class="hint54">Glisse pour choisir</div>':''}<a class="wheelGo" data-dr="plans">Ouvrir</a></aside>`;
  trigger.setAttribute('aria-expanded','true');dr.inert=false;
  $('#app').inert=true;$('#nav').inert=true;document.body.classList.add('inMenu33');dr.classList.add('open');window.rpMenu?.();
  const w=dr.querySelector('.wheel'),opts=[...w.children],go=dr.querySelector('.wheelGo');
@@ -5831,7 +5831,7 @@ function openDrawer(modes=false){
    pos=next;
    opts[pos].setAttribute('aria-selected','true');w.setAttribute('aria-activedescendant',opts[pos].id);
    const [v,i,l]=links[pos];go.dataset.dr=v;go.href=['plans','plus','plates','wrapped','resume'].includes(v)?'#':'#'+v;
-   go.firstElementChild.textContent=modes?(v===view?'Retour au coach':'Passer en mode Athlète'):english29(l);
+   go.firstElementChild.textContent=modes&&pos<2?(v===view?'Retour au coach':'Passer en mode Athlète'):english29(l);
  }
  const schedule=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;paint()})};
  go.innerHTML='<span></span>'+ic('arrow-right',23);
@@ -5895,7 +5895,7 @@ for(const key of ['drawer','modal']){
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-a=menu]')){openDrawer();return}
   const d=e.target.closest('#drawer [data-dr]');if(!d)return;const v=d.dataset.dr;
-  if(v==='account'){e.preventDefault();closeDrawer();accountView53();return}if(v==='mycoach-coach'||v==='seance'){e.preventDefault();closeDrawer();location.hash=v;route33();return}if(v==='close'){closeDrawer();return}
+  if(v==='offers76'){e.preventDefault();location.href='./offres.html#'+(pro50()?'coach':'premium');return}if(v==='account'){e.preventDefault();closeDrawer();setTimeout(cloudMenu74,200);return}if(v==='mycoach-coach'||v==='seance'){e.preventDefault();closeDrawer();location.hash=v;route33();return}if(v==='close'){closeDrawer();return}
   if(v==='progres')exFrom=false;
   if(v==='resume'){e.preventDefault();closeDrawer();openWorkout();return}
   if(v==='plans'){e.preventDefault();closeDrawer();plans();return}if(v==='plates'){e.preventDefault();closeDrawer();plateSheet(null);return}
@@ -6676,10 +6676,10 @@ window.logout751=async btn=>{
  }
  }catch{}
  try{const x=JSON.parse(localStorage.getItem('serv70.auth')||'null');if(x)await fetch('https://bzmxgbelyomraywzsjfc.supabase.co/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:'sb_publishable_6V32HnqIgWm17Qu4vFLF_A_-iz8HIRM',Authorization:'Bearer '+x.access_token},signal:AbortSignal.timeout(4500)})}catch{}
- finally{localStorage.removeItem('serv70.auth');sessionStorage.removeItem('serv70.user');location.replace('./')}
+ finally{if(native76)hcmd76('stop');localStorage.removeItem('serv70.auth');sessionStorage.removeItem('serv70.user');location.replace('./')}
 }
 function cloudMenu74(){
- openModal('<div class="mc49"><h2>REPUSH SERV · V75.2</h2><p>Carnet, programmes et préférences. Hors photos et vidéos locales. Restauration manuelle.</p><label><input type="checkbox" '+(localStorage.getItem(scope52+'auto74')==='1'?'checked':'')+' onchange="localStorage.setItem(scope52+\'auto74\',this.checked?\'1\':\'0\');if(this.checked)cloud74(\'save\')"> Sauvegarde automatique après modification</label><button class="action49" onclick="cloud74(\'save\')">Sauvegarder sur Supabase</button><button class="action49" onclick="cloud74(\'restore\')">Restaurer le carnet</button><button class="action49" onclick="push74(this)">'+(localStorage.getItem("sub74")===serv70.id?"Désactiver":"Activer")+' les notifications</button><a class="action49" href="./?account=1">Mon compte</a><button type="button" class="action49" style="color:#ef4545!important" onclick="logout751(this)">Se déconnecter</button><button class="action49" onclick="closeModal()">Fermer</button></div>')
+ openModal('<div class="mc49"><h2>Compte et sauvegarde</h2><p>Carnet, programmes et préférences. Hors photos et vidéos locales. Restauration manuelle.</p><label><input type="checkbox" '+(localStorage.getItem(scope52+'auto74')==='1'?'checked':'')+' onchange="localStorage.setItem(scope52+\'auto74\',this.checked?\'1\':\'0\');if(this.checked)cloud74(\'save\')"> Sauvegarde automatique après modification</label><button class="action49" onclick="cloud74(\'save\')">Sauvegarder sur Supabase</button><button class="action49" onclick="cloud74(\'restore\')">Restaurer le carnet</button><button class="action49" onclick="push74(this)">'+(localStorage.getItem("sub74")===serv70.id?"Désactiver":"Activer")+' les notifications</button><a class="action49" href="./?account=1">Mon compte</a><button type="button" class="action49" style="color:#ef4545!important" onclick="logout751(this)">Se déconnecter</button><button class="action49" onclick="closeModal()">Fermer</button></div>')
 }
 let week61,day61,edit61
 function meals61(a,pro){
@@ -8154,19 +8154,28 @@ function mqGreeting(){let nm=((Prof.get()||{}).name||'').split(' ')[0];if(/^moi$
    La version APK exposera window.IronHealth.today() → {steps,kcalOut,kcalIn,week:[pas×7],updated}.
    En version web, rien n'est lu : les tuiles restent en attente. */
 const nfr=n=>Math.round(+n||0).toLocaleString(locale29);
-function healthToday(){try{const H=window.IronHealth;if(H&&typeof H.today==='function'){const d=H.today();if(d)return d}}catch(e){}return null}
-function healthTiles(){const d=healthToday(),on=!!d,goalSteps=+(S.settings.stepGoal||10000);
-  const st=on?+d.steps||0:null,ko=on?+d.kcalOut||0:null,ki=on&&d.kcalIn!=null?+d.kcalIn:null;
-  const wk=on&&Array.isArray(d.week)&&d.week.length?d.week.slice(-7):[.45,.7,.35,.85,.55,.95,.6].map(x=>x*goalSteps);
-  const mx=Math.max(goalSteps,...wk);
-  const bars=wk.map(v=>`<i style="height:${Math.max(12,Math.round(v/mx*100))}%"></i>`).join('');
-  const tgt=ki||2500,pct=on?Math.min(1,ko/tgt):0,C=2*Math.PI*30;
-  const ring=`<svg viewBox="0 0 74 74"><circle cx="37" cy="37" r="30" fill="none" stroke="#FCE3C5" stroke-width="8"/><circle cx="37" cy="37" r="30" fill="none" stroke="#F26A21" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(C*pct).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 37 37)"/></svg>`;
-  let h=`<div class="hl-g">
-   <button class="mq-card hl-t" data-a="go" data-id="reglages"><div class="hl-top"><span class="hl-ic pink">${ic('steps',19)}</span><small>${on?nfr(st):'—'}<em>pas</em></small></div><h3>Pas</h3><p>Objectif ${nfr(goalSteps)}</p><div class="hl-bars${on?'':' off'}">${bars}</div></button>
-   <button class="mq-card hl-t" data-a="go" data-id="reglages"><div class="hl-top"><span class="hl-ic orange">${ic('flame',17)}</span><small>${on&&ki!=null?nfr(ki):'—'}<em>ingérées</em></small></div><h3>Calories</h3><p>${on?'brûlées aujourd’hui':'Dépense du jour'}</p><div class="hl-ring" style="position:relative">${ring}<b>${on?nfr(ko):'—'}<span>KCAL</span></b></div></button></div>`;
-  if(!on)h+=`<button class="mq-card hl-note" data-a="go" data-id="reglages">${ic('info',16)}<span>Pas et calories depuis Zepp et MyFitnessPal : avec la version Android.</span><b>Voir</b></button>`;
-  return h}
+const native76=/RepushHealth76/.test(navigator.userAgent);
+let hc76={state:'off'},owner76;
+function key76(){return 'hc76.'+PROF}
+function day76(t=Date.now()){let d=new Date(t);return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function data76(k){return owner76===key76()?hc76.days?.[k]:null}
+function healthToday(){return data76(day76())||null}
+function healthTiles(){let h=healthToday();return h&&Object.keys(h).length?'<a class="mq-card" href="#applis" style="display:block;padding:16px">Health Connect<br>'+metrics76(h)+'</a>':''}
+function metrics76(h){return Object.entries({steps:'pas',sleep:'h de sommeil',kcalIn:'kcal consommées',kcalOut:'kcal dépensées',protein:'g de protéines',carbs:'g de glucides',fat:'g de lipides'}).filter(([k])=>Number.isFinite(h[k])).map(([k,u])=>h[k].toLocaleString('fr-FR')+' '+u).join(' · ')}
+window.hcmd76=c=>{
+ if(!native76)return;
+ if(c==='connect')storage52.setItem(key76(),'1');
+ if(c==='stop'){storage52.removeItem(key76());hc76={state:'off'}}
+ if(c==='read'&&storage52.getItem(key76())!=='1')return;
+ owner76=key76();prompt('repush.health76',c)
+};
+window.receive76=raw=>{
+ let d=JSON.parse(raw);
+ if(owner76!==key76()||d.state==='ok'&&storage52.getItem(key76())!=='1')return;
+ hc76=d;
+ if(['applis','appli','applis-coach','objectifs'].includes(view)&&!document.querySelector('input:focus,textarea:focus,#modal.open'))render()
+};
+setTimeout(()=>{if(native76)hcmd76(storage52.getItem(key76())==='1'?'read':'status')},800);
 function healthSettings(){const on=!!healthToday(),NV=!!(window.IronNative&&IronNative.isNative);
   const ICO=NV&&IronNative.iconSupported?`<h2>${ic('settings',16,'hi')}Icône de l’appli</h2><div class="card" style="padding:12px 16px"><div class="seg" style="display:flex;gap:8px">${['core','gympt'].map(k=>`<button class="btn ${((()=>{try{return storage52.getItem('ironlog.icon')}catch(e){return null}})()||'core')===k?'pri':''}" style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px" onclick="IronNative.setIcon('${k}')"><img src="./icon-192.png" width="26" height="26" style="border-radius:7px" alt="">${k==='core'?'CORE':'GymPT'}</button>`).join('')}</div><p class="cx-help" style="margin-top:10px">L’icône change sur l’écran d’accueil d’Android ; certains lanceurs mettent quelques secondes à l’actualiser.</p></div>`:'';
   if(NV)return ICO+`<h2>${ic('activity',16,'hi')}Applis connectées</h2>
@@ -10639,23 +10648,17 @@ const cx2=(k,n,sub,stt,href)=>`<${href?`a href="#${href}"`:'div'} class="cx-row 
 const ok=`<span class="st62 ok">${ic('check',13)}Connecté</span>`,todo=`<span class="cx-st">À connecter</span>`;
 const cx=(lg,cls,n,s,stt,href)=>`<${href?`a href="#${href}"`:'div'} class="cx-row">${'<span class="cx-lg '+cls+'">'+lg+'</span>'}<div><b>${n}</b><small>${s}</small></div>${stt}</${href?'a':'div'}>`;
 function vApplis(){
- const W=[['garmin','Garmin'],['apple','Apple Watch'],['wearos','Wear OS'],['samsung','Samsung'],['fitbit','Fitbit'],['polar','Polar'],['suunto','Suunto'],['coros','Coros'],['withings','Withings']];
- return top('profil','Profil','Données','Applis connectées')+`<h2>${ic('heart',16,'hi')}Santé et sport</h2>
- <div class="card" style="padding:6px 16px 4px">${cx2('hc','Health Connect','Lecture · écriture',ok,'appli')}${cx2('apple','Apple Santé','Sur iPhone uniquement','<span class="st62">iPhone</span>')}${cx2('strava','Strava','Écriture : séances',ok,'appli')}${cx2('mfp','MyFitnessPal','Lecture : calories, macros',todo)}</div>
- <h2>${ic('timer',16,'hi')}Montres</h2>
- <div class="card" style="padding:6px 16px 4px">${cx2('zepp','Zepp · Amazfit','Synchro il y a 12 min',ok,'appli')}</div>
- <div class="tiles56 mini56 w62t v62t">${W.map(([k,w])=>`<button class="tile56 wt62">${logo(k,20)}<div class="wt62-t"><b>${w}</b><small>À connecter</small></div>${ic('plus',16)}</button>`).join('')}</div>
- ${link('eye','Ce que voit mon coach','applis-coach')}${link('send','Envoi en fin de séance','fin-seance')}`}
-function vAppli(){
- const d=(icn,n,dir,on)=>row(icn,n,sw(on,n),`${ic(dir==2?'both62':'dn62',12)} ${dir==2?'Lecture et écriture':'Lecture'}`);
- return top('applis','Applis','Connecteur','Zepp · Amazfit','',false)+`<section class="card40"><div class="line40"><h2 class="cxh62">${logo('zepp',26)}${ok}</h2><b class="faint">Synchro · 07:42</b></div><button class="more40">${ic('sync',18)}Synchroniser maintenant</button></section>
- <h2>${ic('repeat',16,'hi')}Sens de synchronisation</h2><div class="lang29 seg62 two"><button type="button" aria-pressed="false">Lecture seule</button><button type="button" aria-pressed="true">Lecture + écriture</button></div>
- <h2>${ic('list',16,'hi')}Données échangées</h2><div class="card" style="padding:4px 16px">${d('steps','Pas',1,1)}${d('moon','Sommeil',1,1)}${d('flame','Calories dépensées',1,1)}${d('heart','Fréquence cardiaque',1,0)}${d('dumbbell','Séances',2,1)}</div>
- <button class="more40 dang62">${ic('x62',18)}Déconnecter</button>`}
-function vApplisCoach(){
- return top('applis','Applis','Partage','Visible par mon coach','',mode(true))+`<div class="co62 cv62">${av('SM')}<div class="grow"><b>Sofia Marques</b><small>Coach depuis le 16 déc.</small></div>${tagC()}</div>
- <div class="card" style="padding:4px 16px">${row('dumbbell','Séances REPUSH','<span class="faint">'+ic('lock',14)+' Toujours</span>')}${row('goal','Objectifs du jour',sw(1,'Objectifs'))}${row('steps','Pas',sw(1,'Pas'))}${row('moon','Sommeil',sw(1,'Sommeil'))}${row('heart','Fréquence cardiaque',sw(0,'FC'))}${row('food','Calories et macros',sw(0,'Calories'))}${row('video','Mes vidéos d’exécution',sw(1,'Vidéos'))}</div>
- ${note('Modifiable à tout moment. Le coach voit les dernières valeurs synchronisées, jamais celles d’une donnée coupée.')}`}
+ const d=owner76===key76()?hc76:{state:'off'},ok=d.state==='ok',b=(c,n)=>`<button class="btn" style="width:100%;margin-top:10px;padding:14px" onclick="hcmd76('${c}')">${n}</button>`;
+ return top('profil','Profil','Données','Applis connectées')+`<section class="card" style="padding:18px;line-height:1.55;overflow-wrap:anywhere"><h2>${logo('hc',24)} Health Connect</h2>
+ <p>${!native76?'Installe REPUSH 76 sur Android pour lire tes données.':ok?'Accès autorisé · '+d.granted+'/4 · '+new Date(d.updated).toLocaleTimeString('fr-FR') :({install:'Installation ou mise à jour nécessaire',denied:'Lecture refusée. Vérifie les autorisations Android.',error:'Lecture impossible. Vérifie les réglages et réessaie.',unavailable:'Indisponible sur ce téléphone.'})[d.state]||'Non connecté'}</p>
+ <p>Avec ton accord, REPUSH lit les pas, le sommeil, les calories et les nutriments sur sept jours pour tes objectifs et ton bilan. Vérifie les données avant de partager ton bilan.</p>
+ ${!native76?'<a href="./REPUSH-SERV-V76.apk" download>Télécharger l’APK depuis ton navigateur</a>':d.state==='install'?b('install','Installer ou mettre à jour')+b('status','Vérifier'):d.state==='unavailable'?'':(ok?b('read','Actualiser'):'')+(!ok||d.granted<4?b('connect','Autoriser la lecture'):'')+b('settings','Gérer les accès Android')+(storage52.getItem(key76())==='1'?b('stop','Arrêter la lecture dans REPUSH'):'')}
+ </section><h2>Sources de données</h2><section class="card" style="padding:18px;line-height:1.6;overflow-wrap:anywhere">${logo('zepp',22)} Zepp · ${logo('mfp',22)} MyFitnessPal
+ <p>Dans chaque appli compatible, active le partage vers Health Connect et autorise l’écriture des mesures souhaitées. Synchronise ta montre puis actualise ici.</p>
+ ${ok?'<b>Sources détectées sur 7 jours</b><p>'+((d.sources||[]).map(x=>esc(x)).join('<br>')||'Aucune source identifiée')+'</p>'+Object.entries(d.days).map(([k,v])=>'<p><b>'+k.split('-').reverse().join('/')+'</b><br>'+(metrics76(v)||'Aucune mesure')+'</p>').join(''):''}</section>`
+}
+function vAppli(){return vApplis()}
+function vApplisCoach(){return vApplis()}
 function vFinSeance(){
  return top('seance','Accueil','Fin de séance','Séance terminée','')+`<section class="identity40 s62"><div class="idrow40"><span class="user40 ok62">${ic('check',22)}</span><div><small>PUSH A · JEUDI 18 DÉC.</small><h1>Bravo</h1><p>Séance enregistrée</p></div></div><div class="numbers40"><div><b>58 min</b>Durée</div><div><b>14</b>Séries</div><div><b>2</b>Records</div></div></section>
  <h2>${ic('send',16,'hi')}Envoyer la séance vers</h2><div class="card" style="padding:4px 16px">${lrow('strava','Strava',sw(1,'Strava'),'Activité « Musculation »')}${lrow('hc','Health Connect',sw(1,'Health Connect'),'Exercice et durée')}${lrow('apple','Apple Santé','<span class="st62">iPhone</span>','Sur iPhone uniquement')}</div>
@@ -10731,7 +10734,7 @@ const fx=n=>fmt(Math.round(n*100)/100);
 const OBJ_DEF={sleep:8,water:2500,steps:10000,kcal:2300};
 function O(){const s=S.settings;if(!s.obj62)s.obj62={...OBJ_DEF};if(!s.log62)s.log62={};return {t:s.obj62,log:s.log62}}
 window.log75=t=>dayLog(t)
-function dayLog(t=Date.now()){const {log}=O(),k=dk(t);const h=k===dk(Date.now())?healthToday():null;const v={...(log[k]||{})};
+function dayLog(t=Date.now()){const {log}=O(),k=dk(t);const h=data76(k);const v={...(log[k]||{})};
  if(h){if(v.steps==null&&h.steps!=null)v.steps=+h.steps;if(v.kcal==null&&h.kcalIn!=null)v.kcal=+h.kcalIn;if(v.sleep==null&&h.sleep!=null)v.sleep=+h.sleep;v._auto=1}
  return v}
 const MET={sleep:(v,t)=>v>=t,water:(v,t)=>v>=t,steps:(v,t)=>v>=t,kcal:(v,t)=>v>=t*.9&&v<=t*1.1};
@@ -10945,7 +10948,6 @@ function vFinSeance(){const s=[...S.sessions].sort((a,b)=>b.date-a.date)[0];
  const sets=s.exercises.reduce((a,e)=>a+workSets(e).length,0),dur=Math.round((s.duration||0)/60);
  return top('seance','Accueil','Dernière séance','Séance terminée','')+`<section class="identity40 s62"><div class="idrow40"><span class="user40 ok62">${ic('check',22)}</span><div><small>${esc((s.name||'Séance').toUpperCase())} · ${esc(fshort(s.date).toUpperCase())}</small><h1>Bravo</h1><p>Séance enregistrée</p></div></div><div class="numbers40"><div><b>${dur} min</b>Durée</div><div><b>${sets}</b>Séries</div><div><b>${s.exercises.length}</b>Exercices</div></div></section>
  <h2>${ic('send',16,'hi')}Partager</h2><div class="duo62"><button class="btn sm" onclick="share62()">${ic('share62',16)}Partager</button></div>
- <h2>${ic('activity',16,'hi')}Envoi automatique</h2><div class="card" style="padding:4px 16px">${lrow('strava','Strava','<span class="st62">Bientôt</span>','Nécessite le compte Strava relié')}${lrow('hc','Health Connect','<span class="st62">APK</span>','Avec l’appli Android')}${lrow('apple','Apple Santé','<span class="st62">iPhone</span>','Avec une appli iPhone native')}</div>
  ${link('settings','Gérer les applis connectées','applis')}`}
 window.share62=async m=>{const s=[...S.sessions].sort((a,b)=>b.date-a.date)[0];if(!s)return;const lines=[`${s.name||'Séance'} · ${fshort(s.date)} · ${Math.round((s.duration||0)/60)} min`,...s.exercises.map(e=>`• ${dn(getEx(e.exId).n)} : ${lastTxt(e.sets)||'—'}`),'— envoyé depuis REPUSH'];const txt=lines.join('\n');
  if(m==='wa'){window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');return}
@@ -10956,7 +10958,7 @@ window.share62=async m=>{const s=[...S.sessions].sort((a,b)=>b.date-a.date)[0];i
 /* ---------- paramètres : applis connectées regroupées ---------- */
 const _hs=healthSettings;
 healthSettings=function(){const h=_hs.apply(this,arguments),k=h.indexOf('Applis connectées</h2>'),a=k<0?-1:h.lastIndexOf('<h2',k);
- const box=`<h2>${ic('activity',16,'hi')}Applis connectées</h2><a href="#applis" class="mq-card cxl62">${logo('hc',20)}${logo('strava',20)}${logo('zepp',20)}${logo('mfp',20)}<span class="grow"><b>Montres et applis santé</b><small>Health Connect, Strava, montres, MyFitnessPal</small></span>${ic('chevron-right',18)}</a>`;
+ const box=`<h2>${ic('activity',16,'hi')}Applis connectées</h2><a href="#applis" class="mq-card cxl62">${logo('hc',20)}${logo('zepp',20)}${logo('mfp',20)}<span class="grow"><b>Montres et applis santé</b><small>Health Connect, Zepp et MyFitnessPal</small></span>${ic('chevron-right',18)}</a>`;
  return a<0?h+box:h.slice(0,a)+box};
 /* ---------- espace coach : accès à l'annuaire ---------- */
 /* ---------- espace coach : onglet Profil (annonce annuaire) ---------- */
@@ -11174,7 +11176,7 @@ vProfil=function(){let h=_profil.apply(this,arguments);
  const cat=(t,icn,items)=>`<section class="card40 cat62"><div class="line40"><h2>${ic(icn,18,'hi')}${t}</h2></div>${items.join('')}</section>`;
  const cards=cat('Entraînement','dumbbell',[link('goal','Objectifs du jour','objectifs'),find('Programmes de charge'),link('profile','Séance duo','duo'),find('Mensurations'),find('Rappels de séance')])
   +cat('Coach','shield',[link('users','Trouver un coach','coachs'),link('send','Mes demandes de suivi','demandes')])
-  +cat('Données et applis','activity',['<button type="button" class="link40 music65" onclick="musicToggle64()">'+`<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 17V6l12-3v12M9 10l12-3"/><ellipse cx="6" cy="18" rx="3" ry="2.6"/><ellipse cx="18" cy="16" rx="3" ry="2.6"/></svg> Mes playlists`+'</button>',link('activity','Applis connectées','applis'),link('download','Importer un historique','import'),find('Sauvegardes'),find('Confidentialité'),find('Aide et suggestions')]);
+  +cat('Données et applis','activity',['<button class="link40" onclick="cloudMenu74()">Mon compte et sauvegarde</button>','<a class="link40" href="./offres.html#premium">Abonnements</a>','<button type="button" class="link40 music65" onclick="musicToggle64()">'+`<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 17V6l12-3v12M9 10l12-3"/><ellipse cx="6" cy="18" rx="3" ry="2.6"/><ellipse cx="18" cy="16" rx="3" ry="2.6"/></svg> Mes playlists`+'</button>',link('activity','Applis connectées','applis'),link('download','Importer un historique','import'),find('Sauvegardes'),find('Confidentialité'),find('Aide et suggestions')]);
  return (h.slice(0,a)+goal+cards+h.slice(b+10)).replace(/<div class="home49 duo">[\s\S]*?<\/div>/,'')};
 if(V[(location.hash||'').slice(1)]){view=location.hash.slice(1)}
 })();
@@ -11493,7 +11495,7 @@ html:root[data-coach58] body #app .weekDays58 .count68:not(.empty68){background:
 html:root[data-coach58] body #app .weekDays58 button[aria-pressed=true] .count68:not(.empty68){background:#ffffff73}
 #app .nav68 strong{text-transform:none}
 #app .nav68 strong:first-letter{text-transform:uppercase}
-</style><style>#serv70{position:fixed;top:env(safe-area-inset-top,0px);left:50%;transform:translateX(-50%);z-index:2147483646;background:#1258d9;color:white;border:0;border-radius:0 0 10px 10px;padding:2px 12px;font:700 10px Arial;letter-spacing:1px;text-decoration:none}</style><a id="serv70" href="./" onclick="event.preventDefault();cloudMenu74()" aria-label="Compte et sauvegarde">SERV · V75.2</a><script>window.addEventListener('pageshow',e=>{if(e.persisted)location.replace('./')});window.addEventListener('storage',e=>{if(e.key==='serv70.auth'&&!e.newValue)location.replace('./')})</script><style>
+</style><script>window.addEventListener('pageshow',e=>{if(e.persisted)location.replace('./')});window.addEventListener('storage',e=>{if(e.key==='serv70.auth'&&!e.newValue)location.replace('./')})</script><style>
 html:root body #app#app .studio53 :is(.cl62 .hw-add62,.lk62r.top button,.short53 button){background:linear-gradient(125deg,#92c6ff32,#7299c321)!important;color:white!important;border:1px solid #b5ddff55!important;box-shadow:none!important;overflow:hidden!important;border-radius:17px!important}
 html:root body #app#app .studio53 :is(.hw-add62,.lk62r.top button,.short53 button):is(:before,:after){display:none!important}
 html:root body #app#app .studio53 .end74{background:#a6293c!important;color:white!important;border:1px solid #ff96a8!important}
@@ -11541,7 +11543,7 @@ html:root[data-skin=gympt] body #app #drop63.ath75{background:linear-gradient(12
 html[data-skin=gympt] #app #drop63.ath75 :is(h2,b,small,.read63){color:#123971!important}
 html[data-skin=gympt] #app #drop63.ath75 .filters54 button[aria-pressed=true]{background:#1059d9;color:white!important}
 html:root.apk752 body #app#app{padding-top:calc(44px + env(safe-area-inset-top,0px))!important}
-html:root.apk752 body #serv70{top:calc(27px + env(safe-area-inset-top,0px))!important}
+
 html:root.apk752 body #gate51 .g62{padding-top:calc(44px + env(safe-area-inset-top,0px))!important}
 html:root.apk752 body #app .studio53 .head49,html:root.apk752 body #app .mq-top{margin-top:5px!important}
 </style></body></html>

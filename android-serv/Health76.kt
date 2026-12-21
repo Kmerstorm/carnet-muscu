@@ -34,7 +34,7 @@ class Health76(private val a:Main){
     else -> {emit("unavailable");return}
    }
    when(cmd){
-    "settings"->a.startActivity(Intent(HealthConnectClient.getHealthConnectSettingsAction()))
+    "settings"->a.startActivity(Intent(if(android.os.Build.VERSION.SDK_INT>=34) "android.health.connect.action.HEALTH_HOME_SETTINGS" else "androidx.health.ACTION_HEALTH_CONNECT_SETTINGS"))
     "connect"->{active=true;request.launch(perms)}
     "read"->{active=true;refresh()}
     else->emit("ready")

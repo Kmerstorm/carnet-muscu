@@ -77,7 +77,7 @@ async function setup75(){
  const info=await cloud({op:'cloudInfo'})
  if(read('ready75')||read('surcharge.v1')!==null){
  if(!accountPage&&(!info||info.rev===Number(read('revision74')||0)))return enter75()
- ready(info&&info.rev!==Number(read('revision74')||0)?'Le serveur contient une autre version. Ouvre SERV · V75 pour la restaurer avant de modifier ce carnet.':'Compte connecté.')
+ ready(info&&info.rev!==Number(read('revision74')||0)?'Le serveur contient une autre version. Ouvre Menu → Mon compte pour la restaurer avant de modifier ce carnet.':'Compte connecté.')
  return
  }
  $('connected').hidden=false;$('setup75').hidden=false;msg('')
@@ -120,7 +120,7 @@ async function start(){
  const code72=new URLSearchParams(location.search).get('join')
 $('open72').href=role==='coach'?'./app.html#mycoach-coach':code72&&/^[a-f0-9-]{36}$/i.test(code72)?'./app.html?join='+code72+'#mycoach':'./app.html#seance'
 form.hidden=true;$('connected').hidden=!accountPage;form.reset()
- if(personal){$('probe').hidden=true;$('name70').textContent=user.email;$('explain75').textContent='Sauvegarde automatique du carnet activée par défaut. Retrouve les options dans SERV · V75.';try{await setup75()}catch(e){$('connected').hidden=false;throw e}}else if(accountPage)await sync();else enter75()
+ if(personal){$('probe').hidden=true;$('name70').textContent=user.email;$('explain75').textContent='Sauvegarde automatique du carnet activée par défaut. Retrouve les options dans Menu → Mon compte.';try{await setup75()}catch(e){$('connected').hidden=false;throw e}}else if(accountPage)await sync();else enter75()
 }
 form.onsubmit=e=>{e.preventDefault();run(async()=>{
  const {who:login,code,password,email}=Object.fromEntries(new FormData(form))
