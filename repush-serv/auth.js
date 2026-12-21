@@ -1,7 +1,23 @@
 'use strict'
 const base='https://bzmxgbelyomraywzsjfc.supabase.co',apikey='sb_publishable_6V32HnqIgWm17Qu4vFLF_A_-iz8HIRM',key='serv70.auth'
 const $=id=>document.getElementById(id),form=$('login'),msg=t=>$('status').textContent=t
-let activate=false,user
+let activate=false,user,legacy=false,register=false
+$('legacy75').onclick=()=>{
+ if(activate)$('switch70').click()
+ if(register)$('signup75').click()
+ legacy=!legacy;form.reset();msg('')
+ $('mail75').hidden=legacy;form.elements.email.required=!legacy
+ $('signup75').hidden=legacy;$('old75').hidden=$('switch70').hidden=!legacy
+ $('legacy75').textContent=legacy?'Utiliser mon adresse mail':'Accéder aux comptes de test'
+}
+$('signup75').onclick=()=>{
+ register=!register;form.elements.password.value=''
+ $('heading').textContent=register?'Créer mon compte':'Connexion'
+ $('submit70').textContent=register?'Créer mon compte':'Se connecter'
+ $('signup75').textContent=register?'J’ai déjà un compte':'Créer mon compte'
+ form.elements.password.autocomplete=register?'new-password':'current-password'
+ msg(register?'Compte athlète privé. 12 caractères minimum. Confirme ton adresse par mail si demandé.':'')
+}
 const read=()=>JSON.parse(localStorage.getItem(key)||'null')
 function remember(x){localStorage.setItem(key,JSON.stringify({access_token:x.access_token,refresh_token:x.refresh_token,until:Date.now()+x.expires_in*1000}))}
 async function api(path,body,token,method=body?'POST':'GET'){
@@ -9,7 +25,7 @@ const headers={apikey,'Content-Type':'application/json'}
 if(token)headers.Authorization='Bearer '+token
 if(path.startsWith('/rest/')&&body)headers.Prefer='resolution=merge-duplicates,return=representation'
 const r=await fetch(base+path,{method,headers,cache:'no-store',body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(16000)})
-if(!r.ok)throw Object.assign(Error(),{status:r.status})
+if(!r.ok){const info=await r.json().catch(()=>({}));throw Object.assign(Error(),{status:r.status,code:info.code})}
 return r.status===204?null:r.json()
 }
 async function access(){
@@ -23,7 +39,7 @@ async function run(fn){
 msg('Connexion au serveur…')
 document.querySelectorAll('button').forEach(b=>b.disabled=true)
 try{await fn()}catch(e){
- msg(e.status===429?'Trop de tentatives. Réessaie plus tard.':e.status===409?'Compte déjà activé ou mot de passe refusé. Essaie de te connecter.':e.status===403?'Code invalide, expiré ou déjà utilisé.':e.status===400||e.status===401?'Vérifie ton compte et ton mot de passe ou reconnecte-toi.':e.status?'Opération refusée par le serveur ('+e.status+').':'Connexion impossible. Vérifie ton réseau puis réessaie.')
+ msg(e.notice|| (e.code==='email_not_confirmed'?'Confirme ton adresse par mail avant la connexion.':e.code==='signup_disabled'?'Inscription fermée sur le serveur.':e.code==='email_address_not_authorized'||e.status===500?'Le serveur ne peut pas envoyer le mail de confirmation. Ton carnet reste sur cet appareil.':e.status===429?'Trop de tentatives. Réessaie plus tard.':e.status===409?'Compte déjà activé ou mot de passe refusé. Essaie de te connecter.':e.status===403?'Code invalide, expiré ou déjà utilisé.':e.status===400||e.status===401?'Vérifie ton compte et ton mot de passe ou reconnecte-toi.':e.status?'Opération refusée par le serveur ('+e.status+').':'Connexion impossible. Vérifie ton réseau puis réessaie.'))
 }finally{document.querySelectorAll('button').forEach(b=>b.disabled=false)}
 }
 $('switch70').onclick=()=>{
@@ -40,18 +56,79 @@ async function sync(){
  $('probe').elements.note.value=rows[0]?.note||''
  msg(rows.length?'Note reçue du serveur · '+new Date(rows[0].updated_at).toLocaleString('fr'):'Serveur connecté. Tu peux enregistrer ta première note.')
 }
+async function setup75(){
+ const prefix='serv70.'+user.id+'.',key=k=>prefix+k,read=k=>localStorage.getItem(key(k))
+ const cloud=async q=>{const r=await api('/functions/v1/serv75',q,await access());if(r.account!==user.id)throw {notice:'Compte modifié, reconnecte-toi.'};return r.cloud}
+ const ready=note=>{$('setup75').hidden=true;$('open72').hidden=false;msg(note)}
+ const install=(data,rev)=>{
+ const list=Object.entries(data).filter(([k,v])=>typeof v==='string'&&/^(surcharge\.v1(?:\.|$)|ironlog\.(profiles|cur|custom|shared|skin)$|studio51\.|coach52\.|repush\.lang$)/.test(k))
+ if(list.some(([k])=>read(k)!==null))throw {notice:'Un carnet est déjà présent. Recharge la page.'}
+ const done=[]
+ try{for(const [k,v] of list){localStorage.setItem(key(k),v);done.push(k)}
+ localStorage.setItem(key('revision74'),rev);localStorage.setItem(key('ready75'),'1')}
+ catch{for(const k of done)localStorage.removeItem(key(k));throw {notice:'Espace local insuffisant. Le carnet d’origine reste disponible.'}}
+ ready('Ton carnet est prêt.')
+ }
+ $('open72').hidden=true
+ if(read('auto74')===null)localStorage.setItem(key('auto74'),'1')
+ const info=await cloud({op:'cloudInfo'})
+ if(read('ready75')||read('surcharge.v1')!==null){
+ ready(info&&info.rev!==Number(read('revision74')||0)?'Le serveur contient une autre version. Ouvre SERV · V75 pour la restaurer avant de modifier ce carnet.':'Compte connecté.')
+ return
+ }
+ $('setup75').hidden=false;msg('')
+ if(info){
+ $('info75').textContent='Sauvegarde du '+new Date(info.saved_at).toLocaleString('fr')+'. Retrouve-la sur cet appareil.'
+ $('restore75').hidden=false
+ $('restore75').onclick=()=>run(async()=>{const r=await cloud({op:'restore'});install(r.data,r.rev)})
+ return
+ }
+ const list=JSON.parse(localStorage.getItem('ironlog.profiles')||'[]')
+ if(!list.some(p=>p.id==='main'))list.unshift({id:'main',name:'Principal'})
+ const options=[]
+ for(const p of list){
+ if(!/^[a-zA-Z0-9_-]+$/.test(p.id))continue
+ const k=p.id==='main'?'surcharge.v1':'surcharge.v1.'+p.id
+ const raw=localStorage.getItem(k)
+ if(!raw)continue
+ try{const d=JSON.parse(raw);if(!Array.isArray(d.sessions))continue
+ const label=p.name+' · '+d.sessions.length+' séance(s)'
+ $('profiles75').add(new Option(label,String(options.length)));options.push({k,p,label,raw})}catch{}
+ }
+ $('info75').textContent=options.length?'Seul le profil que tu choisis sera copié sur ton compte privé. Le carnet d’origine reste sur cet appareil.':'Aucun carnet détecté ici. Si tu as déjà des séances, reviens sur ce compte depuis le navigateur où tu les as enregistrées avant de commencer.'
+ $('pick75').hidden=$('copy75').hidden=!options.length
+ $('copy75').onclick=()=>run(async()=>{
+ const {k,p,label,raw}=options[$('profiles75').selectedIndex]
+ if(!confirm('Copier '+label+' dans le compte '+user.email+' sur Supabase ?'))return msg('Copie annulée.')
+ if(localStorage.getItem(k)!==raw)throw {notice:'Le carnet a changé. Recharge avant de copier.'}
+ const data={[k]:raw,'ironlog.profiles':JSON.stringify([p]),'ironlog.cur':p.id}
+ const saved=await cloud({op:'backup',rev:0,data});install(data,saved.rev)
+ })
+ $('empty75').hidden=false;$('empty75').onclick=()=>{if(confirm('Commencer un nouveau carnet sur ce compte ? Pour reprendre tes anciennes séances, annule et importe ton profil depuis ton navigateur habituel.'))install({},0)}
+}
 async function start(){
  user=await api('/auth/v1/user',null,await access())
- const role=user.app_metadata?.serv_role
+ const personal=!user.app_metadata?.serv_role
+ const role=personal&&user.email_confirmed_at?'athlete':user.app_metadata?.serv_role
  if(!['coach','athlete'].includes(role))throw {status:401}
- sessionStorage.setItem('serv70.user',JSON.stringify({id:user.id,role}))
+ sessionStorage.setItem('serv70.user',JSON.stringify({id:user.id,role,personal}))
  $('name70').textContent=role==='coach'?'Espace coach':user.email.startsWith('athlete1-')?'Athlète 1':'Athlète 2'
  const code72=new URLSearchParams(location.search).get('join')
 $('open72').href=role==='coach'?'./app.html#mycoach-coach':code72&&/^[a-f0-9-]{36}$/i.test(code72)?'./app.html?join='+code72+'#mycoach':'./app.html#seance'
-form.hidden=true;$('connected').hidden=false;form.reset();await sync()
+form.hidden=true;$('connected').hidden=false;form.reset()
+ if(personal){$('probe').hidden=true;$('name70').textContent=user.email;$('explain75').textContent='Sauvegarde automatique du carnet activée par défaut. Retrouve les options dans SERV · V75.';await setup75()}else await sync()
 }
 form.onsubmit=e=>{e.preventDefault();run(async()=>{
- const {who:login,code,password}=Object.fromEntries(new FormData(form))
+ const {who:login,code,password,email}=Object.fromEntries(new FormData(form))
+ if(!legacy){
+ const credentials={email:email.trim(),password}
+ if(register){
+ const data=await api('/auth/v1/signup?redirect_to='+encodeURIComponent(location.origin+location.pathname),credentials)
+ if(!data.access_token){$('signup75').click();msg('Consulte tes mails et confirme ton adresse, puis reviens ici te connecter. Si le compte existe déjà, connecte-toi.');return}
+ remember(data)
+ }else remember(await api('/auth/v1/token?grant_type=password',credentials))
+ await start();return
+ }
  if(activate)await api('/functions/v1/serv-activate',{login,code:code.trim(),password})
  const x=await api('/auth/v1/token?grant_type=password',{email:login+'-serv70@repush.example.org',password})
  remember(x);await start()

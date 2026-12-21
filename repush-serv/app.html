@@ -31,7 +31,7 @@ if(account52&&cloud53){
  }
 }
 function changed53(k){
- if(!account52&&eligible53(k)&&localStorage.getItem(scope52+'auto74')==='1'){clearTimeout(window.autoTimer74);window.autoTimer74=setTimeout(()=>cloud74('auto'),8000)}
+ if(!account52&&eligible53(k)&&localStorage.getItem(scope52+'auto74')==='1'){localStorage.setItem(scope52+'pending74','1');clearTimeout(window.autoTimer74);window.autoTimer74=setTimeout(()=>cloud74('auto'),1800)}
  if(!account52||!eligible53(k)||conflict53)return
  localStorage.setItem(dirty53,crypto.randomUUID());status53('En attente')
  clearTimeout(delay53);delay53=setTimeout(save53,900)
@@ -6415,7 +6415,7 @@ return async q=>{
  const guarded=async()=>{if(!read()||read().access_token==null)throw {status:401};return access()}
  try{
  const t=await (navigator.locks?navigator.locks.request('repush-serv-token',guarded):guarded())
- const r=await fetch(base+'/functions/v1/serv74',{method:'POST',headers:{apikey,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(q),signal:AbortSignal.timeout(20000)})
+ const r=await fetch(base+'/functions/v1/serv75',{method:'POST',headers:{apikey,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(q),signal:AbortSignal.timeout(20000)})
  if(r.status===401)throw {status:401}
  const data=await r.json()
  if(!r.ok)throw Error(data.error||'Échec de synchronisation')
@@ -6434,7 +6434,7 @@ return async q=>{
  if(!canCoach52){const a=data.rows[0];if(a&&/^Coach REPUSH$/i.test(a.coach))a.coach='Mon coach';inbox75(a)}
  if(!canCoach52)storage52.setItem('link72',JSON.stringify(data.rows[0]?{coach:data.rows[0].coach,coachPhoto:data.rows[0].coachPhoto,assignment:!!data.rows[0].assignment}:null))
  return data
- }catch(e){if(e.status===401||e.status===400)throw Error('Reconnecte-toi via SERV · V72');throw e}
+ }catch(e){if(e.status===401||e.status===400)throw Error('Reconnecte-toi via SERV · V75');throw e}
 }
 })()
 async function request52(q,coach=pro50(),clip){
@@ -6637,9 +6637,12 @@ const cloud74=async action=>{
  const data=snapshot53()
  if(!Object.keys(data).length)return toast('Carnet vide')
  const {cloud}=await access72({op:'backup',rev,data})
- localStorage.removeItem(scope52+'pending74');localStorage.setItem(revKey,cloud.rev);if(action==='auto')return;toast('Carnet sauvegardé · '+new Date(cloud.saved_at).toLocaleTimeString('fr'))
+ if(JSON.stringify(snapshot53())===JSON.stringify(data))localStorage.removeItem(scope52+'pending74');localStorage.setItem(revKey,cloud.rev);if(action==='auto')return;toast('Carnet sauvegardé · '+new Date(cloud.saved_at).toLocaleTimeString('fr'))
  }catch(e){toast(e.message)}
 }
+function retry75(){if(!S.active&&navigator.onLine&&localStorage.getItem(scope52+'pending74')&&localStorage.getItem(scope52+'auto74')==='1'){clearTimeout(window.autoTimer74);cloud74('auto')}}
+setTimeout(retry75,4200)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)retry75()})
 window.addEventListener('online',()=>{if(localStorage.getItem(scope52+'auto74')==='1'&&localStorage.getItem(scope52+'pending74'))cloud74('auto')})
 async function push74(el){
  try{
@@ -6658,7 +6661,7 @@ async function push74(el){
  }catch(e){toast(e.message)}
 }
 function cloudMenu74(){
- openModal('<div class="mc49"><h2>REPUSH SERV · V74.1</h2><p>Carnet, programmes et préférences. Hors photos et vidéos locales. Restauration manuelle.</p><label><input type="checkbox" '+(localStorage.getItem(scope52+'auto74')==='1'?'checked':'')+' onchange="localStorage.setItem(scope52+\'auto74\',this.checked?\'1\':\'0\');if(this.checked)cloud74(\'save\')"> Sauvegarde automatique après modification</label><button class="action49" onclick="cloud74(\'save\')">Sauvegarder sur Supabase</button><button class="action49" onclick="cloud74(\'restore\')">Restaurer le carnet</button><button class="action49" onclick="push74(this)">'+(localStorage.getItem("sub74")===serv70.id?"Désactiver":"Activer")+' les notifications</button><a class="action49" href="./">Mon compte et déconnexion</a><button class="action49" onclick="closeModal()">Fermer</button></div>')
+ openModal('<div class="mc49"><h2>REPUSH SERV · V75</h2><p>Carnet, programmes et préférences. Hors photos et vidéos locales. Restauration manuelle.</p><label><input type="checkbox" '+(localStorage.getItem(scope52+'auto74')==='1'?'checked':'')+' onchange="localStorage.setItem(scope52+\'auto74\',this.checked?\'1\':\'0\');if(this.checked)cloud74(\'save\')"> Sauvegarde automatique après modification</label><button class="action49" onclick="cloud74(\'save\')">Sauvegarder sur Supabase</button><button class="action49" onclick="cloud74(\'restore\')">Restaurer le carnet</button><button class="action49" onclick="push74(this)">'+(localStorage.getItem("sub74")===serv70.id?"Désactiver":"Activer")+' les notifications</button><a class="action49" href="./">Mon compte et déconnexion</a><button class="action49" onclick="closeModal()">Fermer</button></div>')
 }
 let week61,day61,edit61
 function meals61(a,pro){
@@ -7178,7 +7181,7 @@ function icon56(k){
 let items75=[],current75
 function inbox75(a){
  current75=a
- const list=[],add=(m,page,title)=>{if(m?.time&&(!m.by||m.by==='coach'))list.push({time:m.time,page,title})}
+ const list=[],add=(m,page,title)=>{if(m?.time&&(!m.by||m.by==='coach'))list.push({time:m.time,page,title,detail:String(m.msg||m.name||'').slice(0,85)})}
  if(a){
  add(a.assignment,'training','Programme mis à jour');add(a.food,'food','Nouvelle diète')
  for(const m of a.chat||[])add(m,'chat','Message de '+a.coach)
@@ -7194,10 +7197,31 @@ function inbox75(a){
 function unread75(m){return m.time>Number(storage52.getItem('seen75.'+current75.id+'.'+m.page)||0)}
 function seen75(p){const m=items75.find(x=>x.page===p);if(m)storage52.setItem('seen75.'+current75.id+'.'+p,String(m.time));badge75()}
 function badge75(){const b=document.getElementById('bell75');if(!b)return;b.title=current75?'Notifications du coach':'Rappels';b.setAttribute('aria-label',b.title);const n=items75.filter(unread75).length;b.querySelector('b').textContent=n?'+'+n:''}
-window.show75=()=>{
- openModal('<div class="mc49"><h2>Notifications</h2><button class="action49" onclick="closeModal();alarm47()">Rappels de séance</button>'+(items75.slice(0,40).map(m=>`<button class="action49" onclick="jump75('${m.page}')">${unread75(m)?'● ':''}${esc(m.title)} · ${new Date(m.time).toLocaleString('fr',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</button>`).join('')||'<p>Aucune nouveauté</p>')+'<button class="action49" onclick="push74(this)">'+(localStorage.getItem('sub74')===window.serv70.id?'Désactiver':'Activer')+' les notifications du téléphone</button></div>')
+const filters75={Tout:'',Messages:'chat',Bilans:'feedback',Programme:'training',Nutrition:'food'}
+function close75(){document.querySelector('#drop63.ath75')?.remove();document.getElementById('bell75')?.setAttribute('aria-expanded','false')}
+window.show75=(filter='Tout',settings=false)=>{
+ const b=document.getElementById('bell75')
+ if(!b)return
+ close75()
+ const d=document.createElement('aside')
+ d.id='drop63';d.className='ath75';d.setAttribute('aria-label','Notifications')
+ const rows=items75.filter(m=>!filters75[filter]||m.page===filters75[filter])
+ const on=localStorage.getItem('sub74')===window.serv70.id&&window.Notification?.permission==='granted'
+ const gear='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M10 2h4l.7 2.5 2 .9 2.4-1.1 2.2 3.6-1.9 1.8v4.6l1.9 1.8-2.2 3.6-2.4-1.1-2 .9L14 22h-4l-.7-2.5-2-.9-2.4 1.1-2.2-3.6 1.9-1.8V9.7L2.7 7.9l2.2-3.6 2.4 1.1 2-.9z"/><circle cx="12" cy="12" r="3.3"/></svg>'
+ d.innerHTML=`<div class="top75"><h2>Notifications</h2><button aria-label="${settings?'Retour':'Réglages'}" onclick="show75('Tout',${!settings})">${settings?'‹':gear}</button></div>`+(settings?
+ `<p>Notifications du téléphone</p>${/RepushAndroid75/.test(navigator.userAgent)?'<p>Les alertes de cette APK restent dans la cloche. Pour les recevoir téléphone verrouillé, active-les dans Chrome sur REPUSH SERV.</p>':'<button class="switch75" onclick="push74(this)">'+(on?'Désactiver':'Activer')+' les notifications</button>'}`:
+ `<div class="top75"><button class="switch75" onclick="close75();alarm47()">Rappel de séance</button>${items75.some(unread75)?'<button class="read63" onclick="items75.forEach(x=>seen75(x.page));show75()">Tout marquer lu</button>':''}</div>
+ <div class="filters54">${Object.keys(filters75).filter(k=>!filters75[k]||items75.some(x=>x.page===filters75[k])).map(k=>`<button aria-pressed="${filter===k}" onclick="show75('${k}')">${k}</button>`).join('')}</div>
+ ${rows.map(m=>`<button class="line51 row53 nt62l ${unread75(m)?'fresh63':''}" onclick="jump75('${m.page}')"><span><b>${esc(m.title)}</b><small>${esc(m.detail||current75.coach)}</small></span><small>${new Date(m.time).toLocaleString('fr',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</small></button>`).join('')||'<p>Rien de nouveau pour le moment.</p>'}`)
+ document.getElementById('app').append(d)
+ const r=b.getBoundingClientRect(),top=Math.max(12,r.bottom+10)
+ d.style.top=top+'px';d.style.maxHeight='min(68dvh,calc(100dvh - '+(top+16)+'px))'
+ d.style.setProperty('--pin64',Math.max(20,r.left+r.width/2-d.getBoundingClientRect().left)+'px')
+ b.setAttribute('aria-expanded','true')
 }
-window.jump75=p=>{closeModal();if(view==='mycoach')goto50(p);else{location.hash='mycoach';window.open75=p}}
+document.addEventListener('click',e=>{if(!e.target.closest('#drop63,#bell75'))close75()},true)
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close75()})
+window.jump75=p=>{close75();if(view==='mycoach')goto50(p);else{window.open75=p;location.hash='mycoach'}}
 function bubbles75(a){
  let last=''
  return (a.chat||[]).map(m=>{const d=new Date(m.time),day=d.toLocaleDateString('fr',{weekday:'long',day:'numeric',month:'long'}),sep=day===last?'':'<small>'+day+'</small>';last=day;return sep+'<div class="'+(m.by===data50.role?'sent75':'got75')+'">'+esc(m.msg)+'<time>'+d.toLocaleTimeString('fr',{hour:'2-digit',minute:'2-digit'})+'</time></div>'}).join('')||'<small>Écris le premier message</small>'
@@ -7476,6 +7500,7 @@ function clean47(p){
  return {format:'REPUSH47',name:p.name.trim(),days}
 }
 function saveFile47(file){
+ if(/RepushAndroid75/.test(navigator.userAgent)&&/\.(pdf|json)$/i.test(file.name)){const reader=new FileReader();reader.onload=()=>{if(!prompt('repush.save75',(/\.pdf$/i.test(file.name)?'pdf:':'jsn:')+reader.result.split(',')[1]))toast('Enregistrement impossible')};reader.readAsDataURL(file);return}
  const link=document.createElement('a');link.href=URL.createObjectURL(file);link.download=file.name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
 }
 function studio47(index,day=0){
@@ -11113,7 +11138,7 @@ window.V62=V;
 VIEWS.push(...Object.keys(V));order33.push(...Object.keys(V));
 const TAB={coachs:'profil','coach-fiche':'profil',demandes:'profil','coach-annuaire':'profil',applis:'profil',appli:'profil','applis-coach':'profil','import':'profil',objectifs:'seance'};
 const _render=render;
-render=function(){const r=_render.apply(this,arguments);try{const acts=document.querySelectorAll('#app .mq-top .mq-acts');const A=acts[acts.length-1];if(A&&!A.querySelector('.bell62')&&!document.documentElement.hasAttribute('data-coach58')){const b=document.createElement('button');b.className='demo-toggle bell62';b.setAttribute('aria-label','Rappels');b.title='Rappels';b.innerHTML=ic('bell',20);b.id='bell75';b.innerHTML+='<b></b>';b.onclick=()=>current75?show75():alarm47();const sw=A.querySelector('.switch40');A.insertBefore(b,sw||A.firstChild);badge75()}}catch(e){}mount63();if(V[view]){document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===TAB[view]))}return r};
+render=function(){const r=_render.apply(this,arguments);try{const acts=document.querySelectorAll('#app .mq-top .mq-acts');const A=acts[acts.length-1];if(A&&!A.querySelector('.bell62')&&!document.documentElement.hasAttribute('data-coach58')){const b=document.createElement('button');b.className='demo-toggle bell62';b.setAttribute('aria-label','Rappels');b.title='Rappels';b.innerHTML=ic('bell',20);b.id='bell75';b.innerHTML+='<b></b>';b.onclick=()=>document.querySelector('#drop63.ath75')?close75():show75();const sw=A.querySelector('.switch40');A.insertBefore(b,sw||A.firstChild);badge75()}}catch(e){}mount63();if(V[view]){document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===TAB[view]))}return r};
 for(const k of ['last','force','tab','anim','showCurve'])if(k in _render)render[k]=_render[k];
 const _seance=vSeance;
 vSeance=function(){const h=_seance.apply(this,arguments),M='<div class="mq-sec" style="margin-top:22px"><h2>',a=h.indexOf(M),b=a<0?-1:h.indexOf(M,a+M.length);return (b<0?h+homeObj():h.slice(0,b)+homeObj())+`<button class="music65 homeMusic65 mq-card" onclick="musicToggle64()"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 17V6l12-3v12M9 10l12-3"/><ellipse cx="6" cy="18" rx="3" ry="2.6"/><ellipse cx="18" cy="16" rx="3" ry="2.6"/></svg><b>Mes playlists</b><span>Spotify · Deezer</span>${ic('chevron-right',16)}</button>`};
@@ -11446,7 +11471,7 @@ html:root[data-coach58] body #app .weekDays58 .count68:not(.empty68){background:
 html:root[data-coach58] body #app .weekDays58 button[aria-pressed=true] .count68:not(.empty68){background:#ffffff73}
 #app .nav68 strong{text-transform:none}
 #app .nav68 strong:first-letter{text-transform:uppercase}
-</style><style>#serv70{position:fixed;top:env(safe-area-inset-top,0px);left:50%;transform:translateX(-50%);z-index:2147483646;background:#1258d9;color:white;border:0;border-radius:0 0 10px 10px;padding:2px 12px;font:700 10px Arial;letter-spacing:1px;text-decoration:none}</style><a id="serv70" href="./" onclick="event.preventDefault();cloudMenu74()" aria-label="Compte et sauvegarde">SERV · V74.1</a><script>window.addEventListener('pageshow',e=>{if(e.persisted)location.replace('./')});window.addEventListener('storage',e=>{if(e.key==='serv70.auth'&&!e.newValue)location.replace('./')})</script><style>
+</style><style>#serv70{position:fixed;top:env(safe-area-inset-top,0px);left:50%;transform:translateX(-50%);z-index:2147483646;background:#1258d9;color:white;border:0;border-radius:0 0 10px 10px;padding:2px 12px;font:700 10px Arial;letter-spacing:1px;text-decoration:none}</style><a id="serv70" href="./" onclick="event.preventDefault();cloudMenu74()" aria-label="Compte et sauvegarde">SERV · V75</a><script>window.addEventListener('pageshow',e=>{if(e.persisted)location.replace('./')});window.addEventListener('storage',e=>{if(e.key==='serv70.auth'&&!e.newValue)location.replace('./')})</script><style>
 html:root body #app#app .studio53 :is(.cl62 .hw-add62,.lk62r.top button,.short53 button){background:linear-gradient(125deg,#92c6ff32,#7299c321)!important;color:white!important;border:1px solid #b5ddff55!important;box-shadow:none!important;overflow:hidden!important;border-radius:17px!important}
 html:root body #app#app .studio53 :is(.hw-add62,.lk62r.top button,.short53 button):is(:before,:after){display:none!important}
 html:root body #app#app .studio53 .end74{background:#a6293c!important;color:white!important;border:1px solid #ff96a8!important}
@@ -11478,4 +11503,16 @@ html:root body #lightbox-bg i,html:root body #app .banner50{transition-property:
 #app .mc49 .talk75 form{display:flex;align-items:flex-end;gap:6px;border:1px solid #8395b366;border-radius:24px;margin:10px;padding:5px}
 #app .mc49 .talk75 textarea{flex:1;background:none!important;border:none!important;resize:none;max-height:105px;min-height:38px;min-width:0;padding:8px;margin:0;font:inherit;font-size:16px;color:inherit}
 #app .talk75 form button{background:#1465e9;color:white;font:600 24px Arial;width:38px;height:38px;border-radius:50%;flex:none;padding:0}
+html:root body #app #drop63.ath75{background:linear-gradient(130deg,#252529f7,#0b0b0df7)!important;color:white;z-index:1500!important}
+#app #drop63.ath75 .top75{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;gap:4px}
+#app #drop63.ath75 h2{margin:0}
+#app #drop63.ath75 button{background:transparent;color:inherit;padding:7px;border:0;cursor:pointer}
+#app #drop63.ath75 .switch75,#app #drop63.ath75 .filters54 button{border-radius:16px;background:#8882;font-size:12px;padding:8px 11px}
+#app #drop63.ath75 .filters54 button[aria-pressed=true]{background:white;color:#101114}
+#app #drop63.ath75 .nt62l{width:100%;text-align:left;line-height:1.35}
+#app #drop63.ath75 .nt62l small{font-size:12px;color:#c5cad6!important}
+#app #drop63.ath75 .nt62l span small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html:root[data-skin=gympt] body #app #drop63.ath75{background:linear-gradient(125deg,#fffffff7,#e3f0fff7)!important;color:#0b2551}
+html[data-skin=gympt] #app #drop63.ath75 :is(h2,b,small,.read63){color:#123971!important}
+html[data-skin=gympt] #app #drop63.ath75 .filters54 button[aria-pressed=true]{background:#1059d9;color:white!important}
 </style></body></html>
