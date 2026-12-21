@@ -31,6 +31,7 @@ if(account52&&cloud53){
  }
 }
 function changed53(k){
+ if(!account52&&eligible53(k)&&localStorage.getItem(scope52+'auto74')==='1'){clearTimeout(window.autoTimer74);window.autoTimer74=setTimeout(()=>cloud74('auto'),8000)}
  if(!account52||!eligible53(k)||conflict53)return
  localStorage.setItem(dirty53,crypto.randomUUID());status53('En attente')
  clearTimeout(delay53);delay53=setTimeout(save53,900)
@@ -133,7 +134,7 @@ html[data-skin=gympt] #ilLoad .il-prof i{background:linear-gradient(135deg,#7064
 </style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>REPUSH SERV · V72</title>
+<title>REPUSH SERV · V74</title>
 <meta name="theme-color" content="#050505">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -6414,18 +6415,25 @@ return async q=>{
  const guarded=async()=>{if(!read()||read().access_token==null)throw {status:401};return access()}
  try{
  const t=await (navigator.locks?navigator.locks.request('repush-serv-token',guarded):guarded())
- const r=await fetch(base+'/functions/v1/serv-coaching',{method:'POST',headers:{apikey,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(q),signal:AbortSignal.timeout(20000)})
+ const r=await fetch(base+'/functions/v1/serv74',{method:'POST',headers:{apikey,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(q),signal:AbortSignal.timeout(20000)})
  if(r.status===401)throw {status:401}
  const data=await r.json()
  if(!r.ok)throw Error(data.error||'Échec de synchronisation')
  if(data.account!==window.serv70.id){location.replace('./');throw Error('Compte modifié')}
- if(!canCoach52)storage52.setItem('link72',JSON.stringify(data.rows[0]?{coach:data.rows[0].coach,assignment:!!data.rows[0].assignment}:null))
+ if(!data.rows)return data
+ if(data.profile&&canCoach52&&window.readProfile74&&q.op==='read'&&!window.localProfile74){const c=window.readProfile74();if(!c.photo&&!c.name)Object.assign(c,data.profile)}
+ if(!canCoach52)storage52.setItem('link72',JSON.stringify(data.rows[0]?{coach:data.rows[0].coach,coachPhoto:data.rows[0].coachPhoto,assignment:!!data.rows[0].assignment}:null))
  return data
  }catch(e){if(e.status===401||e.status===400)throw Error('Reconnecte-toi via SERV · V72');throw e}
 }
 })()
 async function request52(q,coach=pro50(),clip){
- if(clip)throw Error('Vidéos disponibles dans une prochaine version')
+ if(clip){
+ const info=await access72({op:'prepare',id:q.id})
+ const res=await fetch(info.url,{method:'PUT',body:clip,headers:{'Content-Type':clip.type,'x-upsert':'false'}})
+ if(!res.ok)throw Error('Envoi impossible. Vérifie le format et la taille.')
+ q.path=info.path
+ }
  if(q.op==='logout'){location.href='./';return}
  if(canCoach52&&!coach)throw Error('Ouvre ton espace Coach')
  if(q.op==='meals')q.duration=Number(document.querySelector('#dur62')?.value||0);return access72(q)
@@ -6523,6 +6531,113 @@ function signals52(a){
  return alerts
 }
 
+function dietPDF74(name,coach,days){
+ const pages=[],obj=['','<< /Type /Catalog /Pages 2 0 R >>','','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>']
+ const fmt=s=>String(s).normalize('NFC').replace(/[’‘]/g,"'").replace(/[—–]/g,'-').replace(/œ/g,'oe').replace(/[^\x20-\xff]/g,' ').replace(/[()\\]/g,'\\$&')
+ let stream='',y=0
+ function label(x,y,size,t,c='0.04 0.13 0.26',bold=true){stream+='BT /F'+(bold?2:1)+' '+size+' Tf '+c+' rg '+x+' '+(842-y)+' Td ('+fmt(t)+') Tj ET\n'}
+ function rect(x,y,w,h,c){stream+=c+' rg '+x+' '+(842-y-h)+' '+w+' '+h+' re f\n'}
+ function finish(){if(!stream)return;label(34,817,10,'REPUSH    /    NUTRITION                                      '+new Date().toLocaleDateString('fr')+'                                    '+(pages.length+1));let n=obj.length;pages.push(n+' 0 R');obj.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+(n+1)+' 0 R >>','<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream');stream=''}
+ function start(){finish();rect(0,0,595,86,'0.035 0.12 0.25');label(32,40,25,'REPUSH','1 1 1');label(356,39,16,'PLAN NUTRITION','0.57 0.82 1');label(34,66,11,name.slice(0,33)+'   /   Coach : '+coach.slice(0,32),'1 1 1');y=104}
+ const labels=['Matin','Midi','Collation','Soir','Consignes','Alternatives','Repos','Courses']
+ start()
+ label(32,122,19,'Ma semaine');label(32,142,10,'APERÇU DES REPAS    /    QUANTITÉS ET CONSIGNES DANS LES PAGES SUIVANTES')
+ const days74=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche']
+ days.forEach((v,i)=>{
+ const startY=160+i*88
+ rect(32,startY,531,81,i%2?'0.94 0.96 1':'0.89 0.93 1')
+ label(42,startY+19,13,days74[i],'0.04 0.29 0.74')
+ if(!v.some(Boolean)){label(175,startY+19,10,'Non renseigné');return}
+ label(175,startY+19,10,(v[0]||'-')+' kcal    /    Protéines '+(v[1]||'-')+' g    /    Glucides '+(v[2]||'-')+' g    /    Lipides '+(v[3]||'-')+' g')
+ v.slice(4,8).forEach((m,k)=>{label(42,startY+34+13*k,9,labels[k]);label(110,startY+34+13*k,9,m.length>60?m.slice(0,57)+'...':m,undefined,false)})
+ })
+ start()
+ days.forEach((v,i)=>{
+ if(!v.some(Boolean))return
+ const day=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'][i]
+ function head(extra=''){rect(32,y,531,32,'0.88 0.94 1');label(42,y+21,13,day+extra,'0.04 0.29 0.74');label(198,y+21,10,(v[0]||'-')+' kcal    /    Protéines '+(v[1]||'-')+' g    /    Glucides '+(v[2]||'-')+' g    /    Lipides '+(v[3]||'-')+' g');y+=48}
+ if(y>693)start();head()
+ v.slice(4).forEach((value,k)=>{
+ if(!value)return
+ let first=true
+ for(let line of value.split(/\r?\n/)){
+ let w=0,t=''
+ function emit(){if(y>780){start();head(' (suite)');first=true}if(first)label(42,y,10,labels[k]);first=false;label(130,y,10,t,undefined,false);y+=14;w=0;t=''}
+ for(const part of line.match(/\S{1,40}\s*|\s+/g)||[]){let size=[...part].reduce((n,c)=>n+(/[MW@%]/.test(c)?10:/[il.,' ]/.test(c)?3:/[A-Z]/.test(c)?8:6),0);if(w+size>415&&t)emit();t+=part;w+=size}
+ if(t)emit()
+ }y+=5
+ });y+=9
+ })
+ finish();obj[2]='<< /Type /Pages /Count '+pages.length+' /Kids ['+pages.join(' ')+'] >>'
+ let out='%PDF-1.4\n',xref='0000000000 65535 f \n'
+ for(let i=1;i<obj.length;i++){xref+=String(out.length).padStart(10,'0')+' 00000 n \n';out+=i+' 0 obj\n'+obj[i]+'\nendobj\n'}
+ out+='xref\n0 '+obj.length+'\n'+xref+'trailer\n<< /Size '+obj.length+' /Root 1 0 R >>\nstartxref\n'+out.length+'\n%%EOF'
+ return Uint8Array.from(out,c=>c.charCodeAt(0))
+}
+function download74(){const a=data50.rows.find(x=>x.id===id50)||data50.rows[0];saveFile47(new File([dietPDF74(a.name,a.coach,week61)],'REPUSH-Nutrition.pdf',{type:'application/pdf'}))}
+function scale74(el){
+ const v=week61[day61],t=Number(el.value),sum=kcal61(v)
+ if(!el.value||!el.checkValidity()||t<=0||!sum){el.value=v[0]||'';return toast('Renseigne les macros puis une cible positive')}
+ const m=[1,2,3].map(i=>Math.round(Number(v[i])*100*t/sum))
+ m[2]=Math.round(m[2]/4)*4
+ let delta=(t*100-9*m[2])/4-m[0]-m[1]
+ if(m[2]*9>t*100){m[2]-=4;delta+=9}
+ m[m[1]>=m[0]?1:0]+=delta
+ if(m.some(x=>x<0||x>999900)){el.value=v[0];return toast('Cible hors limites')}
+ m.forEach((x,i)=>v[i+1]=String(x/100));v[0]=String(t);el.form.dataset.dirty=1;show61(day61)
+}
+function progress74(a,pro){
+ if(!a.share)return '<section class="glass49"><h2>Partage désactivé</h2><p>'+(pro?'Ton athlète peut autoriser le partage depuis My Coach.':'Partage tes séances attribuées pour suivre tes progrès avec ton coach.')+'</p>'+(pro?'':'<button class="action49" onclick="goto50(\'privacy\')">Gérer le partage</button>')+'</section>'
+ const date=new Date();date.setHours(0,0,0,0);date.setDate(date.getDate()-27)
+ const logs=(a.logs||[]).filter(l=>l.time>=+date),counts=[0,0,0,0]
+ for(let l of logs){let d=new Date(date);for(let i=0;i<4;i++){d.setDate(d.getDate()+7);if(l.time<+d){counts[i]++;break}}}
+ let sets=logs.reduce((n,x)=>n+(x.msg.match(/kg ×/g)||[]).length,0)
+ return '<section class="glass49 trend74"><small>28 DERNIERS JOURS</small><h2>'+logs.length+' séance'+(logs.length>1?'s':'')+' · '+sets+' séries</h2><div class="bars74">'+counts.map((n,i)=>{let d=new Date(date);d.setDate(d.getDate()+7*i);return '<div><b>'+n+'</b><i style="height:'+(3+72*n/Math.max(1,...counts))+'px"></i>'+d.toLocaleDateString('fr',{day:'numeric',month:'short'})+'</div>'}).join('')+'</div><p>Séances par semaine · à partir du jour indiqué</p></section><h2>Dernières séances</h2>'+((a.logs||[]).slice(0,20).map(l=>'<details class="glass49 trend74"><summary>'+esc(l.name)+' · '+new Date(l.time).toLocaleDateString('fr')+'</summary><p>'+esc(l.msg)+'</p></details>').join('')||'<p>La première séance partagée apparaîtra ici.</p>')
+}
+function face74(a){return a?.coachPhoto?'<img class="face74" src="'+esc(a.coachPhoto)+'" alt="">':''}
+let timer74
+window.profile74=async()=>{
+ clearTimeout(timer74);window.localProfile74=true
+ try{const c=window.readProfile74();const result=await access72({op:'profile',name:c.name||'',photo:c.photo||''});if(pro50())data50=result;toast('Profil transmis aux athlètes')}catch(e){toast(e.message)}
+}
+const cloud74=async action=>{
+ try{
+ if(S.active)return action==='auto'?null:toast('Termine ta séance avant la sauvegarde')
+ if(!navigator.onLine){localStorage.setItem(scope52+'pending74','1');return toast('Hors connexion · carnet conservé ici')}
+ const revKey=scope52+'revision74',rev=Number(localStorage.getItem(revKey)||0)
+ if(action==='restore'){
+ const {cloud}=await access72({op:'restore'})
+ if(!cloud)return toast('Aucune sauvegarde disponible')
+ if(!confirm('Restaurer la sauvegarde du '+new Date(cloud.saved_at).toLocaleString('fr')+' ? Le carnet local sera remplacé. Une copie sera téléchargée avant restauration.'))return
+ saveFile47(new File([JSON.stringify(snapshot53())],'REPUSH-copie-avant-restauration.json',{type:'application/json'}))
+ restore53(cloud.data,cloud.rev);localStorage.setItem(revKey,cloud.rev);location.reload();return
+ }
+ const data=snapshot53()
+ if(!Object.keys(data).length)return toast('Carnet vide')
+ const {cloud}=await access72({op:'backup',rev,data})
+ localStorage.removeItem(scope52+'pending74');localStorage.setItem(revKey,cloud.rev);if(action==='auto')return;toast('Carnet sauvegardé · '+new Date(cloud.saved_at).toLocaleTimeString('fr'))
+ }catch(e){toast(e.message)}
+}
+window.addEventListener('online',()=>{if(localStorage.getItem(scope52+'auto74')==='1'&&localStorage.getItem(scope52+'pending74'))cloud74('auto')})
+async function push74(el){
+ try{
+ if(!('serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window))throw Error('Notifications indisponibles sur ce navigateur')
+ if(await Notification.requestPermission()!=='granted')throw Error('Autorisation nécessaire')
+ const reg=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'})
+ await navigator.serviceWorker.ready
+ let sub=await reg.pushManager.getSubscription()
+ if(sub&&localStorage.getItem('sub74')===serv70.id){
+ await access72({op:'unsubscribe',sub});await sub.unsubscribe();localStorage.removeItem('sub74');el.textContent='Activer les notifications';return
+ }
+ const {key}=await access72({op:'pushKey'})
+ const b=key.replace(/-/g,'+').replace(/_/g,'/')
+ sub=sub||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(b),c=>c.charCodeAt(0))})
+ await access72({op:'subscribe',sub});localStorage.setItem('sub74',serv70.id);el.textContent='Désactiver les notifications'
+ }catch(e){toast(e.message)}
+}
+function cloudMenu74(){
+ openModal('<div class="mc49"><h2>REPUSH SERV · V74</h2><p>Carnet, programmes et préférences. Hors photos et vidéos locales. Restauration manuelle.</p><label><input type="checkbox" '+(localStorage.getItem(scope52+'auto74')==='1'?'checked':'')+' onchange="localStorage.setItem(scope52+\'auto74\',this.checked?\'1\':\'0\');if(this.checked)cloud74(\'save\')"> Sauvegarde automatique après modification</label><button class="action49" onclick="cloud74(\'save\')">Sauvegarder sur Supabase</button><button class="action49" onclick="cloud74(\'restore\')">Restaurer le carnet</button><button class="action49" onclick="push74(this)">'+(localStorage.getItem("sub74")===serv70.id?"Désactiver":"Activer")+' les notifications</button><a class="action49" href="./">Mon compte et déconnexion</a><button class="action49" onclick="closeModal()">Fermer</button></div>')
+}
 let week61,day61,edit61
 function meals61(a,pro){
  if(!pro&&!a.food?.values&&!a.food?.days)return '<p>'+esc(a.food?.msg||'Aucun plan disponible')+'</p>'
@@ -6530,11 +6645,11 @@ function meals61(a,pro){
  week61=a.food?.days?clone(a.food.days):Array.from({length:7},()=>Array.from({length:12},(_,i)=>a.food?.values?.[i]??(i===8?a.food?.msg||'':'')))
  day61=today47()
  return '<form id="week61" onsubmit="event.preventDefault();run50({op:\'meals\',id:id50,days:week61})"><div id="day61">'+panel61()+'</div>'+
- (pro?'<button class="action49">Publier la semaine</button><details><summary>Mes modèles</summary><select aria-label="Modèles nutrition" onchange="fillMeal52(this.value);this.value=\'\'"><option value="">Charger un modèle</option>'+(prefs52().meals||[]).map((m,i)=>'<option value="'+i+'">'+esc(m.name)+'</option>').join('')+'</select><button type="button" class="action49" onclick="saveMeal52()">Enregistrer comme modèle</button></details>':'<button type="button" class="action49" onclick="nutrition52(data50.rows[0])">'+(S.settings.meals52?.key===a.food.key?'Réappliquer':'Intégrer')+' ma semaine</button>')+'</form>'
+ (pro?'<button class="action49">Publier la semaine</button><details><summary>Mes modèles</summary><select aria-label="Modèles nutrition" onchange="fillMeal52(this.value);this.value=\'\'"><option value="">Charger un modèle</option>'+(prefs52().meals||[]).map((m,i)=>'<option value="'+i+'">'+esc(m.name)+'</option>').join('')+'</select><button type="button" class="action49" onclick="saveMeal52()">Enregistrer comme modèle</button></details>':'<button type="button" class="action49" onclick="download74()">Télécharger ma diète · PDF</button><button type="button" class="action49" onclick="nutrition52(data50.rows[0])">'+(S.settings.meals52?.key===a.food.key?'Réappliquer':'Intégrer')+' ma semaine</button>')+'</form>'
 }
 function panel61(){
  const v=week61[day61]
- return '<div class="days61">'+week61.map((r,i)=>'<button type="button" aria-pressed="'+(day61===i)+'" onclick="show61('+i+')">'+day41(i)+'<i '+(r.some(Boolean)?'class="set61"':'')+'></i></button>').join('')+'</div><div class="card61"><div class="stat61">'+stats61()+'</div><div class="macro61">'+['Protéines','Glucides','Lipides'].map((name,i)=>'<label><b class="nut'+i+'">'+name+'</b>'+(edit61?'<input type="number" inputmode="decimal" step="0.01" min="0" max="9999" aria-label="'+name+' en grammes" value="'+esc(v[i+1])+'" placeholder="–" oninput="change61(this,'+(i+1)+')">':('<strong>'+esc(v[i+1]||'–')+'</strong>'))+' g</label>').join('')+'</div></div>'+
+ return '<div class="days61">'+week61.map((r,i)=>'<button type="button" aria-pressed="'+(day61===i)+'" onclick="show61('+i+')">'+day41(i)+'<i '+(r.some(Boolean)?'class="set61"':'')+'></i></button>').join('')+'</div><div class="card61"><div class="stat61">'+stats61()+'</div>'+(edit61?'<label class="cal74">Objectif en kcal<input type="number" step="1" min="1" max="20000" inputmode="numeric" placeholder="kcal" value="'+(v[0]?Math.round(+v[0]):'')+'" onchange="scale74(this)"></label><small>Renseigne les macros, puis ajuste les calories pour garder les mêmes proportions.</small>':'')+'<div class="macro61">'+['Protéines','Glucides','Lipides'].map((name,i)=>'<label><b class="nut'+i+'">'+name+'</b>'+(edit61?'<input type="number" inputmode="decimal" step="0.01" min="0" max="9999" aria-label="'+name+' en grammes" value="'+esc(v[i+1])+'" placeholder="–" oninput="change61(this,'+(i+1)+')">':('<strong>'+esc(v[i+1]||'–')+'</strong>'))+' g</label>').join('')+'</div></div>'+
  (edit61?'<button class="copy61" type="button" onclick="copy61()">Copier ce jour sur la semaine</button>':!v.some(Boolean)?'<p>Aucun menu pour ce jour.</p>':'')+
  ['Matin','Midi','Collation','Soir','Consignes','Alternatives','Adaptation au repos','Courses'].map((n,i)=>{const x=esc(v[i+4]);return edit61?'<label class="meal61">'+n+'<textarea rows="2" maxlength="500" oninput="change61(this,'+(i+4)+')">'+x+'</textarea></label>':x?'<div class="meal61"><b>'+n+'</b><p>'+x+'</p></div>':''}).join('')
 }
@@ -6548,7 +6663,7 @@ function show61(i){
 }
 function change61(el,i){
  const v=week61[day61];el.form.dataset.dirty=1;v[i]=el.value
- if(i<4){v[0]=v.slice(1,4).some(Boolean)?String(kcal61(v)):'';document.querySelector('#week61 .stat61').innerHTML=stats61()}
+ if(i<4){v[0]=v.slice(1,4).some(Boolean)?String(kcal61(v)):'';document.querySelector('#week61 .stat61').innerHTML=stats61();el.form.querySelector('.cal74 input').value=v[0]?Math.round(+v[0]):''}
  document.querySelectorAll('#week61 i')[day61].classList.toggle('set61',v.some(x=>x.trim()))
 }
 function copy61(){
@@ -6608,9 +6723,9 @@ async function watch52(el,id){
  if(!v.src){
  if(demo50){const file=await mediaDB52(id);if(!file)throw Error();v.src=URL.createObjectURL(file)
  const obs=new MutationObserver(()=>{if(!v.isConnected){URL.revokeObjectURL(v.src);obs.disconnect()}});obs.observe(document.body,{subtree:true,childList:true})
- }else v.src='/clip/'+id
+ }else v.src=(await access72({op:'watch',id:id50,media:id})).url
  }
- v.hidden=false;await v.play()
+ v.hidden=false;if(v.tagName==='VIDEO')await v.play()
  }catch{toast('Vidéo indisponible ou format non pris en charge')}
 }
 function review52(e,key){
@@ -6618,9 +6733,9 @@ function review52(e,key){
  run50({op:'review',id:id50,media:key,valid:d.has('valid'),msg:Math.floor(v.currentTime)+' s · '+d.get('note')})
 }
 function clips52(a,pro){
- return `<section class="glass49"><form onsubmit="postClip52(event)"><h2>${pro?'Envoyer une démonstration':'Envoyer une exécution'}</h2><label>Exercice et consigne<input name="title" maxlength="160" required list="moves52"></label><datalist id="moves52">${(a.assignment?.routines||[]).flatMap(r=>r.items).map(i=>'<option value="'+esc(getEx(i.exId).n)+'">').join('')}</datalist><input name="file" type="file" accept="video/mp4,video/webm,video/quicktime" required><small>25 Mo maximum · 20 dernières vidéos par fiche</small><button class="action49">Ajouter à la fiche</button></form></section>`+(a.media||[]).map(x=>`<section class="glass49"><small>${esc(x.by==='coach'?a.coach:a.name)} · ${new Date(x.time).toLocaleDateString('fr')}</small><b>${esc(x.msg)}</b><button class="action49" onclick="watch52(this,'${x.id}')">Lire la vidéo</button><video controls playsinline hidden style="width:100%"></video><button class="action49" onclick="const v=this.previousElementSibling;v.playbackRate=v.playbackRate===1?0.5:1;this.textContent=v.playbackRate===1?'Ralenti × 0,5':'Vitesse normale'">Ralenti × 0,5</button>
+ return `<section class="glass49"><form onsubmit="postClip52(event)"><h2>${pro?'Envoyer une démonstration':'Envoyer une exécution'}</h2><label>Exercice et consigne<input name="title" maxlength="160" required list="moves52"></label><datalist id="moves52">${(a.assignment?.routines||[]).flatMap(r=>r.items).map(i=>'<option value="'+esc(getEx(i.exId).n)+'">').join('')}</datalist><input name="file" type="file" accept="video/mp4,video/webm,video/quicktime,image/jpeg,image/png,image/webp" required><small>25 Mo maximum · 20 derniers médias par fiche</small><button class="action49">Ajouter à la fiche</button></form></section>`+(a.media||[]).map(x=>`<section class="glass49"><small>${esc(x.by==='coach'?a.coach:a.name)} · ${new Date(x.time).toLocaleDateString('fr')}</small><b>${esc(x.msg)}</b><button class="action49" onclick="watch52(this,'${x.id}')">${x.image?"Afficher la photo":"Lire la vidéo"}</button>${x.image?'<img hidden style="width:100%" alt="Photo partagée">':`<video controls playsinline hidden style="width:100%"></video><button class="action49" onclick="const v=this.previousElementSibling;v.playbackRate=v.playbackRate===1?0.5:1;this.textContent=v.playbackRate===1?'Ralenti × 0,5':'Vitesse normale'">Ralenti × 0,5</button>`}
  ${x.review?'<p>'+ (x.valid?'Validé · ':'À retravailler · ')+esc(x.review.msg)+'</p>':''}
- ${pro&&x.by==='premium'?`<form onsubmit="review52(event,'${x.id}')"><label>Correction à la position de lecture<textarea name="note" required maxlength="500"></textarea></label><label><input type="checkbox" name="valid" style="width:auto"> Exécution validée</label><button class="action49">Envoyer la correction</button></form>`:''}</section>`).join('')
+ ${pro&&!x.image&&x.by==='premium'?`<form onsubmit="review52(event,'${x.id}')"><label>Correction à la position de lecture<textarea name="note" required maxlength="500"></textarea></label><label><input type="checkbox" name="valid" style="width:auto"> Exécution validée</label><button class="action49">Envoyer la correction</button></form>`:''}</section>`).join('')
 }
 function calendar52(rows,box){
  return '<h2>Planning hebdomadaire</h2>'+box(day52.slice(1).map((d,i)=>{
@@ -6993,10 +7108,11 @@ async function run50(q={op:'read'},silent=false){
  if(route!==view)return
  const changed=JSON.stringify(data50)!==JSON.stringify(result)
  if(silent&&(!changed||document.querySelector('.mc49 video:not([hidden]),.mc49 form:has(input[type=file]:valid),#modal.open')||document.querySelector('.mc49 form:focus-within')||document.querySelector('.mc49 form[data-dirty]')))return
- if(silent&&data50&&changed&&!result.rows.some(x=>x.live&&Date.now()-x.live.time<60000))notify48('bilans','Ton espace My Coach a été mis à jour')
+ if(silent&&data50&&changed&&!pro50()&&localStorage.getItem('sub74')!==serv70.id){const a=result.rows[0],b=data50.rows[0];if(a&&b&&(a.assignment?.key!==b.assignment?.key||a.food?.key!==b.food?.key||a.chat?.at(-1)?.time!==b.chat?.at(-1)?.time||a.feedback?.at(-1)?.time!==b.feedback?.at(-1)?.time))notify48('bilans','Nouveauté dans My Coach')}
  data50=result;error50=''
  if(q.op==='meals'){goto50('',q.id);return toast('Plan publié')}if(q.op==='assign'){toast('Programme transmis');return goto50('training',q.id)}
  if(q.op==='weekly'||q.op==='reply'||q.op==='review'){toast('Retour enregistré');return goto50('feedback',id50)}
+ if(q.op==='chat'){render();return toast('Message envoyé')}
  if(q.op==='new')return goto50('invite',result.rows.at(-1).id)
  if(q.op==='join'){id50=result.rows[0].id;try{history.replaceState(null,'',location.pathname+'#mycoach')}catch{};window.used50=true;return goto50('form')}
  if(q.op==='form'){goto50();return toast('Questionnaire transmis')}
@@ -7026,10 +7142,10 @@ function member56(a){
  const fresh=a.assignment&&!S.settings.imports51?.includes(a.assignment.key)
  const n=news48().length,fs=a.feedback.filter(f=>f.week).length
  const tile=([key,name,detail])=>`<button class="tile56" onclick="goto50('${key}')"><i>${icon56(key)}</i><b>${name}</b><span>${esc(detail)}</span></button>`
- const main=[['metrics','Progression',a.share?'Bilan mensuel':'Partage inactif'],['training','Entraînement',fresh?'À intégrer':a.assignment||a.training?'Mon programme':'À venir'],['food','Nutrition',a.food?'Plan alimentaire':'À venir'],['feedback','Bilans et vidéos',fs?fs+' bilan'+(fs>1?'s':''):'Faire le point']]
+ const main=[['chat','Messages','Discussion'],['metrics','Progression',a.share?'Bilan mensuel':'Partage inactif'],['training','Entraînement',fresh?'À intégrer':a.assignment||a.training?'Mon programme':'À venir'],['food','Nutrition',a.food?'Plan alimentaire':'À venir'],['feedback','Bilans et vidéos',fs?fs+' bilan'+(fs>1?'s':''):'Faire le point']]
  const tools=[['form','Questionnaire',a.form?'Complété':'À remplir'],['alerts','Rappels',n?n+' nouveauté'+(n>1?'s':''):S.settings.alarm47?.time||'Notifications'],['privacy','Partage',a.share?'Activé':'Désactivé']]
  if(a.linked)tools.push(['contact','WhatsApp',prefs52().contacts?.[a.id]?'Mon contact':'Ajouter'])
- return `<section class="member56"><div class="cover56"><strong>MON COACH</strong><h1>${esc(a.coach)}</h1><span>Suivi de ${esc(a.name)}</span></div>
+ return `<section class="member56"><div class="cover56">${face74(a)}<strong>MON COACH</strong><h1>${esc(a.coach)}</h1><span>Suivi de ${esc(a.name)}</span></div>
  <div class="tiles56">${main.map(tile).join('')}</div>
  <h2>Mon suivi</h2><div class="tiles56 mini56">${tools.map(tile).join('')}</div></section>`
 }
@@ -7081,6 +7197,7 @@ function mcPage49(){
  h+='</div>';return end()
  }
  const tabs=[['metrics','Progression','history',a.share?'Assiduité et bilan mensuel':'Partage désactivé'],['training','Entraînement','dumbbell',a.assignment?.name?E(a.assignment.name):a.training?'Programme':'À venir'],['food','Nutrition','bookmark',a.food?'Plan alimentaire':'À venir'],['feedback',pro?'Bilans et vidéos':'Mes bilans et vidéos','history',a.feedback.length+' bilans']]
+ if(a.linked)tabs.push(['chat','Messages','send','Discussion privée'])
  if(!p){
  h+=hero(pro?'FICHE ATHLÈTE':'MY COACH',pro?a.name:a.coach,pro?(a.linked?'Compte associé':'Invitation en attente'):'Suivi de '+a.name)
  if(pro&&!a.linked)h+=go('invite','Lien d’invitation','plus')
@@ -7088,7 +7205,7 @@ function mcPage49(){
  h+='<div class="tiles49 grid50">'+tabs.map(([k,t,i,s])=>go(k,`<b>${t}</b><small>${s}</small>`,i,'','glass49')).join('')+'</div>'
  if(pro&&a.live&&Date.now()-a.live.time<60000)h+=box('En direct · '+E(a.live.msg));if(!pro&&a.assignment&&!S.settings.imports51?.includes(a.assignment.key))h+=go('training','Nouveau programme à intégrer','dumbbell')
  if(pro)h+=box('<b>Suivi</b><p>'+E(signals52(a).join(' · ')||'À jour')+'</p>')+form('notes',area('Notes privées du coach',a.notes||'','msg',4000).replace('required',''),'Enregistrer les notes')
- if(a.linked)h+=contactView52(a)+`<button class="action49" onclick="if(confirm('Supprimer cette fiche partagée, les bilans et les vidéos associées ? Les programmes déjà intégrés restent dans le carnet.'))run50({op:'unlink',id:id50})">Mettre fin au suivi</button>`
+ if(a.linked)h+=contactView52(a)+`<button class="action49 end74" onclick="if(confirm('Supprimer cette fiche partagée, les bilans et les vidéos associées ? Les programmes déjà intégrés restent dans le carnet.'))run50({op:'unlink',id:id50})">Mettre fin au suivi</button>`
  }else if(p==='invite'&&pro){
  const url=new URL('./',location.href).href+'?join='+a.invite+'#mycoach'
  h+=`<h1>Inviter ${E(a.name)}</h1>`+box(`<p>${demo50?'Test limité à ce navigateur et au même profil REPUSH.':'Lien personnel à usage unique.'} Valable jusqu’au ${new Date(a.until).toLocaleDateString('fr')}.</p><p>Code à usage unique</p><p style="overflow-wrap:anywhere">${E(a.invite)}</p><textarea id="url50" readonly>${E(url)}</textarea><button class="action49" onclick="copy50()">Copier le lien</button>${demo50?`<button class="action49" onclick="window.used50=false;window.preview50='${a.invite}';location.hash='mycoach'">Tester côté coaché</button>`:''}<button class="action49" onclick="run50({op:'renew',id:id50})">Remplacer le lien</button>`)
@@ -7098,7 +7215,7 @@ function mcPage49(){
  h+=pro?box(a.form?fields.map((f,i)=>`<b>${f}</b><p>${E(a.form[i])}</p>`).join(''):'En attente des réponses de '+E(a.name)):form('form','<p>Ces réponses seront visibles par '+E(a.coach)+'.</p>'+fields.map((f,i)=>area(f,a.form?.[i],['goal','level','days','gear','diet','limits','duration'][i],500)).join(''),'Transmettre à mon coach')
  }else{
  h+=`<small>${E(pro?a.name:a.coach)}</small><h1>${tabs.find(t=>t[0]===p)?.[1]}</h1>`
- if(p==='metrics')h+=box(report55(a))+summary52(a)+'<button class="action49" onclick="export52()">Rapport des 30 derniers jours</button>'
+ if(p==='metrics')h+=progress74(a,pro)
  else if(p==='food'){h+=meals61(a,pro)
  }else if(p==='training'){
  if(!pro)h+='<div class="pref56">'+picker52(false)+'</div>';const x=a.assignment
@@ -7113,7 +7230,7 @@ function mcPage49(){
  else if(p==='chat'||!pro)h+=form(p,area(p==='chat'?'Nouveau message':'Séance, ressenti et difficultés'),'Envoyer')
  h+=[...a[p]].reverse().map(m=>`<section class="glass49 ${m.by===data50.role?'mine49':'other49'}"><small>${E(m.by==='coach'?a.coach:a.name)} · ${new Date(m.time).toLocaleString('fr')}</small><p>${E(m.msg)}</p></section>`).join('')||box('Aucun échange pour le moment.')
  if(p==='feedback'&&a.linked)h+=clips52(a,pro)+(pro?form('reply',area('Retour sur le bilan'),'Envoyer mon retour'):'')
- if(p==='feedback')h+=pro?videoPanel48().replace('ton coach','ton athlète').replace('Vidéo d’exécution','Démonstration ou correction'):videoPanel48()
+
  }
  }
  return end()
@@ -10727,7 +10844,7 @@ healthSettings=function(){const h=_hs.apply(this,arguments),k=h.indexOf('Applis 
 /* ---------- espace coach : accès à l'annuaire ---------- */
 /* ---------- espace coach : onglet Profil (annonce annuaire) ---------- */
 const CP_DEF=()=>({visible:true,name:(Prof.get()||{}).name||'',city:'',radius:'10 km',online:true,bio:'',spec:[],langs:['Français'],dipl:[],offers:[{t:'Séance en salle',p:'55 €'},{t:'Suivi à distance / mois',p:'120 €'}],insta:'',site:'',wa:''});
-const CP=()=>S.settings.cp62||(S.settings.cp62=CP_DEF());
+window.readProfile74=()=>CP();const CP=()=>S.settings.cp62||(S.settings.cp62=CP_DEF());
 const cpTab={v:'annonce'};
 window.cpSet62=(k,v)=>{CP()[k]=v;save62()};
 window.cpTog62=(k,v)=>{const a=CP()[k];const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);save62();rr()};
@@ -10757,12 +10874,13 @@ const _tb51=tabs51;
 tabs51=function(p,a){const h=_tb51.apply(this,arguments);const b=`<button class="${p==='cprofile'?'active':''}" onclick="goto50('cprofile',null)">${ic('user',21)}Profil</button>`;return h.replace(/<\/div>$/,b+'</div>')};
 /* ===================== LOT 3 : My Coach, eau, espace coach ===================== */
 /* --- My Coach mis en avant sur l'accueil athlète --- */
+if(!canCoach52){const update74=async()=>{if(document.hidden||view!=='seance'||S.active)return;try{const old=storage52.getItem('link72');await access72({op:'read'});if(old!==storage52.getItem('link72')&&view==='seance'&&!S.active)render()}catch{}};setTimeout(update74,2000);window.addEventListener('focus',update74)}
 function coachRow62(){return JSON.parse(storage52.getItem('link72')||'null')}
 const _home47=home47;
 home47=function(){const free=account52?.role==='free',r=coachRow62(),name=r?.coach||'';
  if(!name)return `<section class="mc62h on"><a href="#mycoach" class="mc62t"><span class="mc62i">${ic('users',22)}</span><span class="grow"><small>MY COACH</small><b>J’ai un code</b><em>Associer mon compte à mon coach</em></span>${ic('chevron-right',20)}</a></section>`;
  const go=p=>`event.preventDefault();location.hash='#mycoach';setTimeout(()=>goto50('${p}'),60)`;
- return `<section class="mc62h on"><a href="#mycoach" class="mc62t"><span class="mc62i">${ic('coach62',22)}</span><span class="grow"><small>MY COACH</small><b>${esc(name)}</b><em>${r&&r.assignment?'Programme reçu':'Ton suivi personnalisé'}</em></span>${ic('chevron-right',20)}</a>
+ return `<section class="mc62h on"><a href="#mycoach" class="mc62t"><span class="mc62i">${face74(r)||ic('coach62',22)}</span><span class="grow"><small>MY COACH</small><b>${esc(name)}</b><em>${r&&r.assignment?'Programme reçu':'Ton suivi personnalisé'}</em></span>${ic('chevron-right',20)}</a>
  <div class="mc62q"><a href="#mycoach" onclick="${go('training')}">${ic('dumbbell',16)}Programme</a><a href="#mycoach" onclick="${go('food')}">${ic('food',16)}Diète</a><a href="#mycoach" onclick="${go('feedback')}">${ic('video',16)}Bilans</a></div></section>`};
 
 /* --- tuile Eau réagencée --- */
@@ -10838,12 +10956,12 @@ window.panel68=rows=>'<aside hidden id="drop63" aria-label="Notifications">'+not
 function notif62(rows){const ago=t=>{if(!t)return '';const m=Math.max(1,Math.round((Date.now()-t)/60000));return m<60?'il y a '+m+' min':m<1440?'il y a '+Math.round(m/60)+' h':'il y a '+Math.round(m/1440)+' j'};const all=[];
  const nr=REQ().filter(r=>r.st=='new');for(const r of nr)all.push({uid:r.id,cat:'Demandes',i:r.i,n:r.n,t:'Demande de suivi · '+r.o,d:'« '+r.m+' »',time:null,w:r.w,act:"request65()"});
  for(const r of rows||[]){const n=r.name||'Athlète',i=n[0].toUpperCase(),id=r.id;
-  for(const lg of (r.logs||[]).slice(-2))all.push({uid:[id,lg.id,lg.time],cat:'Séances',i,n,t:'Séance terminée · '+(lg.name||'Séance'),d:lg.sets?lg.sets+' séries':(lg.duration?Math.round(lg.duration/60)+' min':''),time:lg.time,act:`goto50('metrics','${id}')`});
+
   const fb=(r.feedback||[]).filter(f=>f.by==='premium').slice(-1)[0];if(fb)all.push({uid:[id,fb.time],cat:'Bilans',i,n,t:'Bilan reçu',d:String(fb.msg||'').slice(0,80),time:fb.time,act:`goto50('feedback','${id}')`});
-  const ch=(r.chat||[]).filter(c=>c.by!=='coach').slice(-1)[0];if(ch)all.push({uid:[id,ch.time],cat:'Messages',i,n,t:'Nouveau message',d:String(ch.msg||'').slice(0,80),time:ch.time,act:`goto50('feedback','${id}')`});
+  const ch=(r.chat||[]).filter(c=>c.by!=='coach').slice(-1)[0];if(ch)all.push({uid:[id,ch.time],cat:'Messages',i,n,t:'Nouveau message',d:String(ch.msg||'').slice(0,80),time:ch.time,act:`goto50('chat','${id}')`});
   for(const m of (r.media||[]).filter(x=>x.by==='premium'&&!x.review))all.push({uid:[id,m.id,m.time],cat:'Bilans',i,n,t:'Vidéo envoyée',d:String(m.msg||'').slice(0,80),time:m.time,act:`goto50('feedback','${id}')`})}
  all.sort((a,b)=>(b.time||9e15)-(a.time||9e15));
- const cats=['Tout','Demandes','Séances','Bilans','Messages'].filter(c=>c=='Tout'||all.some(x=>x.cat==c));if(!cats.includes(nf62))nf62='Tout';
+ const cats=['Tout','Demandes','Bilans','Messages'].filter(c=>c=='Tout'||all.some(x=>x.cat==c));if(!cats.includes(nf62))nf62='Tout';
  const L=all.filter(x=>nf62=='Tout'||x.cat==nf62);
  for(const x of all)x.key=JSON.stringify([x.cat,x.uid,x.t]);keys63(all,L);
  const line=x=>`<button data-cat65="${x.cat}" ${nf62!=="Tout"&&x.cat!==nf62?"hidden":""} data-read63="${esc(x.key)}" class="line51 row53 nt62l" onclick="${x.act}"><i>${esc(x.i)}</i><span><b>${esc(x.n)} <em class="nt62c">${x.cat}</em></b><small>${esc(x.t)}</small>${x.d?`<small class="nt62d">${esc(x.d)}</small>`:''}</span><small class="nt62w">${x.w||ago(x.time)}</small></button>`;
@@ -10873,8 +10991,8 @@ studio51=function(p,rows,go,box,hero){
 /* profil coach : photo, onglets sans rechargement, demandes réelles */
 window.cpTab62=v=>{cpTab.v=v;cpDraw62()};
 window.cpDraw62=()=>{const el=document.getElementById('cp62');if(!el)return rr();const y=window.scrollY;el.innerHTML=coachProfile62(x=>`<section class="glass49">${x}</section>`);window.scrollTo(0,y)};
-window.cpPhoto62=async inp=>{const f=inp.files&&inp.files[0];if(!f)return;try{const d=await fileToPhoto(f,640);CP().photo=typeof d==='string'?d:(d&&d.d)||'';save62();cpDraw62()}catch(e){toast('Photo illisible')}};
-const _cpSet=window.cpSet62;window.cpSet62=(k,v)=>{CP()[k]=v;save62();if(k==='name'){try{pref52({name:String(v).slice(0,60)})}catch(e){}}if(k==='visible')cpDraw62()};
+window.cpPhoto62=async inp=>{const f=inp.files&&inp.files[0];if(!f)return;try{const d=await fileToPhoto(f,320);CP().photo=typeof d==='string'?d:(d&&d.d)||'';save62();cpDraw62();profile74()}catch(e){toast('Photo illisible')}};
+const _cpSet=window.cpSet62;window.cpSet62=(k,v)=>{CP()[k]=v;save62();if(k==='name'){clearTimeout(timer74);timer74=setTimeout(profile74,750);try{pref52({name:String(v).slice(0,60)})}catch(e){}}if(k==='visible')cpDraw62()};
 window.cpTog62=(k,v)=>{const a=CP()[k];const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);save62();cpDraw62()};
 window.cpAdd62=(k)=>{const c=CP();if(k==='offers')c.offers.push({t:'',p:''});else{const n=prompt('Intitulé du diplôme ou de la certification');if(n)c.dipl.push(n)}save62();cpDraw62()};
 window.cpDel62=(k,i)=>{CP()[k].splice(i,1);save62();cpDraw62()};
@@ -10887,7 +11005,7 @@ function coachProfile62(box){const c=CP(),R=REQ(),nw=R.filter(r=>r.st=='new'),do
  if(cpTab.v=='req'){const rq=(r,act)=>`<div class="cp62q"><div class="cp62r"><span class="cp62a">${r.i}</span><span class="grow"><b>${r.n}</b><small>${r.o} · ${r.w}</small></span>${act?'':`<span class="cp62st ${r.st=='ok'?'on':''}">${r.st=='ok'?'Acceptée':'Refusée'}</span>`}</div><p>« ${esc(r.m)} »</p>${act?`<div class="cp62b"><button class="action49 gh62 dg62" onclick="cpReq62('${r.id}','no')">Refuser</button><button class="action49 pri62" onclick="cpReq62('${r.id}','ok')">Accepter</button></div>`:''}</div>`;
   return head+tabs+(nw.length?`<h2>Nouvelles</h2>`+nw.map(r=>rq(r,1)).join(''):`<p class="cp62n">Aucune nouvelle demande.</p>`)+(done.length?`<h2>Traitées</h2>`+done.map(r=>rq(r,0)).join(''):'')+`<p class="cp62n">Accepter crée le dossier de l’athlète dans tes Athlètes. Le contact passe par le lien de partage.</p>`}
  return head+tabs+`<div class="cp62s"><label class="cp62sw"><span><b>Annonce en ligne</b><small>${c.visible?'Visible dans l’annuaire REPUSH':'Masquée de l’annuaire'}</small></span><input type="checkbox" ${c.visible?'checked':''} onchange="cpSet62('visible',this.checked)"><i></i></label></div>`
- +`<h2>Identité</h2>`+box(fld('Nom affiché','name','Prénom Nom')+fld('Ville','city','Paris 11e')+fld('Rayon','radius','10 km')+`<label class="cp62sw in"><span><b>Suivi en ligne</b></span><input type="checkbox" ${c.online?'checked':''} onchange="cpSet62('online',this.checked)"><i></i></label>`)
+ +`<button class="action49" onclick="profile74()">Partager mon nom et ma photo</button><h2>Identité</h2>`+box(fld('Nom affiché','name','Prénom Nom')+fld('Ville','city','Paris 11e')+fld('Rayon','radius','10 km')+`<label class="cp62sw in"><span><b>Suivi en ligne</b></span><input type="checkbox" ${c.online?'checked':''} onchange="cpSet62('online',this.checked)"><i></i></label>`)
  +`<h2>Présentation</h2>`+box(`<textarea class="cp62x" rows="4" placeholder="Ton parcours, ta méthode, ce que tu proposes…" onchange="cpSet62('bio',this.value)">${esc(c.bio||'')}</textarea>`)
  +`<h2>Spécialités</h2><div class="cp62w">${SPEC.map(v=>chip('spec',v)).join('')}</div>`
  +`<h2>Langues</h2><div class="cp62w">${['Français','English','Español','العربية','Português'].map(v=>chip('langs',v)).join('')}</div>`
@@ -11258,4 +11376,21 @@ html:root[data-coach58] body #app .weekDays58 .count68:not(.empty68){background:
 html:root[data-coach58] body #app .weekDays58 button[aria-pressed=true] .count68:not(.empty68){background:#ffffff73}
 #app .nav68 strong{text-transform:none}
 #app .nav68 strong:first-letter{text-transform:uppercase}
-</style><style>#serv70{position:fixed;top:env(safe-area-inset-top,0px);left:50%;transform:translateX(-50%);z-index:2147483646;background:#1258d9;color:white;border:0;border-radius:0 0 10px 10px;padding:2px 12px;font:700 10px Arial;letter-spacing:1px;text-decoration:none}</style><a id="serv70" href="./" aria-label="Retour au compte REPUSH SERV">SERV · V72</a><script>window.addEventListener('pageshow',e=>{if(e.persisted)location.replace('./')});window.addEventListener('storage',e=>{if(e.key==='serv70.auth'&&!e.newValue)location.replace('./')})</script></body></html>
+</style><style>#serv70{position:fixed;top:env(safe-area-inset-top,0px);left:50%;transform:translateX(-50%);z-index:2147483646;background:#1258d9;color:white;border:0;border-radius:0 0 10px 10px;padding:2px 12px;font:700 10px Arial;letter-spacing:1px;text-decoration:none}</style><a id="serv70" href="./" onclick="event.preventDefault();cloudMenu74()" aria-label="Compte et sauvegarde">SERV · V74</a><script>window.addEventListener('pageshow',e=>{if(e.persisted)location.replace('./')});window.addEventListener('storage',e=>{if(e.key==='serv70.auth'&&!e.newValue)location.replace('./')})</script><style>
+html:root body #app#app .studio53 :is(.cl62 .hw-add62,.lk62r.top button,.short53 button){background:linear-gradient(125deg,#92c6ff32,#7299c321)!important;color:white!important;border:1px solid #b5ddff55!important;box-shadow:none!important;overflow:hidden!important;border-radius:17px!important}
+html:root body #app#app .studio53 :is(.hw-add62,.lk62r.top button,.short53 button):is(:before,:after){display:none!important}
+html:root body #app#app .studio53 .end74{background:#a6293c!important;color:white!important;border:1px solid #ff96a8!important}
+#app .face74{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #fffa}
+#app .mc62i .face74{width:40px;height:40px;flex:none}
+#app .cal74{display:flex;align-items:center;justify-content:space-between;font-weight:650;margin:12px 0}
+#app .cal74 input{width:42%;text-align:center;font-size:19px;padding:10px;border-radius:14px}
+#app .trend74{overflow-wrap:anywhere}
+#app .trend74 p{white-space:pre-line;font-size:14px;line-height:1.55}
+#app .trend74 summary{font-weight:650;cursor:pointer}
+#app .bars74{display:flex;align-items:end;gap:12px;margin:20px 0 12px}
+#app .bars74 div{flex:1;display:grid;gap:6px;justify-items:center;font-size:11px}
+#app .bars74 b{font-size:18px}
+#app .bars74 i{width:76%;border-radius:9px;background:linear-gradient(#98d5ff,#347aea)}
+html:root body #app .studio53:before,html:root body #lightbox-bg,html:root body #gate51:before{position:fixed!important;top:0!important;bottom:auto!important;height:100lvh!important;transition:none!important;pointer-events:none}
+html:root body #lightbox-bg i,html:root body #app .banner50{transition-property:opacity!important;background-attachment:scroll!important}
+</style></body></html>

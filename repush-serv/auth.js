@@ -66,6 +66,7 @@ $('change').onsubmit=e=>{e.preventDefault();run(async()=>{
  $('change').reset();msg('Mot de passe modifié.')
 })}
 $('out').onclick=()=>run(async()=>{
+ try{if(localStorage.getItem('sub74')){const reg=await navigator.serviceWorker.getRegistration('./');const sub=await reg?.pushManager.getSubscription();await sub?.unsubscribe();localStorage.removeItem('sub74')}}catch{}
  try{await api('/auth/v1/logout?scope=local',null,await access(),'POST')}finally{localStorage.removeItem(key);sessionStorage.removeItem('serv70.user');location.replace('./')}
 })
 if(read())run(start)
