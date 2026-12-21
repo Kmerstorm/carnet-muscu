@@ -2,7 +2,7 @@
 const base='https://bzmxgbelyomraywzsjfc.supabase.co',apikey='sb_publishable_6V32HnqIgWm17Qu4vFLF_A_-iz8HIRM',key='serv70.auth'
 const $=id=>document.getElementById(id),form=$('login'),msg=t=>$('status').textContent=t
 const accountPage=new URLSearchParams(location.search).has('account')
-function enter75(){if(!accountPage)location.replace($('open72').href)}
+let leaving78=false;function enter75(){if(!accountPage){leaving78=true;location.replace($('open72').href)}}
 let activate=false,user,legacy=false,register=false
 $('legacy75').onclick=()=>{
  if(activate)$('switch70').click()
@@ -153,8 +153,8 @@ $('out').onclick=()=>run(async()=>{
 if(!read()&&new URLSearchParams(location.search).has('coach')){$('legacy75').click();form.elements.who.value='coach';$('heading').textContent='Connexion Coach'}
 if(read()){
  form.hidden=true
- run(async()=>{try{await start()}catch(e){if($('connected').hidden)form.hidden=false;throw e}})
-}
+ run(async()=>{try{await start()}catch(e){if($('connected').hidden)form.hidden=false;throw e}}).finally(()=>{if(!leaving78)done78()})
+}else done78()
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 window.addEventListener('storage',e=>{if(e.key===key&&!e.newValue)location.reload()})
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{})
