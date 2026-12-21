@@ -6380,7 +6380,7 @@ function remember(x){localStorage.setItem(key,JSON.stringify({access_token:x.acc
 async function api(path,body,token,method=body?'POST':'GET'){
 const headers={apikey,'Content-Type':'application/json'}
 if(token)headers.Authorization='Bearer '+token
-if(path.startsWith('/rest/')&&body)headers.Prefer='resolution=merge-duplicates,return=representation'
+if(path.startsWith('/rest/')&&body&&!path.includes('coach_leads77'))headers.Prefer='resolution=merge-duplicates,return=representation'
 const r=await fetch(base+path,{method,headers,cache:'no-store',body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(16000)})
 if(!r.ok)throw Object.assign(Error(),{status:r.status})
 return r.status===204?null:r.json()
@@ -6393,6 +6393,10 @@ async function access(){
  if(read()?.refresh_token!==x.refresh_token)throw {status:401};remember(y);return y.access_token
 }
 
+window.rest77=async(path,body,method='GET')=>{
+ const token=await (navigator.locks?navigator.locks.request('repush-serv-token',access):access());
+ return api('/rest/v1/'+path,body,token,method)
+};
 return async q=>{
  const guarded=async()=>{if(!read()||read().access_token==null)throw {status:401};return access()}
  try{
@@ -6663,8 +6667,8 @@ async function push74(el){
  await access72({op:'subscribe',sub});localStorage.setItem('sub74',serv70.id);el.textContent='Désactiver les notifications'
  }catch(e){toast(e.message)}
 }
-window.logout751=async btn=>{
- if(!confirm(localStorage.getItem(scope52+'pending74')?'Des changements restent à sauvegarder sur ce téléphone. Te déconnecter quand même ?':'Te déconnecter de REPUSH sur cet appareil ?'))return
+window.logout751=async (btn,coach77=false)=>{
+ if(!confirm(coach77?'Fermer ta session pour ouvrir la connexion Coach de test ? Vérifie ta sauvegarde avant de continuer.':localStorage.getItem(scope52+'pending74')?'Des changements restent à sauvegarder sur ce téléphone. Te déconnecter quand même ?':'Te déconnecter de REPUSH sur cet appareil ?'))return
  btn.disabled=true;btn.textContent='Déconnexion…'
  clearTimeout(window.autoTimer74)
  try{
@@ -6676,10 +6680,10 @@ window.logout751=async btn=>{
  }
  }catch{}
  try{const x=JSON.parse(localStorage.getItem('serv70.auth')||'null');if(x)await fetch('https://bzmxgbelyomraywzsjfc.supabase.co/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:'sb_publishable_6V32HnqIgWm17Qu4vFLF_A_-iz8HIRM',Authorization:'Bearer '+x.access_token},signal:AbortSignal.timeout(4500)})}catch{}
- finally{if(native76)hcmd76('stop');localStorage.removeItem('serv70.auth');sessionStorage.removeItem('serv70.user');location.replace('./')}
+ finally{if(native76)hcmd76('stop');localStorage.removeItem('serv70.auth');sessionStorage.removeItem('serv70.user');location.replace(coach77?'./?coach=1':'./')}
 }
 function cloudMenu74(){
- openModal('<div class="mc49"><h2>Compte et sauvegarde</h2><p>Carnet, programmes et préférences. Hors photos et vidéos locales. Restauration manuelle.</p><label><input type="checkbox" '+(localStorage.getItem(scope52+'auto74')==='1'?'checked':'')+' onchange="localStorage.setItem(scope52+\'auto74\',this.checked?\'1\':\'0\');if(this.checked)cloud74(\'save\')"> Sauvegarde automatique après modification</label><button class="action49" onclick="cloud74(\'save\')">Sauvegarder sur Supabase</button><button class="action49" onclick="cloud74(\'restore\')">Restaurer le carnet</button><button class="action49" onclick="push74(this)">'+(localStorage.getItem("sub74")===serv70.id?"Désactiver":"Activer")+' les notifications</button><a class="action49" href="./?account=1">Mon compte</a><button type="button" class="action49" style="color:#ef4545!important" onclick="logout751(this)">Se déconnecter</button><button class="action49" onclick="closeModal()">Fermer</button></div>')
+ openModal('<div class="mc49"><h2>Compte et sauvegarde</h2><p>Carnet, programmes et préférences. Hors photos et vidéos locales. Restauration manuelle.</p><label><input type="checkbox" '+(localStorage.getItem(scope52+'auto74')==='1'?'checked':'')+' onchange="localStorage.setItem(scope52+\'auto74\',this.checked?\'1\':\'0\');if(this.checked)cloud74(\'save\')"> Sauvegarde automatique après modification</label><button class="action49" onclick="cloud74(\'save\')">Sauvegarder sur Supabase</button><button class="action49" onclick="cloud74(\'restore\')">Restaurer le carnet</button><button class="action49" onclick="push74(this)">'+(localStorage.getItem("sub74")===serv70.id?"Désactiver":"Activer")+' les notifications</button><a class="action49" href="./?account=1">Mon compte</a><button type="button" class="action49" style="color:#ef4545!important" onclick="logout751(this)">Se déconnecter du serveur</button>'+(canCoach52?'':'<button class="action49" onclick="logout751(this,true)">Connexion Coach</button>')+'<button class="action49" onclick="closeModal()">Fermer</button></div>')
 }
 let week61,day61,edit61
 function meals61(a,pro){
@@ -7228,7 +7232,7 @@ window.show75=(filter='Tout',settings=false)=>{
  const gear='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M10 2h4l.7 2.5 2 .9 2.4-1.1 2.2 3.6-1.9 1.8v4.6l1.9 1.8-2.2 3.6-2.4-1.1-2 .9L14 22h-4l-.7-2.5-2-.9-2.4 1.1-2.2-3.6 1.9-1.8V9.7L2.7 7.9l2.2-3.6 2.4 1.1 2-.9z"/><circle cx="12" cy="12" r="3.3"/></svg>'
  d.innerHTML=`<div class="top75"><h2>Notifications</h2><button aria-label="${settings?'Retour':'Réglages'}" onclick="show75('Tout',${!settings})">${settings?'‹':gear}</button></div>`+(settings?
  `<p>Notifications du téléphone</p>${/RepushAndroid75/.test(navigator.userAgent)?'<p>Les alertes de cette APK restent dans la cloche. Pour les recevoir téléphone verrouillé, active-les dans Chrome sur REPUSH SERV.</p>':'<button class="switch75" onclick="push74(this)">'+(on?'Désactiver':'Activer')+' les notifications</button>'}`:
- `<div class="top75"><button class="switch75" onclick="close75();alarm47()">Rappel de séance</button>${items75.some(unread75)?'<button class="read63" onclick="items75.forEach(x=>seen75(x.page));show75()">Tout marquer lu</button>':''}</div>
+ `<div class="top75"><button class="switch75" onclick="close75();alarm47()">Rappel de séance</button></div><div class="top75"><button class="switch75" onclick="close75();routines77()">Hydratation et coucher</button>${items75.some(unread75)?'<button class="read63" onclick="items75.forEach(x=>seen75(x.page));show75()">Tout marquer lu</button>':''}</div>
  <div class="filters54">${Object.keys(filters75).filter(k=>!filters75[k]||items75.some(x=>x.page===filters75[k])).map(k=>`<button aria-pressed="${filter===k}" onclick="show75('${k}')">${k}</button>`).join('')}</div>
  ${rows.map(m=>`<button class="line51 row53 nt62l ${unread75(m)?'fresh63':''}" onclick="jump75('${m.page}')"><span><b>${esc(m.title)}</b><small>${esc(m.detail||current75.coach)}</small></span><small>${new Date(m.time).toLocaleString('fr',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</small></button>`).join('')||'<p>Rien de nouveau pour le moment.</p>'}`)
  document.getElementById('app').append(d)
@@ -7351,7 +7355,7 @@ function mcPage49(){
 async function copy50(only=false){const el=document.querySelector('#url50'),code=parse752(el.value),v=only?code:el.value
  el.focus();el.select();if(only&&code){const i=el.value.indexOf(code);el.setSelectionRange(i,i+code.length)}
  try{await navigator.clipboard.writeText(v);toast(only?'Code copié':'Lien copié')}catch{toast(document.execCommand('copy')?'Copié':'Sélectionne Copier dans le menu du téléphone')}}
-setInterval(()=>{if(!document.hidden&&view.startsWith('mycoach')&&data50)run50({op:'read'},true)},10000)
+setInterval(()=>{if(!document.hidden&&view.startsWith('mycoach')&&data50&&!document.querySelector('#modal.open,input:focus,textarea:focus'))run50({op:'read'},true)},10000)
 
 
 
@@ -7610,6 +7614,23 @@ async function receive47(){
  setTimeout(ready,850)
  }catch{toast(t43('Lien de plan invalide','Invalid plan link'))}
 }
+const daily77=[['water','Hydratation','12:00'],['bed','Coucher','22:30']];
+window.routines77=()=>{
+ const pref=S.settings.daily77||{};
+ panel47('Rappels quotidiens',daily77.map(([k,label,time])=>`<section class="card40 mk77"><label><input type="checkbox" id="on77${k}" style="width:auto" ${pref[k]?'checked':''}> ${label}</label><input type="time" id="time77${k}" value="${pref[k]||time}"><a class="link40" href="https://calendar.google.com/calendar/render" onclick="calendar77(this,'${k}')">Ajouter à Google Agenda ↗</a></section>`).join('')+'<p>Les rappels de ce profil apparaissent dans REPUSH ouvert. Pour être averti hors de l’appli, enregistre aussi le rappel dans ton agenda avec une alerte. Les changements dans l’agenda sont indépendants.</p><button class="btn mk77" id="dailySave77">Enregistrer</button>',sh=>{
+ sh.querySelector('#dailySave77').onclick=()=>{let v={};for(const [k] of daily77)if(document.getElementById('on77'+k).checked){v[k]=document.getElementById('time77'+k).value;if(!v[k])return toast('Choisis une heure')}S.settings.daily77=v;cacheLocal();closeModal();toast('Rappels enregistrés')}
+ })
+}
+window.calendar77=(a,k)=>{
+ let time=document.getElementById('time77'+k).value||daily77.find(x=>x[0]===k)[2],d=new Date();d.setHours(...time.split(':').map(Number),0,0);if(+d<Date.now())d.setDate(d.getDate()+1);
+ const fmt=x=>day76(x).replaceAll('-','')+'T'+String(x.getHours()).padStart(2,'0')+String(x.getMinutes()).padStart(2,'0')+'00';
+ a.href='https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:'REPUSH · '+daily77.find(x=>x[0]===k)[1],dates:fmt(d)+'/'+fmt(new Date(+d+300000)),recur:'RRULE:FREQ=DAILY'})
+}
+function tick77(){
+ if(document.hidden)return;
+ for(const [k] of daily77){let now=new Date(),at=S.settings.daily77?.[k],key='daily77.'+PROF+'.'+k;
+ if(at===now.toTimeString().slice(0,5)&&storage52.getItem(key)!==day76()){storage52.setItem(key,day76());toast(k==='water'?'Pense à boire un verre d’eau':'C’est l’heure de préparer ton coucher')}}
+}
 function alarm47(){
  const t=t43,s=S.settings,a=s.alarm47||{days:(s.client47?.days||[]).flatMap((d,i)=>d.work?[i]:[]),time:'18:00',id:''},days=[...a.days]
  panel47(t('Rappels','Reminders'),`<p>${t('Choisis tes jours et une heure locale. Le rappel se répète chaque semaine.','Pick days and a local time. Repeats weekly.')}</p>
@@ -7652,7 +7673,7 @@ async function tick47(){
  const options={body:title47(a),tag:'training-'+PROF+'-'+date,icon:'./icon-192.png'}
  try{const sw=await navigator.serviceWorker?.getRegistration();if(sw)await sw.showNotification('REPUSH',options);else new Notification('REPUSH',options)}catch{toast(options.body)}
 }
-setInterval(tick47,15000)
+setInterval(()=>{tick47();tick77()},15000)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick47()})
 
 function repushHome(old,nextR,pwk,done){
@@ -8173,8 +8194,10 @@ window.receive76=raw=>{
  let d=JSON.parse(raw);
  if(owner76!==key76()||d.state==='ok'&&storage52.getItem(key76())!=='1')return;
  hc76=d;
- if(['applis','appli','applis-coach','objectifs'].includes(view)&&!document.querySelector('input:focus,textarea:focus,#modal.open'))render()
+ if(view==='seance'&&!S.active)window.refreshGoals77?.();
+ if(['applis','appli','applis-coach','objectifs'].includes(view)&&!document.querySelector('input:focus,textarea:focus,#modal.open')){render.force=true;render()}
 };
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&native76&&Date.now()-(hc76.updated||0)>60000)hcmd76('read')});
 setTimeout(()=>{if(native76)hcmd76(storage52.getItem(key76())==='1'?'read':'status')},800);
 function healthSettings(){const on=!!healthToday(),NV=!!(window.IronNative&&IronNative.isNative);
   const ICO=NV&&IronNative.iconSupported?`<h2>${ic('settings',16,'hi')}Icône de l’appli</h2><div class="card" style="padding:12px 16px"><div class="seg" style="display:flex;gap:8px">${['core','gympt'].map(k=>`<button class="btn ${((()=>{try{return storage52.getItem('ironlog.icon')}catch(e){return null}})()||'core')===k?'pri':''}" style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px" onclick="IronNative.setIcon('${k}')"><img src="./icon-192.png" width="26" height="26" style="border-radius:7px" alt="">${k==='core'?'CORE':'GymPT'}</button>`).join('')}</div><p class="cx-help" style="margin-top:10px">L’icône change sur l’écran d’accueil d’Android ; certains lanceurs mettent quelques secondes à l’actualiser.</p></div>`:'';
@@ -10625,7 +10648,7 @@ function objTiles(compact){
  </div>`}
 function homeObj(){return `<div class="mq-sec" style="margin-top:22px"><h2>${ic('goal',18,'hi')}Objectifs du jour</h2><a class="sk62" href="#objectifs">${ic('flame',14)}6 j · <b>3/4</b>${ic('chevron-right',14)}</a></div>`+objTiles(true)}
 function vObjectifs(){
- const jour=objTiles()+`<section class="mq-card sk62b">${ic('flame',26)}<div><b>6 jours d’affilée</b><span>tous les objectifs atteints</span></div></section>`;
+ const jour=objTiles()+'<section class="card40 mk77"><b>Mes données du jour</b>'+['sleep','steps','kcal'].map((k,i)=>'<p>'+['Sommeil','Pas','Calories consommées'][i]+' · '+source77(k)+'</p>').join('')+(healthToday()?.kcalOut!=null?'<p>Dépense · '+nf(healthToday().kcalOut)+' kcal</p>':'')+(native76&&storage52.getItem(key76())==='1'?'<button class="btn mk77" onclick="hcmd76(\'read\')">Actualiser Health Connect</button>':'')+link('activity','Applis connectées','applis')+'</section>'+`<section class="mq-card sk62b">${ic('flame',26)}<div><b>6 jours d’affilée</b><span>tous les objectifs atteints</span></div></section>`;
  const reg=`${note('Valeurs cibles affichées sur l’accueil. REPUSH n’en suggère aucune.')}
  <div class="co62">${row('moon','Sommeil','<b class="v62">8 h '+ic('lock',14)+'</b>','auto · Zepp')}<div class="t62">${tagC()}</div></div>
  <div class="co62">${row('drop','Hydratation','<b class="v62">2,5 L '+ic('lock',14)+'</b>','saisie manuelle')}<div class="t62">${tagC()}</div></div>
@@ -10735,7 +10758,7 @@ const OBJ_DEF={sleep:8,water:2500,steps:10000,kcal:2300};
 function O(){const s=S.settings;if(!s.obj62)s.obj62={...OBJ_DEF};if(!s.log62)s.log62={};return {t:s.obj62,log:s.log62}}
 window.log75=t=>dayLog(t)
 function dayLog(t=Date.now()){const {log}=O(),k=dk(t);const h=data76(k);const v={...(log[k]||{})};
- if(h){if(v.steps==null&&h.steps!=null)v.steps=+h.steps;if(v.kcal==null&&h.kcalIn!=null)v.kcal=+h.kcalIn;if(v.sleep==null&&h.sleep!=null)v.sleep=+h.sleep;v._auto=1}
+ v.sources77={};if(h)for(const [k,n] of Object.entries({steps:'steps',sleep:'sleep',kcal:'kcalIn'})){if(Number.isFinite(h[n])){v[k]=h[n];v.sources77[k]='Health Connect'}}
  return v}
 const MET={sleep:(v,t)=>v>=t,water:(v,t)=>v>=t,steps:(v,t)=>v>=t,kcal:(v,t)=>v>=t*.9&&v<=t*1.1};
 function metDay(t){const {t:T}=O(),v=dayLog(t);return ['sleep','water','steps','kcal'].map(k=>v[k]!=null&&MET[k](v[k],T[k]))}
@@ -10743,8 +10766,9 @@ function streak(){let n=0,d=Date.now();const today=metDay(d).every(Boolean);if(!
 function bestStreak(){const {log}=O();const ks=Object.keys(log).sort();if(!ks.length)return 0;let b=0,c=0,prev=null;for(const k of ks){const t=new Date(k+'T12:00').getTime();const ok=metDay(t).every(Boolean);if(ok&&prev!=null&&Math.round((t-prev)/DAY)===1)c++;else c=ok?1:0;if(ok)prev=t;else prev=null;b=Math.max(b,c)}return Math.max(b,streak())}
 window.setLog62=(k,val)=>{const {log}=O(),d=dk(Date.now());log[d]={...(log[d]||{}),[k]:val};save62();rr()};
 window.water62=d=>{const v=dayLog().water||0;setLog62('water',Math.max(0,Math.min(6000,v+d)))};
-window.edit62=k=>{const L={sleep:['Sommeil','heures (ex. 7,5)'],steps:['Pas','pas'],kcal:['Calories','kcal ingérées'],water:['Eau','millilitres bus aujourd’hui']}[k];const v=dayLog()[k];
- openModal(`<div class="sh62"><h2>${L[0]} du jour</h2><p class="faint">${k=='water'?'Corrige le total si besoin.':'Saisie manuelle. Avec l’appli Android, la valeur arrive toute seule.'}</p><div class="mq-field"><label>${L[1]}</label><input id="e62" inputmode="decimal" value="${v!=null?fx(v):''}" autofocus></div>${btn('Enregistrer',`(()=>{const x=parseFloat(String(document.getElementById('e62').value).replace(',','.'));closeModal();setLog62('${k}',isNaN(x)?null:x)})()`)}</div>`)};
+function source77(k){let v=dayLog();return v.sources77[k]||(v[k]!=null?'Saisie manuelle':hc76.state==='ok'?'Aucune mesure reçue':'Non renseigné')}
+window.edit62=k=>{if(dayLog().sources77[k]){openModal('<div class="sh62"><h2>'+({steps:'Pas',sleep:'Sommeil',kcal:'Calories consommées'})[k]+'</h2><p>Mesure du jour lue dans Health Connect à '+new Date(hc76.updated).toLocaleTimeString('fr-FR')+'. Pour la modifier, corrige la donnée dans l’application source.</p><button class="btn mk77" onclick="closeModal();hcmd76(\'read\')">Actualiser</button></div>');return}const L={sleep:['Sommeil','heures (ex. 7,5)'],steps:['Pas','pas'],kcal:['Calories','kcal ingérées'],water:['Eau','millilitres bus aujourd’hui']}[k];const v=dayLog()[k];
+ openModal(`<div class="sh62"><h2>${L[0]} du jour</h2><p class="faint">${k=='water'?'Corrige le total si besoin.':'Aucune mesure reçue pour cet objectif. Tu peux saisir une valeur en attendant la synchronisation.'}</p><div class="mq-field"><label>${L[1]}</label><input id="e62" inputmode="decimal" value="${v!=null?fx(v):''}" autofocus></div>${btn('Enregistrer',`(()=>{const x=parseFloat(String(document.getElementById('e62').value).replace(',','.'));closeModal();setLog62('${k}',isNaN(x)?null:x)})()`)}</div>`)};
 window.tgt62=(k,d)=>{const {t}=O(),step={sleep:.5,water:250,steps:500,kcal:50}[k];t[k]=Math.max(step,Math.round(((t[k]||OBJ_DEF[k])+d*step)/step)*step);save62();rr()};
 function weekVals(k){return [...Array(7)].map((_,i)=>{const t=Date.now()-(6-i)*DAY;return dayLog(t)[k]})}
 function objTiles(){
@@ -10755,17 +10779,17 @@ function objTiles(){
  const t=(cls,icn,lbl,val,unit,lft,viz,act,extra='')=>`<div class="mq-card ob62 ${cls}" role="button" tabindex="0" onclick="${act}"><div class="ob62-h"><span class="ob62-i">${ic(icn,16)}</span><h3>${lbl}</h3><em>${lft}</em></div><div class="ob62-v"><b>${val}</b><span>${unit}</span></div>${viz}${extra}</div>`;
  const kc=v.kcal;
  return `<div class="ob62-g">
- ${t('sl','moon','Sommeil',v.sleep!=null?hm(v.sleep):'—','/ '+hm(T.sleep),left('sleep',hm),`<div class="ob62-bars">${bars('sleep',T.sleep*1.15)}</div><div class="ob62-d"><span>J−6</span><span>Auj.</span></div>`,"edit62('sleep')")}
+ ${t('sl','moon','Sommeil',v.sleep!=null?hm(v.sleep):'—','/ '+hm(T.sleep),left('sleep',hm),`<div class="ob62-bars">${bars('sleep',T.sleep*1.15)}</div><div class="ob62-d"><span>${source77('sleep')}</span><span>Auj.</span></div>`,"edit62('sleep')")}
  ${t('wa','drop','Eau',fx(w/1000),'/ '+fx(T.water/1000)+' L',w>=T.water?ic('check',14)+' atteint':`${Math.ceil((T.water-w)/250)} verre${Math.ceil((T.water-w)/250)>1?'s':''}`,`<div class="ob62-rw">${ring(wp,Math.min(100,Math.round(wp*100))+'%','wa62')}<button class="ob62-btn big" onclick="event.stopPropagation();water62(250)">${ic('plus',16)}<span>250 ml</span></button></div>`,"edit62('water')")}
- ${t('st','steps','Pas',v.steps!=null?nf(v.steps):'—','/ '+nf(T.steps),left('steps',nf),`<div class="ob62-bars">${bars('steps',T.steps*1.2)}</div><div class="ob62-d"><span>J−6</span><span>Auj.</span></div>`,"edit62('steps')")}
- ${t('ca','flame','Calories',kc!=null?nf(kc):'—','/ '+nf(T.kcal)+' kcal',kc==null?'à saisir':MET.kcal(kc,T.kcal)?ic('check',14)+' dans la cible':(kc<T.kcal?'−'+nf(T.kcal-kc):'+'+nf(kc-T.kcal)),`<div class="ob62-cb"><i style="width:${Math.min(100,Math.round((kc||0)/T.kcal*100))}%"></i><s style="left:90%;width:20%"></s></div><div class="ob62-ml"><span>Cible ±10 % · ${v._auto?'auto':'saisie manuelle'}</span></div>`,"edit62('kcal')")}
+ ${t('st','steps','Pas',v.steps!=null?nf(v.steps):'—','/ '+nf(T.steps),left('steps',nf),`<div class="ob62-bars">${bars('steps',T.steps*1.2)}</div><div class="ob62-d"><span>${source77('steps')}</span><span>Auj.</span></div>`,"edit62('steps')")}
+ ${t('ca','flame','Calories',kc!=null?nf(kc):'—','/ '+nf(T.kcal)+' kcal',kc==null?'à saisir':MET.kcal(kc,T.kcal)?ic('check',14)+' dans la cible':(kc<T.kcal?'−'+nf(T.kcal-kc):'+'+nf(kc-T.kcal)),`<div class="ob62-cb"><i style="width:${Math.min(100,Math.round((kc||0)/T.kcal*100))}%"></i><s style="left:90%;width:20%"></s></div><div class="ob62-ml"><span>Cible ±10 % · ${source77('kcal')}</span></div>`,"edit62('kcal')")}
  </div>`}
 function homeObj(){const n=metDay(Date.now()).filter(Boolean).length,s=streak();return `<div class="mq-sec" style="margin-top:22px"><h2>${ic('goal',18,'hi')}Objectifs du jour</h2><a class="sk62" href="#objectifs">${s?ic('flame',14)+s+' j · ':''}<b>${n}/4</b>${ic('chevron-right',14)}</a></div>`+objTiles()}
 function vObjectifs(){
  const {t:T}=O(),co=st.coachMode,lock=co?{sleep:1,water:1}:{};
  const s=streak();
- const jour=objTiles()+`<section class="mq-card sk62b">${ic('flame',26)}<div><b>${s} jour${s>1?'s':''} d’affilée</b><span>${s?'tous les objectifs atteints':'atteins les 4 objectifs pour lancer une série'}</span></div></section>${note('Touche une tuile pour saisir ou corriger la valeur du jour.')}`;
- const R=[['sleep','moon','Sommeil',x=>fx(x)+' h','saisie ou auto (APK)'],['water','drop','Hydratation',x=>fx(x/1000)+' L','saisie manuelle'],['steps','steps','Pas',nf,'saisie ou auto (APK)'],['kcal','flame','Calories',x=>nf(x)+' kcal','saisie ou MyFitnessPal (APK)']];
+ const jour=objTiles()+`<section class="mq-card sk62b">${ic('flame',26)}<div><b>${s} jour${s>1?'s':''} d’affilée</b><span>${s?'tous les objectifs atteints':'atteins les 4 objectifs pour lancer une série'}</span></div></section>${note('Les mesures reçues sont prioritaires. Touche une tuile pour voir sa source ou compléter une valeur manquante.')}`;
+ const R=[['sleep','moon','Sommeil',x=>fx(x)+' h','Health Connect ou saisie'],['water','drop','Hydratation',x=>fx(x/1000)+' L','saisie manuelle'],['steps','steps','Pas',nf,'Health Connect ou saisie'],['kcal','flame','Calories',x=>nf(x)+' kcal','Apports · Health Connect ou saisie']];
  const reg=note('Valeurs cibles affichées sur l’accueil. REPUSH n’en suggère aucune.')+R.map(([k,icn,l,f,src])=>lock[k]?`<div class="co62">${row(icn,l,'<b class="v62">'+f(T[k])+' '+ic('lock',14)+'</b>',src)}<div class="t62">${tagC()}</div></div>`:`<div class="me62">${row(icn,l,`<span class="stp62"><button class="btn sm" onclick="tgt62('${k}',-1)" aria-label="Moins">${ic('minus',14)}</button><b>${f(T[k])}</b><button class="btn sm" onclick="tgt62('${k}',1)" aria-label="Plus">${ic('plus',14)}</button></span>`,src)}<div class="t62">${tagM()}</div></div>`).join('')+link('activity','Remplissage automatique','applis','<small class="lk62">Applis connectées</small>');
  const N=st.hist,D=[...Array(N)].map((_,i)=>Date.now()-(N-1-i)*DAY),M=D.map(metDay);
  const lab=['Sommeil','Eau','Pas','Calories'];
@@ -10985,7 +11009,7 @@ function coachProfile62(box,card){const c=CP(),fld=(l,k,ph,type='text')=>`<label
  +`<h2>Diplômes et certifications</h2>`+box((c.dipl.map((d,i)=>`<div class="cp62r"><span class="grow"><b>${esc(d)}</b><small>Justificatif à envoyer pour vérification</small></span><button class="lnk62 dg" onclick="cpDel62('dipl',${i})">Retirer</button></div>`).join('')||'<p class="cp62n">Aucun diplôme ajouté.</p>')+`<button class="lnk62" onclick="cpAdd62('dipl')">${ic('plus',15)}Ajouter un diplôme</button>`)
  +`<h2>Formules et prix</h2>`+box(c.offers.map((o,i)=>`<div class="cp62o"><input value="${esc(o.t)}" placeholder="Formule" onchange="cpOffer62(${i},'t',this.value)"><input value="${esc(o.p)}" placeholder="Prix" onchange="cpOffer62(${i},'p',this.value)" class="pr"><button aria-label="Supprimer" onclick="cpDel62('offers',${i})">${ic('close',16)}</button></div>`).join('')+`<button class="lnk62" onclick="cpAdd62('offers')">${ic('plus',15)}Ajouter une formule</button>`)
  +`<h2>Contact et réseaux</h2>`+box(fld('Instagram','insta','@moncompte')+fld('Site web','site','https://…','url'))
- +`<button class="lnk62 big" onclick="cpPreview62()">${ic('eye',16)}Voir mon annonce</button><p class="cp62n">Enregistré sur ce téléphone. La publication dans l’annuaire se fera avec les comptes en ligne.</p>`}
+ +`<button class="lnk62 big" onclick="cpPreview62()">${ic('eye',16)}Voir mon annonce</button><p class="cp62n">Enregistre tes modifications puis publie ton annonce en haut de page.</p>`}
 const _st51=studio51;
 studio51=function(p,rows,go,box,hero){if(p==='cprofile'){const c=CP();return hero('PROFIL',c.name||'Mon profil coach',c.visible?'Annonce en ligne':'Annonce masquée')+coachProfile62(box)}
  return _st51.apply(this,arguments)};
@@ -10993,13 +11017,14 @@ const _tb51=tabs51;
 tabs51=function(p,a){const h=_tb51.apply(this,arguments);const b=`<button class="${p==='cprofile'?'active':''}" onclick="goto50('cprofile',null)">${ic('user',21)}Profil</button>`;return h.replace(/<\/div>$/,b+'</div>')};
 /* ===================== LOT 3 : My Coach, eau, espace coach ===================== */
 /* --- My Coach mis en avant sur l'accueil athlète --- */
-if(!canCoach52){const update74=async()=>{if(document.hidden||view.startsWith('mycoach')||window.poll75)return;window.poll75=true;try{const old=storage52.getItem('link72');await access72({op:'read'});if(old!==storage52.getItem('link72')&&view==='seance'&&!S.active)render()}catch{}finally{window.poll75=false}};setTimeout(update74,900);setInterval(update74,15000);window.addEventListener('focus',update74)}
+if(!canCoach52){const update74=async()=>{if(document.hidden||S.active||document.querySelector('#modal.open')||view.startsWith('mycoach')||window.poll75)return;window.poll75=true;try{const old=storage52.getItem('link72');await access72({op:'read'});if(old!==storage52.getItem('link72')&&view==='seance'&&!S.active)render()}catch{}finally{window.poll75=false}};setTimeout(update74,900);setInterval(update74,15000);window.addEventListener('focus',update74)}
 function coachRow62(){return JSON.parse(storage52.getItem('link72')||'null')}
 const _home47=home47;
 home47=function(){const free=account52?.role==='free',r=coachRow62(),name=r?.coach||'';
- if(!name)return `<section class="mc62h on"><a href="#mycoach" class="mc62t"><span class="mc62i">${ic('users',22)}</span><span class="grow"><small>MY COACH</small><b>J’ai un code</b><em>Associer mon compte à mon coach</em></span>${ic('chevron-right',20)}</a></section>`;
+ const promo=serv70.subscribed?'':'<a class="promo77" href="./offres.html#premium"><small>PREMIUM</small><b>Abonnement</b></a>';
+ if(!name)return `<section class="mc62h on"><div class="pair77"><a href="#mycoach"><small>MY COACH</small><b>J’ai un coach</b></a>${promo}</div><a class="browse77" href="#coachs">${ic('users',18)} Trouver un coach ${ic('chevron-right',16)}</a></section>`;
  const go=p=>`event.preventDefault();location.hash='#mycoach';setTimeout(()=>goto50('${p}'),60)`;
- return `<section class="mc62h on"><a href="#mycoach" class="mc62t"><span class="mc62i">${face74(r)||ic('coach62',22)}</span><span class="grow"><small>MY COACH</small><b>${esc(name)}</b><em>${r&&r.assignment?'Programme reçu':'Ton suivi personnalisé'}</em></span>${ic('chevron-right',20)}</a>
+ return `<section class="mc62h on"><div class="pair77"><a href="#mycoach" class="mc62t"><span class="mc62i">${face74(r)||ic('coach62',22)}</span><span class="grow"><small>MY COACH</small><b>${esc(name)}</b><em>${r&&r.assignment?'Programme reçu':'Ton suivi personnalisé'}</em></span>${ic('chevron-right',20)}</a>${promo}</div>
  <div class="mc62q"><a href="#mycoach" onclick="${go('training')}">${ic('dumbbell',16)}Programme</a><a href="#mycoach" onclick="${go('food')}">${ic('food',16)}Diète</a><a href="#mycoach" onclick="${go('feedback')}">${ic('video',16)}Bilans</a></div></section>`};
 
 /* --- tuile Eau réagencée --- */
@@ -11120,10 +11145,9 @@ function coachProfile62(box){const c=CP(),R=REQ(),nw=R.filter(r=>r.st=='new'),do
  const fld=(l,k,ph,type='text')=>`<label class="cp62f"><span>${l}</span><input type="${type}" value="${esc(c[k]||'')}" placeholder="${ph}" onchange="cpSet62('${k}',this.value)"></label>`;
  const chip=(k,v)=>`<button class="cp62c ${c[k].includes(v)?'on':''}" onclick="cpTog62('${k}','${v.replace(/'/g,"\\'")}')">${v}</button>`;
  const tabs=`<div class="cp62t"><button class="${cpTab.v=='annonce'?'on':''}" onclick="cpTab62('annonce')">Mon annonce</button><button class="${cpTab.v=='req'?'on':''}" onclick="cpTab62('req')">Demandes${nw.length?' · '+nw.length:''}</button></div>`;
- const head=`<div class="cp62h"><label class="cp62ph" aria-label="Changer ma photo">${c.photo?`<img src="${c.photo}" alt="">`:ic('camera',26)}<input type="file" accept="image/*" hidden onchange="cpPhoto62(this)"><span class="cp62pe">${ic('edit',13)}</span></label><div class="grow"><small>PROFIL COACH</small><h1>${esc(c.name||'Mon nom')}</h1><span class="cp62st ${c.visible?'on':''}">${c.visible?'Annonce en ligne':'Annonce masquée'}</span></div></div>`;
- if(cpTab.v=='req'){const rq=(r,act)=>`<div class="cp62q"><div class="cp62r"><span class="cp62a">${r.i}</span><span class="grow"><b>${r.n}</b><small>${r.o} · ${r.w}</small></span>${act?'':`<span class="cp62st ${r.st=='ok'?'on':''}">${r.st=='ok'?'Acceptée':'Refusée'}</span>`}</div><p>« ${esc(r.m)} »</p>${act?`<div class="cp62b"><button class="action49 gh62 dg62" onclick="cpReq62('${r.id}','no')">Refuser</button><button class="action49 pri62" onclick="cpReq62('${r.id}','ok')">Accepter</button></div>`:''}</div>`;
-  return head+tabs+(nw.length?`<h2>Nouvelles</h2>`+nw.map(r=>rq(r,1)).join(''):`<p class="cp62n">Aucune nouvelle demande.</p>`)+(done.length?`<h2>Traitées</h2>`+done.map(r=>rq(r,0)).join(''):'')+`<p class="cp62n">Accepter crée le dossier de l’athlète dans tes Athlètes. Le contact passe par le lien de partage.</p>`}
- return head+tabs+`<div class="cp62s"><label class="cp62sw"><span><b>Annonce en ligne</b><small>${c.visible?'Visible dans l’annuaire REPUSH':'Masquée de l’annuaire'}</small></span><input type="checkbox" ${c.visible?'checked':''} onchange="cpSet62('visible',this.checked)"><i></i></label></div>`
+ const head=`<div class="cp62h"><label class="cp62ph" aria-label="Changer ma photo">${c.photo?`<img src="${c.photo}" alt="">`:ic('camera',26)}<input type="file" accept="image/*" hidden onchange="cpPhoto62(this)"><span class="cp62pe">${ic('edit',13)}</span></label><div class="grow"><small>PROFIL COACH</small><h1>${esc(c.name||'Mon nom')}</h1><span class="cp62st ${c.visible?'on':''}">Profil coach</span></div></div>`;
+ if(cpTab.v=='req')return head+tabs+directory77('coach');
+ return head+tabs+directory77('publish')
  +`<button class="action49" onclick="profile74()">Partager mon nom et ma photo</button><h2>Identité</h2>`+box(fld('Nom affiché','name','Prénom Nom')+fld('Ville','city','Paris 11e')+fld('Rayon','radius','10 km')+`<label class="cp62sw in"><span><b>Suivi en ligne</b></span><input type="checkbox" ${c.online?'checked':''} onchange="cpSet62('online',this.checked)"><i></i></label>`)
  +`<h2>Présentation</h2>`+box(`<textarea class="cp62x" rows="4" placeholder="Ton parcours, ta méthode, ce que tu proposes…" onchange="cpSet62('bio',this.value)">${esc(c.bio||'')}</textarea>`)
  +`<h2>Spécialités</h2><div class="cp62w">${SPEC.map(v=>chip('spec',v)).join('')}</div>`
@@ -11131,7 +11155,7 @@ function coachProfile62(box){const c=CP(),R=REQ(),nw=R.filter(r=>r.st=='new'),do
  +`<h2>Diplômes et certifications</h2>`+box((c.dipl.map((d,i)=>`<div class="cp62r"><span class="grow"><b>${esc(d)}</b><small>Justificatif à envoyer pour vérification</small></span><button class="lnk62 dg" onclick="cpDel62('dipl',${i})">Retirer</button></div>`).join('')||'<p class="cp62n">Aucun diplôme ajouté.</p>')+`<button class="lnk62" onclick="cpAdd62('dipl')">${ic('plus',15)}Ajouter un diplôme</button>`)
  +`<h2>Formules et prix</h2>`+box(c.offers.map((o,i)=>`<div class="cp62o"><input value="${esc(o.t)}" placeholder="Formule" onchange="cpOffer62(${i},'t',this.value)"><input value="${esc(o.p)}" placeholder="Prix" onchange="cpOffer62(${i},'p',this.value)" class="pr"><button aria-label="Supprimer" onclick="cpDel62('offers',${i})">${ic('close',16)}</button></div>`).join('')+`<button class="lnk62" onclick="cpAdd62('offers')">${ic('plus',15)}Ajouter une formule</button>`)
  +`<h2>Contact et réseaux</h2>`+box(fld('Instagram','insta','@moncompte')+fld('Site web','site','https://…','url'))
- +`<button class="lnk62 big" onclick="cpPreview62()">${ic('eye',16)}Voir mon annonce</button><p class="cp62n">Enregistré sur ce téléphone. La publication dans l’annuaire se fera avec les comptes en ligne.</p>`}
+ +`<button class="lnk62 big" onclick="cpPreview62()">${ic('eye',16)}Voir mon annonce</button><p class="cp62n">Enregistre tes modifications puis publie ton annonce en haut de page.</p>`}
 /* onglet Profil coach : en-tête propre (pas de hero générique) */
 /* --- Nutrition : diète permanente ou à durée choisie --- */
 const D62=()=>S.settings.diet62||(S.settings.diet62={});
@@ -11157,7 +11181,45 @@ function gate62(){const g=document.getElementById('gate51');if(!g||g.querySelect
  if(title)title.before(h);else L.append(h);g.classList.add('has62')}
 gate62();
 /* ---------- branchement dans l'appli ---------- */
-const V={coachs:vCoachs,'coach-fiche':vCoachFiche,demandes:vDemandes,'coach-annuaire':vCoachAnnuaire,objectifs:vObjectifs,applis:vApplis,appli:vAppli,'applis-coach':vApplisCoach,'fin-seance':vFinSeance,'import':vImport,duo:vDuo,'duo-seance':vDuoSeance,'duo-bilan':vDuoBilan,'seance-charges':vCharges};
+window.market77=async function(mode){
+ const el=document.getElementById('market77');if(!el)return;
+ const uid=serv70.id,coach=mode==='coach',ads=mode==='publish';
+ const btn=(action,label)=>'<button class="btn mk77" onclick="'+action+'">'+label+'</button>';
+ try{
+ const list=await rest77('coach_ads77'+(coach||ads?'?coach=eq.'+uid:'?order=title.asc'));
+ if(!el.isConnected)return;
+ if(ads){el.innerHTML='<p>'+(list.length?'Annonce publiée · '+esc(list[0].title):'Brouillon privé')+'</p>'+btn('publish77(false)',list.length?'Actualiser mon annonce':'Publier mon annonce')+(list.length?btn('publish77(true)','Retirer mon annonce'):'');return}
+ const leads=await rest77('coach_leads77?'+(coach?'coach':'athlete')+'=eq.'+uid);
+ if(!el.isConnected)return;
+ if(coach){el.innerHTML='<p>Crée une invitation dans Mes athlètes, puis colle le lien ici pour répondre.</p>'+leads.map(r=>'<section class="card40 mk77"><b>'+esc(r.nickname)+'</b><p>'+(r.reply==='non'?'Refusée':r.reply?'Invitation envoyée':'Nouvelle demande')+'</p>'+btn("reply77('"+r.athlete+"',false)",'Envoyer une invitation')+(!r.reply?btn("reply77('"+r.athlete+"',true)",'Décliner'):'')+'</section>').join('')+(!leads.length?'Aucune demande reçue.':'');return}
+ const cards=list.filter(a=>a.coach!==uid).map(a=>{
+ const r=leads.find(l=>l.coach===a.coach);if(mode==='mine'&&!r)return '';
+ return '<section class="card40 mk77"><h2>'+esc(a.title)+'</h2><p style="white-space:pre-line">'+esc(a.details)+'</p>'+(r?'<p>'+(!r.reply?'Demande envoyée':r.reply==='non'?'Demande déclinée':'Invitation reçue')+'</p>'+(r.reply&&r.reply!=='non'?'<a class="btn mk77" href="./app.html?join='+encodeURIComponent(r.reply)+'#mycoach">Voir l’invitation</a>':'')+btn("ask77('"+a.coach+"',true)",'Retirer la demande'):btn("ask77('"+a.coach+"',false)",'Demander un suivi'))+'</section>'
+ }).join('');
+ el.innerHTML=cards?'<input type="search" class="mk77" placeholder="Nom, ville, spécialité" aria-label="Rechercher" oninput="for(const c of this.parentNode.querySelectorAll(\'section\'))c.hidden=!c.textContent.toLowerCase().includes(this.value.toLowerCase())">'+cards:'<p>'+(mode==='mine'?'Aucune demande en cours.':'Aucune annonce publiée pour le moment.')+'</p>'
+ }catch{el.textContent='Chargement impossible. Vérifie ta connexion puis actualise.'}
+}
+function directory77(mode){setTimeout(()=>market77(mode),30);return '<div id="market77">Chargement…</div><button class="link40" onclick="market77(\''+mode+'\')">Actualiser</button>'}
+window.publish77=async remove=>{
+ const c=CP(),title=c.name.trim(),details=[c.city,c.online?'Suivi en ligne':'',c.spec.join(' · '),c.bio,...c.offers.map(o=>[o.t,o.p].join(' · '))].filter(Boolean).join('\n');
+ if(!remove&&(!title||title.length>80||details.length>1600))return toast('Vérifie ton nom et la longueur de ton annonce');
+ if(!confirm(remove?'Retirer cette annonce et supprimer les demandes associées ?':'Publier auprès des membres REPUSH ?\n\n'+title+'\n'+details))return;
+ try{await rest77('coach_ads77'+(remove?'?coach=eq.'+serv70.id:'?on_conflict=coach'),remove?null:{coach:serv70.id,title,details},remove?'DELETE':'POST');market77('publish')}catch{toast('Publication impossible')}
+};
+window.ask77=async(coach,remove)=>{
+ const nickname=remove?'':prompt('Quel prénom ou pseudo transmettre au coach ?')?.trim();
+ if(remove?!confirm('Retirer cette demande ? Cela ne met pas fin à un suivi actif.'):!nickname)return;
+ try{await rest77('coach_leads77'+(remove?'?coach=eq.'+coach+'&athlete=eq.'+serv70.id:''),remove?null:{athlete:serv70.id,coach,nickname},remove?'DELETE':'POST');market77(view==='demandes'?'mine':'all')}catch{toast('Vérifie ta connexion et ton pseudo (60 caractères maximum).')}
+};
+window.reply77=async(athlete,no)=>{
+ const reply=no?'non':prompt('Colle le lien ou le code d’invitation de cet athlète')?.match(/[0-9a-f-]{36}/i)?.[0].toLowerCase();
+ if(!reply)return toast('Code manquant ou invalide');
+ try{await rest77('coach_leads77?coach=eq.'+serv70.id+'&athlete=eq.'+athlete,{reply},'PATCH');market77('coach')}catch{toast('Réponse non envoyée')}
+};
+window.refreshGoals77=()=>{const el=document.querySelector('#app .ob62-g');if(!el)return;let tmp=document.createElement('div');tmp.innerHTML=homeObj();if(el.previousElementSibling?.classList.contains('mq-sec'))el.previousElementSibling.replaceWith(tmp.firstElementChild);el.replaceWith(tmp.querySelector('.ob62-g'))};
+function listings77(){return top('profil','Profil','Annuaire','Trouver un coach')+link('send','Mes demandes','demandes')+directory77('all')}
+function requests77(){return top('coachs','Coachs','Annuaire','Mes demandes')+directory77('mine')}
+const V={coachs:listings77,'coach-fiche':listings77,demandes:requests77,'coach-annuaire':listings77,objectifs:vObjectifs,applis:vApplis,appli:vAppli,'applis-coach':vApplisCoach,'fin-seance':vFinSeance,'import':vImport,'seance-charges':vCharges};
 window.V62=V;
 VIEWS.push(...Object.keys(V));order33.push(...Object.keys(V));
 const TAB={coachs:'profil','coach-fiche':'profil',demandes:'profil','coach-annuaire':'profil',applis:'profil',appli:'profil','applis-coach':'profil','import':'profil',objectifs:'seance'};
@@ -11174,7 +11236,7 @@ vProfil=function(){let h=_profil.apply(this,arguments);
  const first=sec.indexOf('class="link40"'),cut=first<0?sec.length:sec.lastIndexOf('<',first);
  const goal=sec.slice(0,cut)+'</section>';
  const cat=(t,icn,items)=>`<section class="card40 cat62"><div class="line40"><h2>${ic(icn,18,'hi')}${t}</h2></div>${items.join('')}</section>`;
- const cards=cat('Entraînement','dumbbell',[link('goal','Objectifs du jour','objectifs'),find('Programmes de charge'),link('profile','Séance duo','duo'),find('Mensurations'),find('Rappels de séance')])
+ const cards=cat('Mon compte','profile',[canCoach52?'<a class="link40" href="#mycoach-coach">Passer en mode Coach</a>':'<button class="link40" onclick="logout751(this,true)">Connexion Coach</button>','<button class="link40" style="color:#ec5555!important" onclick="logout751(this)">Se déconnecter du serveur</button>'])+cat('Entraînement','dumbbell',[link('goal','Objectifs du jour','objectifs'),find('Programmes de charge'),find('Mensurations'),find('Rappels de séance'),'<button class="link40" onclick="routines77()">Rappels · Hydratation et coucher</button>'])
   +cat('Coach','shield',[link('users','Trouver un coach','coachs'),link('send','Mes demandes de suivi','demandes')])
   +cat('Données et applis','activity',['<button class="link40" onclick="cloudMenu74()">Mon compte et sauvegarde</button>','<a class="link40" href="./offres.html#premium">Abonnements</a>','<button type="button" class="link40 music65" onclick="musicToggle64()">'+`<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 17V6l12-3v12M9 10l12-3"/><ellipse cx="6" cy="18" rx="3" ry="2.6"/><ellipse cx="18" cy="16" rx="3" ry="2.6"/></svg> Mes playlists`+'</button>',link('activity','Applis connectées','applis'),link('download','Importer un historique','import'),find('Sauvegardes'),find('Confidentialité'),find('Aide et suggestions')]);
  return (h.slice(0,a)+goal+cards+h.slice(b+10)).replace(/<div class="home49 duo">[\s\S]*?<\/div>/,'')};
@@ -11546,4 +11608,17 @@ html:root.apk752 body #app#app{padding-top:calc(44px + env(safe-area-inset-top,0
 
 html:root.apk752 body #gate51 .g62{padding-top:calc(44px + env(safe-area-inset-top,0px))!important}
 html:root.apk752 body #app .studio53 .head49,html:root.apk752 body #app .mq-top{margin-top:5px!important}
-</style></body></html>
+</style><style>
+html[data-skin] body .pair77{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:stretch}
+html[data-skin] body .pair77>a{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-decoration:none;color:inherit;gap:4px;padding:15px clamp(9px,3.8vw,18px);min-width:0;overflow:hidden}
+.pair77 small{font-size:10px;letter-spacing:1.55px;font-weight:750;opacity:.78}.pair77 b{font-size:clamp(12px,3.7vw,16px);letter-spacing:-.03em;overflow-wrap:anywhere;line-height:1.3}
+.pair77 .promo77{background:linear-gradient(120deg,#1756cd,#2885df);color:white!important;position:relative}.promo77:after{content:'';position:absolute;right:-33px;bottom:-45px;width:86px;height:86px;border:1px solid #fff4;border-radius:50%;box-shadow:0 0 0 10px #fff1,0 0 0 22px #fff1}
+.pair77 .mc62t>svg,.pair77 .mc62t em{display:none!important}.pair77 .grow{min-width:0;max-width:100%}.pair77 .mc62t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.browse77{display:flex;align-items:center;gap:9px;color:inherit;text-decoration:none;font-weight:650;font-size:13px;border-top:1px solid #8494b533;padding:12px 15px}.browse77 svg:last-child{margin-left:auto}
+html[data-skin] body .mk77{box-sizing:border-box;width:100%;margin:10px 0;padding:14px;border:1px solid #8997aa50;border-radius:18px;background:#8fa4bf17;color:inherit;overflow-wrap:anywhere;line-height:1.45}
+html[data-skin] body .mk77[hidden]{display:none!important}
+html[data-skin] body #modal #sheet.rs-sheet.full{--gap77:max(34px,env(safe-area-inset-top,0px));height:calc(100dvh - var(--gap77))!important;max-height:calc(100dvh - var(--gap77))!important;top:auto!important;bottom:0!important;align-self:flex-end!important;border-radius:24px 24px 0 0!important}
+html[data-skin] body #modal #sheet.rs-sheet .rs-hero .rs-hbar{top:16px!important}
+html[data-skin] body #modal #sheet.rs-sheet .rs-list .rs-row{animation:none!important;opacity:1!important;transform:none!important}
+html.apk752 #app :is(.mq-card,.card40,.glass49,.rs-row){backdrop-filter:blur(7px)!important;-webkit-backdrop-filter:blur(7px)!important}
+.pair77 .mc62t{flex-direction:row!important;align-items:center!important;padding:10px 7px!important}.pair77 .mc62i,.pair77 .mc62i img{width:30px!important;height:30px!important;flex:0 0 30px!important}.pair77 .mc62t .grow{flex:1}</style></body></html>

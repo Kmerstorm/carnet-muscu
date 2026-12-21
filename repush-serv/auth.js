@@ -115,7 +115,7 @@ async function start(){
  const personal=!user.app_metadata?.serv_role
  const role=personal&&user.email_confirmed_at?'athlete':user.app_metadata?.serv_role
  if(!['coach','athlete'].includes(role))throw {status:401}
- sessionStorage.setItem('serv70.user',JSON.stringify({id:user.id,role,personal}))
+ sessionStorage.setItem('serv70.user',JSON.stringify({id:user.id,role,personal,subscribed:user.app_metadata?.subscription_status==='active'&&(!user.app_metadata?.subscription_until||Date.parse(user.app_metadata.subscription_until)>Date.now())}))
  $('name70').textContent=role==='coach'?'Espace coach':user.email.startsWith('athlete1-')?'Athlète 1':'Athlète 2'
  const code72=new URLSearchParams(location.search).get('join')
 $('open72').href=role==='coach'?'./app.html#mycoach-coach':code72&&/^[a-f0-9-]{36}$/i.test(code72)?'./app.html?join='+code72+'#mycoach':'./app.html#seance'
@@ -150,6 +150,7 @@ $('out').onclick=()=>run(async()=>{
  try{if(localStorage.getItem('sub74')){const reg=await navigator.serviceWorker.getRegistration('./');const sub=await reg?.pushManager.getSubscription();await sub?.unsubscribe();localStorage.removeItem('sub74')}}catch{}
  try{await api('/auth/v1/logout?scope=local',null,await access(),'POST')}finally{localStorage.removeItem(key);sessionStorage.removeItem('serv70.user');location.replace('./')}
 })
+if(!read()&&new URLSearchParams(location.search).has('coach')){$('legacy75').click();form.elements.who.value='coach';$('heading').textContent='Connexion Coach'}
 if(read()){
  form.hidden=true
  run(async()=>{try{await start()}catch(e){if($('connected').hidden)form.hidden=false;throw e}})
