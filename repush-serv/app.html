@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr" data-skin="core" data-repush="61">
-<head><meta name="robots" content="noindex"><script>try{window.serv70=JSON.parse(sessionStorage.getItem('serv70.user'));if(!localStorage.getItem("serv70.auth")||!serv70?.id||!['coach','athlete'].includes(serv70.role))location.replace('./')}catch{location.replace('./')}</script><script>
+<head><script>if(/RepushAndroid75/i.test(navigator.userAgent))document.documentElement.classList.add("apk752")</script><meta name="robots" content="noindex"><script>try{window.serv70=JSON.parse(sessionStorage.getItem('serv70.user'));if(!localStorage.getItem("serv70.auth")||!serv70?.id||!['coach','athlete'].includes(serv70.role))location.replace('./')}catch{location.replace('./')}</script><script>
 const account52=/*ACCOUNT*/null,canCoach52=window.serv70?.role==='coach'
 const scope52='serv70.'+(window.serv70?.id||'guest')+'.'
 const cloud53=/*SNAPSHOT*/null
@@ -4347,16 +4347,7 @@ function undoToast(msg,fn){const t=$('#toast');t.innerHTML=`<span>${esc(msg)}</s
   const b=t.querySelector('.tst-u');b.onclick=ev=>{ev.stopPropagation();clearTimeout(toast._t);t.classList.remove('show','u');t.onclick=null;try{fn()}catch(e){}};toast._t=setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.classList.remove('u'),300)},5000)}
 function toast(msg,ms=2600,cls=''){const t=$('#toast');t.onclick=null;msg=String(msg);const okm=/^✓\s*/.test(msg);msg=msg.replace(/^✓\s*/,'');t.innerHTML=(cls==='pr'?ic('trophy',19):okm||cls==='ok'?ic('check',18):'')+esc(msg);t.className='toast'+(cls?' '+cls:'');void t.offsetWidth;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),ms)}
 
-/* ============ Messages de soutien (profil Marine) ============ */
-const LOVE={start:['Allez ma belle, c’est parti !','Tu vas tout déchirer aujourd’hui','Je crois en toi, vas-y !','Respire, concentre-toi : tu gères','Une séance de plus vers la meilleure version de toi','Déjà fier de toi, avant même la 1re série','Aujourd’hui, on met plus lourd !'],
-  end:['Bravo mon cœur, séance terminée !','Tellement fier de toi','Encore une de faite : tu es incroyable','Tu peux être fière de toi aujourd’hui','Repose-toi bien, tu l’as mérité','J’espère que tu as mis plus lourd aujourd’hui !']};
-const isLove=()=>/marine/i.test((Prof.get()||{}).name||'');
-function loveMsg(k){if(k==='start'){try{if(!storage52.getItem('ironlog.love.f1')){storage52.setItem('ironlog.love.f1','1');return 'Aujourd’hui, on met plus lourd !'}}catch(e){}}
-  const L=LOVE[k],key='ironlog.love.'+k;let last=-1;try{last=+storage52.getItem(key)}catch(e){}let i=Math.floor(Math.random()*L.length);if(L.length>1&&i===last)i=(i+1)%L.length;try{storage52.setItem(key,i)}catch(e){}return L[i]}
-const HEART=ic('heart',28);
-function loveStart(){if(!isLove())return;let el=$('#love');if(!el){el=document.createElement('div');el.id='love';document.body.appendChild(el)}
-  el.innerHTML=`<div class="lv-c"><div class="lv-h">${HEART}</div><div class="lv-t">${esc(loveMsg('start'))}</div></div>`;el.className='open';
-  const off=()=>{el.className='';el.onclick=null};el.onclick=off;clearTimeout(loveStart.t);loveStart.t=setTimeout(off,3800)}
+const isLove=()=>false;function loveStart(){};function loveMsg(){return ''}
 /* ============ Bilan de l'année (Wrapped) ============ */
 function wrapYear(){const d=new Date();return d.getMonth()===0&&d.getDate()<=31?d.getFullYear()-1:d.getFullYear()}
 function wrapStats(Y){
@@ -4486,16 +4477,7 @@ function fxMatch(e,q){if(decline41(e,q))return true;if(!q)return false;let t=q;f
 
 const PACK_CUSTOM={ap_efac7438:['Chest-Supported Low Rows with Neutral Grip · Machine','Dos','machine',0],ap_cf05e348:['Chest-Supported Rows with Wide Grip · Machine','Dos','machine',0],ap_5b80cb55:['Curls · Machine','Bras','machine',1],ap_f1be6029:['Hammer Curls with Rope · Poulie','Bras','cable',1],ap_acbc1fbd:['Reverse Curls · Barre','Bras','barbell',1],ap_49c80d64:['Shrugs · Machine','Dos','machine',1],ap_d64ec558:['Seated Leg Curls · Machine','Jambes','machine',1],ap_6fac6153:['Squats · Smith','Jambes','machine',0],ap_e15261ac:['Calf Raises on Leg Press · Machine','Jambes','machine',1]};
 function mainData(){try{return JSON.parse(storage52.getItem('surcharge.v1')||'null')}catch(e){return null}}
-function marinePack(){const M=mainData(),find=re=>M&&Array.isArray(M.routines)?M.routines.find(r=>re.test(r.name)):null;
-  const cp=(r,fb)=>(r?r.items.map(i=>[i.exId,i.sets,i.min,i.max,i.rest]):fb);
-  const pull=cp(find(/pull/i),[['ap_efac7438',3,8,12,150],['ap_cf05e348',3,8,12,150],['ap_5b80cb55',3,8,12,90],['ap_f1be6029',3,8,12,90],['ap_acbc1fbd',3,8,12,90],['ap_49c80d64',3,8,12,90]]).filter(x=>x[0]!=='pullup');
-  const leg=cp(find(/^leg/i),[['ap_d64ec558',3,8,12,90],['lunge',3,15,20,150],['ap_6fac6153',3,8,12,150],['leg_ext',3,8,12,150],['ap_e15261ac',3,15,20,90]]);
-  const walk=['walk',1,1,1,0,'20 min'];
-  return {name:'Programme Marine',sub:'Fessiers · Jambes · Dos',custom:M&&M.custom||[],routines:[
-   {name:'JAMBES · FESSIERS',items:[walk,['leg_curl',3,10,15,75],['glute_kick',3,12,15,60]]},
-   {name:'JAMBES',items:leg},
-   {name:'DOS',items:[...pull,walk]}]}}
-const TPL_PACKS=[{get name(){return 'Programme Marine'},sub:'Fessiers · Jambes · Dos',build:marinePack}];
+const TPL_PACKS=[];
 const TPL=[
  {name:'Push — pecs / épaules / triceps',items:[['bench',4,5,8,180],['ohp',3,6,10,150],['incline_db',3,8,12,120],['dips',3,6,10,120],['lateral',3,12,15,60],['pushdown',3,10,15,60]]},
  {name:'Pull — dos lourd',items:[['pullup',4,5,8,180],['row',4,6,8,150],['rack_pull',3,4,6,180],['lat_pulldown',3,8,12,90],['face_pull',3,12,15,60],['curl',3,8,12,60]]},
@@ -5627,7 +5609,7 @@ function recommend(exId,min,max){
 const DR_ICONS={exercices:'dumbbell',seance:'home',historique:'history',progres:'progress',stats:'chart-bar',tractions:'pullup',corps:'body',programmes:'list',reglages:'settings'};
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function planBook(){
- return S.settings.planBook ||= {name:PROF==='main'?'Sèche':'Mon programme',others:[]}
+ return S.settings.planBook ||= {name:'Mon programme',others:[]}
 }
 // Weekly presets. Digits are working sets. Profiles store editable routines, not template references.
 const planSources41=[
@@ -5789,7 +5771,7 @@ function plans(){
 function activatePlan(p){
  const b=planBook();
  b.others.unshift({name:b.name,routines:S.routines,pull:S.settings.pullProg});
- b.name=p.name;S.routines=p.routines;S.settings.pullProg=p.pull||null;
+ b.name=p.name;S.routines=p.routines;S.settings.pullProg=null;
  Store.saveMeta();closeModal();if(view!=='seance')location.hash='seance';render();window.scrollTo(0,0);
 }
 function planForm(rename){
@@ -5812,7 +5794,7 @@ function planForm(rename){
 function openDrawer(modes=false){
  const dr=$('#drawer'),trigger=modes?$('.glassIcon53'):$('#hub');if(!trigger)return;dr.classList.toggle('mode54',modes)
  if(dr.classList.contains('open'))return;
- const links=[['profil','profile','Mon profil'],['historique','history','Historique'],['corps','body','Mensurations'],...(account52?.role==='free'?[]:[['mycoach','profile','My Coach']]),['plans','bookmark','Mes programmes'],['charges','dumbbell',l40('Programmes de charge','Load plans')],['tractions','pullup','Tractions'],['wrapped','medal','Bilan '+wrapYear()],['plates','plates','Disques'],['plus','plus','Ajouter une séance'],['reglages','settings','Réglages']];
+ const links=[['profil','profile','Mon profil'],['historique','history','Historique'],['corps','body','Mensurations'],...(account52?.role==='free'?[]:[['mycoach','profile','My Coach']]),['plans','bookmark','Mes programmes'],['charges','dumbbell',l40('Programmes de charge','Load plans')],['wrapped','medal','Bilan '+wrapYear()],['plates','plates','Disques'],['plus','plus','Ajouter une séance'],['reglages','settings','Réglages']];
  if(canCoach52)links.unshift(['mycoach-coach','dumbbell','Mode Coach'],['seance','home','Mode Athlète'])
  if(account52)links.unshift(['account','profile','Mon compte']);if(S.active)links.unshift(['resume','play','Reprendre']);
  if(modes)links.splice(0,links.length,['seance','dumbbell','Mode Athlète'],['mycoach-coach','profile','Mode Coach'])
@@ -6051,7 +6033,7 @@ let BOOTED_UI=false;
 let view=(location.hash||'#seance').slice(1);
 const mcRoutes49=["mycoach","mycoach-coach","mycoach-entrainements","mycoach-nutrition","mycoach-commentaires","mycoach-messages","mycoach-bilans","mycoach-partage"];
 if(location.search.includes('join='))view='mycoach';
-const VIEWS=[...mcRoutes49,'charges','seance','historique','progres','reglages','stats','exercices','corps','tractions','profil','records'];
+const VIEWS=[...mcRoutes49,'charges','seance','historique','progres','reglages','stats','exercices','corps','profil','records'];
 if(account52?.role==='free'&&view.startsWith('mycoach')||!VIEWS.includes(view)||(!canCoach52&&view==='mycoach-coach'))view='seance';
 /* One animation owner per element. A newer action always takes precedence. */
 const movement33=new WeakMap(),running33=new Set(),ease33='cubic-bezier(.18,.78,.22,1)';
@@ -6067,7 +6049,7 @@ function play33(el,frames,duration=210,delay=0){
 function enter33(el,x=0,y=0,duration=215,delay=0,from=.38){
  return play33(el,[{opacity:from,transform:'translate3d('+x+'px,'+y+'px,0)'},{opacity:1,transform:'none'}],duration,delay)
 }
-const order33=['charges','seance','exercices','historique','progres','stats','records','profil','corps','tractions','reglages',...mcRoutes49];
+const order33=['charges','seance','exercices','historique','progres','stats','records','profil','corps','reglages',...mcRoutes49];
 let crossing33=null,crossFrame33=false,serial33=0;
 function release33(){
  if(!crossing33)return;
@@ -6415,7 +6397,7 @@ return async q=>{
  const guarded=async()=>{if(!read()||read().access_token==null)throw {status:401};return access()}
  try{
  const t=await (navigator.locks?navigator.locks.request('repush-serv-token',guarded):guarded())
- const r=await fetch(base+'/functions/v1/serv75',{method:'POST',headers:{apikey,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(q),signal:AbortSignal.timeout(20000)})
+ const r=await fetch(base+'/functions/v1/serv752',{method:'POST',headers:{apikey,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(q),signal:AbortSignal.timeout(20000)})
  if(r.status===401)throw {status:401}
  const data=await r.json()
  if(!r.ok)throw Error(data.error||'Échec de synchronisation')
@@ -6448,11 +6430,32 @@ async function request52(q,coach=pro50(),clip){
  if(canCoach52&&!coach)throw Error('Ouvre ton espace Coach')
  if(q.op==='meals')q.duration=Number(document.querySelector('#dur62')?.value||0);return access72(q)
 }
-function join72(e){
- e.preventDefault()
- const code=e.target.elements.code.value.trim().match(/(?:^|join=)([a-f0-9-]{36})(?:$|[#&])/i)?.[1]
- if(!code)return toast('Code ou lien invalide')
- window.used50=false;history.replaceState(null,'',location.pathname+'?join='+code+'#mycoach');render()
+function parse752(raw){
+ let v=String(raw||'').trim().replace(/[\u200b-\u200f\ufeff]/g,'')
+ try{v=decodeURIComponent(v)}catch{}
+ const part=v.match(/(?:[?&#]|^)join=([^&#\s]+)/i)
+ if(part)v=part[1]
+ const match=v.match(/(?:^|[^a-f0-9])([a-f0-9]{8}(?:-?[a-f0-9]{4}){3}-?[a-f0-9]{12})(?![a-f0-9])/i)
+ if(!match)return ''
+ return match[1].toLowerCase().replace(/-/g,'').replace(/^(........)(....)(....)(....)(............)$/,'$1-$2-$3-$4-$5')
+}
+let invitation752=null
+async function verify752(raw){
+ const code=parse752(raw)
+ if(!code){invitation752={error:'Colle le lien complet ou le code fourni par ton coach.'};render();return}
+ const check=invitation752={code,loading:true};render()
+ try{const info=await access72({op:'previewInvite',code});if(check!==invitation752)return
+ invitation752={code,coach:info.coach,until:info.until}}
+ catch(e){if(check!==invitation752)return;invitation752={error:e.message}}
+ if(view==='mycoach')render()
+}
+function join72(e){e.preventDefault();verify752(e.target.elements.code.value)}
+function reset752(){invitation752=null;window.used50=true;history.replaceState(null,'',location.pathname+'#mycoach');render()}
+function invitationForm752(){
+ const v=invitation752
+ if(v?.loading)return '<p>Vérification de l’invitation…</p>'
+ if(v?.code)return '<h1>'+esc(v.coach)+'</h1><p>Accepter le suivi avec ce coach ? Ce lien est valable jusqu’au '+new Date(v.until).toLocaleDateString('fr')+'.</p><button class="action49" onclick="run50({op:\'join\',code:invitation752.code})">Accepter l’invitation</button><button class="action49" onclick="reset752()">Utiliser un autre lien</button>'
+ return `<h1>Mon coach</h1><p>Copie le lien reçu ou son code et colle-le ici, même si le lien s’ouvre dans Chrome.</p>${v?.error?'<p role="alert">'+esc(v.error)+'</p>':''}<form onsubmit="join72(event)"><label>Invitation du coach<textarea name="code" rows="3" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Lien ou code d’invitation"></textarea></label><button class="action49">Vérifier mon invitation</button></form>`
 }
 const pendingKey52='pending52.'+PROF
 let busy52=false
@@ -6676,7 +6679,7 @@ window.logout751=async btn=>{
  finally{localStorage.removeItem('serv70.auth');sessionStorage.removeItem('serv70.user');location.replace('./')}
 }
 function cloudMenu74(){
- openModal('<div class="mc49"><h2>REPUSH SERV · V75.1</h2><p>Carnet, programmes et préférences. Hors photos et vidéos locales. Restauration manuelle.</p><label><input type="checkbox" '+(localStorage.getItem(scope52+'auto74')==='1'?'checked':'')+' onchange="localStorage.setItem(scope52+\'auto74\',this.checked?\'1\':\'0\');if(this.checked)cloud74(\'save\')"> Sauvegarde automatique après modification</label><button class="action49" onclick="cloud74(\'save\')">Sauvegarder sur Supabase</button><button class="action49" onclick="cloud74(\'restore\')">Restaurer le carnet</button><button class="action49" onclick="push74(this)">'+(localStorage.getItem("sub74")===serv70.id?"Désactiver":"Activer")+' les notifications</button><a class="action49" href="./?account=1">Mon compte</a><button type="button" class="action49" style="color:#ef4545!important" onclick="logout751(this)">Se déconnecter</button><button class="action49" onclick="closeModal()">Fermer</button></div>')
+ openModal('<div class="mc49"><h2>REPUSH SERV · V75.2</h2><p>Carnet, programmes et préférences. Hors photos et vidéos locales. Restauration manuelle.</p><label><input type="checkbox" '+(localStorage.getItem(scope52+'auto74')==='1'?'checked':'')+' onchange="localStorage.setItem(scope52+\'auto74\',this.checked?\'1\':\'0\');if(this.checked)cloud74(\'save\')"> Sauvegarde automatique après modification</label><button class="action49" onclick="cloud74(\'save\')">Sauvegarder sur Supabase</button><button class="action49" onclick="cloud74(\'restore\')">Restaurer le carnet</button><button class="action49" onclick="push74(this)">'+(localStorage.getItem("sub74")===serv70.id?"Désactiver":"Activer")+' les notifications</button><a class="action49" href="./?account=1">Mon compte</a><button type="button" class="action49" style="color:#ef4545!important" onclick="logout751(this)">Se déconnecter</button><button class="action49" onclick="closeModal()">Fermer</button></div>')
 }
 let week61,day61,edit61
 function meals61(a,pro){
@@ -7168,7 +7171,7 @@ async function run50(q={op:'read'},silent=false){
  if(q.op==='weekly'||q.op==='reply'||q.op==='review'){toast('Retour enregistré');return goto50('feedback',id50)}
  if(q.op==='chat'){render();return}
  if(q.op==='new')return goto50('invite',result.rows.at(-1).id)
- if(q.op==='join'){id50=result.rows[0].id;try{history.replaceState(null,'',location.pathname+'#mycoach')}catch{};window.used50=true;return goto50('form')}
+ if(q.op==='join'){invitation752=null;id50=result.rows[0].id;try{history.replaceState(null,'',location.pathname+'#mycoach')}catch{};window.used50=true;return goto50('form')}
  if(q.op==='form'){goto50();return toast('Questionnaire transmis')}
  if(q.op==='logout')page50=''
  render()
@@ -7280,9 +7283,11 @@ function mcPage49(){
  return end()
  }
  const code=(demo50&&window.preview50)||new URLSearchParams(location.search).get('join')
- if(!a&&!window.used50&&!pro&&code&&/^[a-f0-9-]+$/.test(code)){
- h+=hero('INVITATION','My Coach','Associer cette fiche à mon compte')+`<button class="action49" onclick="run50({op:'join',code:'${code}'})">Accepter l’invitation</button><a class="action49" href="${E(location.pathname)}#mycoach">Annuler</a>`
- return end()
+ if(!pro&&code&&!window.used50){
+ window.used50=true
+ history.replaceState(null,'',location.pathname+'#mycoach')
+ if(a)h+=box('Ce compte est déjà suivi par '+E(a.coach)+'. Ton suivi reste inchangé.')
+ else if(!invitation752)setTimeout(()=>verify752(code),0)
  }
  if(pro&&p==='agenda68'){h+=agendaPage68(rows,box);return end()}
  if(pro&&!a&&!['people','new'].includes(p)){h+=studio51(p,rows,go,box,hero);return end()}
@@ -7291,7 +7296,7 @@ function mcPage49(){
  else h+=hero('REPUSH   /   PRO','Mes athlètes',`${rows.filter(r=>r.linked).length} en suivi   ·   ${rows.filter(r=>!r.linked).length} en attente`)+go('new','Ajouter un athlète','plus')+'<input type="search" class="filter54" style="margin-top:16px" placeholder="Rechercher un athlète" aria-label="Rechercher un athlète" oninput="document.querySelectorAll(&quot;.topic49&quot;).forEach(el=>el.hidden=!el.textContent.toLowerCase().includes(this.value.toLowerCase()))">'+box(rows.map(r=>go('',`<span class="grow49"><b>${E(r.name)}</b><small>${!r.linked?'Invitation en attente':!r.form?'Questionnaire à remplir':E(r.form[0].slice(0,45))} · ${r.feedback.length} retour(s)</small></span>${I('chevron-right',16)}`,'profile',r.id,'topic49 row50')).join('')||'Crée ta première fiche pour inviter un athlète.')
  return end()
  }
- if(!a){h+=box('<h1>Mon coach</h1><form onsubmit="join72(event)"><label>Code ou lien envoyé par ton coach<input name="code" required autocomplete="off" placeholder="Colle ton invitation"></label><button class="action49">Vérifier mon invitation</button></form>');return end()}
+ if(!a){h+=box(invitationForm752());return end()}
  if(!pro&&!p){h+=member56(a)+`<button class="action49" onclick="if(confirm('Mettre fin au suivi et supprimer la fiche partagée ?'))run50({op:'unlink',id:id50})">Mettre fin au suivi</button>`;return end()}
  if(!pro&&['privacy','alerts','contact'].includes(p)){
  h+='<div class="pref56">'
@@ -7315,7 +7320,7 @@ function mcPage49(){
  if(a.linked)h+=contactView52(a)+`<button class="action49 end74" onclick="if(confirm('Supprimer cette fiche partagée, les bilans et les vidéos associées ? Les programmes déjà intégrés restent dans le carnet.'))run50({op:'unlink',id:id50})">Mettre fin au suivi</button>`
  }else if(p==='invite'&&pro){
  const url=new URL('./',location.href).href+'?join='+a.invite+'#mycoach'
- h+=`<h1>Inviter ${E(a.name)}</h1>`+box(`<p>${demo50?'Test limité à ce navigateur et au même profil REPUSH.':'Lien personnel à usage unique.'} Valable jusqu’au ${new Date(a.until).toLocaleDateString('fr')}.</p><p>Code à usage unique</p><p style="overflow-wrap:anywhere">${E(a.invite)}</p><textarea id="url50" readonly>${E(url)}</textarea><button class="action49" onclick="copy50()">Copier le lien</button>${demo50?`<button class="action49" onclick="window.used50=false;window.preview50='${a.invite}';location.hash='mycoach'">Tester côté coaché</button>`:''}<button class="action49" onclick="run50({op:'renew',id:id50})">Remplacer le lien</button>`)
+ h+=`<h1>Inviter ${E(a.name)}</h1>`+box(`<p>${demo50?'Test limité à ce navigateur et au même profil REPUSH.':'Lien personnel à usage unique.'} Valable jusqu’au ${new Date(a.until).toLocaleDateString('fr')}.</p><p>Dans l’APK, ouvre My Coach et colle le lien ou le code ci-dessous.</p><p style="overflow-wrap:anywhere">${E(a.invite)}</p><button class="action49" onclick="copy50(true)">Copier le code</button><textarea id="url50" readonly>${E(url)}</textarea><button class="action49" onclick="copy50()">Copier le lien</button>${demo50?`<button class="action49" onclick="window.used50=false;window.preview50='${a.invite}';location.hash='mycoach'">Tester côté coaché</button>`:''}<button class="action49" onclick="run50({op:'renew',id:id50})">Remplacer le lien</button>`)
  }else if(p==='form'){
  h+='<h1>Questionnaire</h1>'
  const fields=['Objectif principal','Niveau et expérience','Disponibilités par semaine','Matériel disponible','Préférences alimentaires','Contraintes ou exercices à éviter (ou aucune)','Durée souhaitée des séances']
@@ -7343,7 +7348,9 @@ function mcPage49(){
  }
  return end()
 }
-async function copy50(){const el=document.querySelector('#url50');el.select();try{await navigator.clipboard.writeText(el.value);toast('Lien copié')}catch{toast('Lien sélectionné à copier')}}
+async function copy50(only=false){const el=document.querySelector('#url50'),code=parse752(el.value),v=only?code:el.value
+ el.focus();el.select();if(only&&code){const i=el.value.indexOf(code);el.setSelectionRange(i,i+code.length)}
+ try{await navigator.clipboard.writeText(v);toast(only?'Code copié':'Lien copié')}catch{toast(document.execCommand('copy')?'Copié':'Sélectionne Copier dans le menu du téléphone')}}
 setInterval(()=>{if(!document.hidden&&view.startsWith('mycoach')&&data50)run50({op:'read'},true)},10000)
 
 
@@ -7672,7 +7679,7 @@ function render(){try{const tc=document.querySelector('meta[name=theme-color]');
   const app=$('#app');
   app.dataset.screen=view;wallpaper();
   let h=`<div class="mq-top"><div class="mq-acts"><a class="mq-brand" aria-label="REPUSH, accueil" href="#seance"><svg xmlns="http://www.w3.org/2000/svg" class="rp-arm" aria-hidden="true" viewBox="-56 -56 112 112"><g color="currentColor" fill="currentColor" opacity="1"><g transform="rotate(0 -32 21)"><path d="M-46 17Q-44 -8 -29 -35L-18 -44L1 -38L4 -25L-5 -19L-16 -23L-21 -12L-21 7L-29 17L-23 26L-38 25Z"/></g><path d="M-46 17Q-46 33 -12 39Q14 45 39 28L46 8L35 11Q29 19 16 22Q27 14 29 4Q13 -16 -12 5L-25 16L-32 12Z"/><g transform="translate(0 10) scale(1 1) translate(0 -10)"><path d="M-16 0Q-7 -16 10 -16Q24 -16 33 -3L43 -7L46 8L32 16L23 5Q8 -8 -16 0Z"/></g></g></svg><svg xmlns="http://www.w3.org/2000/svg" class="rp-name" aria-hidden="true" viewBox="-145 -29 290 58"><g fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="round" transform="scale(1.45) translate(-95 -17) skewX(-6)"><path transform="translate(0)" d="M4 34V4H16Q24 4 24 12Q24 20 16 20H4M15 20L25 34"/><path transform="translate(33)" d="M25 4H4V30H25M4 17H22"/><path transform="translate(62)" d="M4 34V4H15Q24 4 24 13Q24 22 15 22H4"/><path transform="translate(94)" d="M4 0V20Q4 30 14 30Q24 30 24 20V0"/><path transform="translate(126)" d="M24 11Q24 4 14 4Q4 4 4 11C4 20 24 14 24 23Q24 30 14 30Q4 30 4 23"/><path transform="translate(158)" d="M4 0V34M24 0V34M4 17H24"/></g></svg></a></div><div class="mq-acts"><button class="demo-toggle" title="Fond d’écran" aria-label="Fond d’écran" id="wallPick" onclick="chooseScene()">${ic('wall',23)}</button><button class="demo-toggle" id="skinPick" title="Changer de thème" aria-label="Changer de thème" onclick="switchSkin()">${ic(skin32()==='core'?'sun':'moon',20)}</button><button class="switch40" data-a="profile" aria-label="${l40('Changer de profil','Switch profile')}">${avatar40(Prof.get()||{name:'Moi'})}</button><button id="hub" data-a="menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="drawer" aria-label="Menu">${ic('menu',23)}<span>Menu</span></button></div></div>`;
-  h+='<div class="page33">'+(view.startsWith('mycoach')?mcPage49:(window.V62&&V62[view])||({charges:vLoads40,tractions:vTractions,corps:vCorps,seance:vSeance,historique:vHist,progres:vProgTabs,reglages:vSettings,stats:vProgTabs,exercices:vExos,profil:vProfil,records:vProgTabs})[view])()+'</div>';
+  h+='<div class="page33">'+(view.startsWith('mycoach')?mcPage49:(window.V62&&V62[view])||({charges:vLoads40,corps:vCorps,seance:vSeance,historique:vHist,progres:vProgTabs,reglages:vSettings,stats:vProgTabs,exercices:vExos,profil:vProfil,records:vProgTabs})[view])()+'</div>';
   const ORD=order33,pi=ORD.indexOf(view),pj=ORD.indexOf(render.last);
   const changed=render.last!==view||render.force||view==='progres'&&render.tab!==progTab;
   const tabsOnly=render.last===view&&view==='progres'&&app.querySelector('.mq-tabs')&&h.includes('class="mq-tabs"')
@@ -7992,7 +7999,7 @@ function vLoads40(){
  }).join('')}
  <button class="solid40" onclick="edit40()">+ ${l40('Créer un programme','Create a plan')}</button>
 
- <p>${l40('Les charges restent modifiables pendant la séance. Si ton programme de tractions est actif, il a priorité sur les tractions des jours prévus.','You can change weights during a workout. Your pull-up plan takes priority on its scheduled days.')}</p></div>`
+ <p>${l40('Les charges restent modifiables pendant la séance.','You can change weights during a workout.')}</p></div>`
 }
 function toggle40(i){const p=programs40()[i];if(p.enabled)p.enabled=false;else if(!enable40(p))return;Store.saveMeta();render()}
 async function remove40(i){if(await ask(l40('Supprimer ce programme de charge ?','Delete this load plan?'),'Supprimer',true)){programs40().splice(i,1);Store.saveMeta();render()}}
@@ -8098,7 +8105,7 @@ function tableSwitch40(){
 }
 
 function tabs40(){
- return `<nav class="tabs40"><a class="${view==='charges'?'current':''}" href="#charges">${l40('Charges','Weights')}</a><a class="${view==='tractions'?'current':''}" href="#tractions">${l40('Tractions','Pull-ups')}</a></nav>`
+ return `<nav class="tabs40"><a class="${view==='charges'?'current':''}" href="#charges">${l40('Charges','Weights')}</a></nav>`
 }
 function workBackdrop40(){
  const a=S.active,el=document.querySelector('#workout .back32')
@@ -8117,7 +8124,7 @@ function workBackdrop40(){
 
 function welcomeSheet(){if(S.active)return;
   openModal(`<div class="wel-h">Bienvenue sur REPUSH</div>${lang29()}<p class="muted" style="font-size:14px;margin:0 0 14px">${t43('Sans compte. Les profils de cet appareil sont accessibles à ses utilisateurs.','No account. Anyone using this device can open its profiles.')} <a href="../confidentialite.html" target="_blank" rel="noopener">${t43('Confidentialité','Privacy')}</a></p>
-   <label class="lbl">${t43('Pseudo (facultatif)','Nickname (optional)')}</label><input id="wlN" placeholder="Ex. Marine" autocomplete="off">
+   <label class="lbl">${t43('Pseudo (facultatif)','Nickname (optional)')}</label><input id="wlN" placeholder="Ton prénom" autocomplete="off">
    <button class="btn pri block" id="wlOk" style="margin-top:16px">Commencer</button>
    <button class="link" id="wlImp" style="display:block;margin:14px auto 0">J’ai une sauvegarde à importer</button>`,
   sh=>{const go=()=>{const n=$('#wlN',sh).value.trim()||t43('Moi','Me');const l=Prof.list();const me=l.find(p=>p.id==='main')||{id:'main',c:'#6210F9'};me.name=n;if(!l.some(p=>p.id==='main'))l.unshift(me);if(!Prof.save(l))return;S.settings._welcomed=1;
@@ -8395,7 +8402,7 @@ function vSeanceOLD(){
     const ms=[...new Set(exs.map(e=>MAB[e.m]||e.m))].slice(0,3).join(' · '),lst=lastOf(r);
     return `<div class="hm-p ${nx?'nx':''}"><button class="hm-pi" data-a="routineSheet" data-id="${r.id}">${exs[0]?thumbOf(exs[0],'hm-pth'):''}</button><button class="grow" style="text-align:left;min-width:0" data-a="routineSheet" data-id="${r.id}"><div class="hm-pn">${esc(r.name)}${pp?`<span class="a-pp">S${pwk}</span>`:''}</div><div class="hm-pm">${esc(ms)} · ${exs.length} exos${lst?' · '+ago(lst):''}</div></button>${nx?`<button class="a-play" data-a="startRoutine" data-id="${r.id}" aria-label="Démarrer">${PLAY}</button>`:ic('chevron-right',18,'chev2')}</div>`}).join('')}</div>`;
   const Q=(v,l,icn,a)=>`<button class="hm-qb" data-a="${a||'go'}" data-id="${v}">${ic(icn,22)}${l}</button>`;
-  h+=`<div class="hm-q">${Q('corps','Corps','body')}${Q('tractions','Tractions','pullup')}${Q('stats','Stats','chart-bar')}${Q('reglages','Réglages','settings')}</div>`;
+  h+=`<div class="hm-q">${Q('corps','Corps','body')}${Q('stats','Stats','chart-bar')}${Q('reglages','Réglages','settings')}</div>`;
   return h;
 }
 function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const dn=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-dn);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/DAY+1)/7)}
@@ -9701,10 +9708,10 @@ window.addEventListener('online',online32);window.addEventListener('offline',onl
   applyTheme();
   if(!S.sessions.length&&!S.routines.length&&!S.settings._welcomed&&!(()=>{try{return storage52.getItem(PROF_LS)}catch(e){return null}})())S.settings.tplEB1=true;
   try{migrateExercises()}catch(e){console.warn('migration exercices',e)}
-  ensureEpaulesBras();try{pullProg()}catch(e){}
+  if(S.settings.pullProg)S.settings.pullProg.on=false;
   try{syncCustom(true)}catch(e){}
   try{if(PROF!=='main'&&!S.settings._inh){const M=mainData();if(M&&M.settings){for(const k of ['goal','rest','incBarbell','incDumbbell','incMachine','incCable','incBw','img','ui','rpe','sound','wake','notif','theme','th2'])if(M.settings[k]!=null)S.settings[k]=M.settings[k]}S.settings._inh=true;Store.saveMeta();applyTheme()}}catch(e){}
-  try{if(PROF!=='main'&&!S.routines.length&&/marine/i.test((Prof.get()||{}).name||'')){addPack(0)}}catch(e){}
+
   const FRESH=!S.sessions.length&&!S.routines.length&&!S.settings._welcomed&&!(()=>{try{return storage52.getItem(PROF_LS)}catch(e){return null}})();
   window.IL_FRESH=FRESH;setTimeout(receive47,350);setTimeout(tick47,1200);
   BOOTED=true;if(corrupt43)warn43();else if(!stale43&&(S.routines.length||S.sessions.length))snapshot43(JSON.stringify(S))
@@ -10567,7 +10574,7 @@ function vCoachFiche(){
  <div class="tiles56 mini56"><div class="tile56"><i>${ic('star',18)}</i><b>4,9 / 5</b><span>38 avis</span></div><div class="tile56"><i>${ic('globe',18)}</i><b>FR · EN</b><span>Langues</span></div></div>
  <h2>Diplômes</h2><section class="card40 lst62"><div class="link40 nl62">${ic('award',20)}BPJEPS Activités de la forme</div><div class="link40 nl62">${ic('award',20)}Licence STAPS Entraînement</div></section>
  <h2>Formules</h2><div class="tiles56 f62"><div class="tile56"><span>Séance en salle</span><b>55 €</b></div><div class="tile56"><span>Suivi à distance</span><b>120 €<small>/mois</small></b></div><div class="tile56"><span>Pack 10 séances</span><b>480 €</b></div></div>
- <h2>Avis</h2><section class="mq-card rv62"><div><b>Marine D.</b><span>${ic('star',14)} 5</span></div><p>Programme clair, retours vidéo chaque semaine.</p><a href="#coach-fiche">Voir les 38 avis ${ic('chevron-right',14)}</a></section>
+ <h2>Avis</h2><section class="mq-card rv62"><div><b>Athlète</b><span>${ic('star',14)} 5</span></div><p>Programme clair, retours vidéo chaque semaine.</p><a href="#coach-fiche">Voir les 38 avis ${ic('chevron-right',14)}</a></section>
  ${btn('Demander un suivi','demande62()',true,'send')}</section></div>`}
 window.demande62=()=>openModal(`<div class="sh62"><h2>Demander un suivi</h2>
  <h3 class="k62">Envoyer à</h3><div class="card rad62 p62" style="padding:2px 14px">${COACHS.slice(0,2).map(c=>`<button onclick="this.classList.toggle('off62')">${av(c.i,c.c)}<span><b>${c.n}</b><small>${c.sp}</small></span><i class="cb62">${ic('check',16)}</i></button>`).join('')}</div>
@@ -10590,7 +10597,7 @@ function vCoachAnnuaire(){
  <h2>${ic('goal',16,'hi')}Spécialités</h2><div class="chips w62">${SPEC.map((s,i)=>`<button class="chip ${i==0||i==4?'on':''}">${s}</button>`).join('')}</div>
  <h2>${ic('medal',16,'hi')}Diplômes</h2><section class="card40 lst62"><div class="link40 nl62">${ic('award',20)}BPJEPS Activités de la forme${ic('file62',18)}</div><button class="more40">${ic('plus',18)}Ajouter un diplôme</button></section>
  <h2>${ic('list',16,'hi')}Formules et prix</h2><div class="card" style="padding:4px 16px">${row('','Séance en salle','<input value="55 €">')}${row('','Suivi à distance / mois','<input value="120 €">')}${row('','Pack 10 séances','<input value="480 €">')}</div>`;
- const rec=[['FB','Francois B.','Prise de masse · À distance','2 h','4 séances / semaine, je stagne au développé couché.'],['LC','Léa C.','Remise en forme · En salle','hier','Reprise après 2 ans, dispo le soir.']].map(([i,n,o,w,m])=>`<section class="card40 rq62"><div class="rq62-h">${av(i,'#3b6fb6')}<div class="grow"><b>${n}</b><small>${o}</small></div><span class="faint">${w}</span></div><p class="q62">« ${m} »</p><div class="duo62"><button class="btn sm">Refuser</button><button class="btn sm pri">${ic('check',16)}Accepter</button></div></section>`).join('')+note('Accepter crée le dossier de l’athlète dans ton espace Coach et ouvre le lien de partage.');
+ const rec=[['FB','Athlète A','Prise de masse · À distance','2 h','4 séances / semaine, je stagne au développé couché.'],['LC','Léa C.','Remise en forme · En salle','hier','Reprise après 2 ans, dispo le soir.']].map(([i,n,o,w,m])=>`<section class="card40 rq62"><div class="rq62-h">${av(i,'#3b6fb6')}<div class="grow"><b>${n}</b><small>${o}</small></div><span class="faint">${w}</span></div><p class="q62">« ${m} »</p><div class="duo62"><button class="btn sm">Refuser</button><button class="btn sm pri">${ic('check',16)}Accepter</button></div></section>`).join('')+note('Accepter crée le dossier de l’athlète dans ton espace Coach et ouvre le lien de partage.');
  return top('mycoach-coach','Espace coach','Espace coach','Annuaire',`<button class="ph-a ph-round" aria-label="Aperçu public">${ic('eye',18)}</button>`,`<span class="md62 co">${ic('coach62',15)}Espace coach</span>`)+tabs('coTab',[['public','Mon profil public'],['recues','Demandes · 3']])+(st.coTab=='public'?pub:rec)}
 
 /* =========================================================
@@ -10677,9 +10684,9 @@ function vImport(){
    5 · MODE DUO
    ========================================================= */
 function vDuo(){
- const pr=[['Push A','Programme de Francois'],['Haut du corps','Programme de Marine'],['Séance libre','Chacun ajoute ses exercices']];
+ const pr=[['Push A','Programme de Athlète A'],['Haut du corps','Programme de Athlète B'],['Séance libre','Chacun ajoute ses exercices']];
  return top('seance','Accueil','Séance duo','À deux','')+`<h2>${ic('users',16,'hi')}Qui s’entraîne ?</h2>
- <div class="tiles56 duo62t v62t"><div class="tile56 a62">${av('F')}<b>Francois</b><span>Toi · A</span></div><div class="tile56 b62">${av('M','#b85a14')}<b>Marine</b><span>Profil · B</span></div></div>
+ <div class="tiles56 duo62t v62t"><div class="tile56 a62">${av('A')}<b>Athlète A</b><span>Toi · A</span></div><div class="tile56 b62">${av('B','#b85a14')}<b>Athlète B</b><span>Profil · B</span></div></div>
  <button class="more40">${ic('users',18)}Changer de partenaire</button>
  <h2>${ic('list',16,'hi')}Programme</h2><div class="card rad62" style="padding:4px 16px">${pr.map(([n,s],i)=>`<button onclick="r62('duoProg',${i})"><span class="r62o ${st.duoProg==i?'on':''}"></span><span><b>${n}</b><small>${s}</small></span></button>`).join('')}</div>
  <div class="card" style="padding:4px 16px">${row('repeat','Alternance automatique',sw(1,'Alternance'),'Après chaque série validée')}</div>
@@ -10687,14 +10694,14 @@ function vDuo(){
 function exHead(sub){return `<div class="hero"><span class="hero-pic"><rp-thumb aria-hidden="true" class="hpic" data-ex37="bench"></rp-thumb></span><div class="grow"><div class="ex-title">Développé couché barre</div><div class="ex-m">${sub}</div></div></div>`}
 function setsHtml(rows){return `<div class="sets"><div class="srow head"><div>N°</div><div>Charge (kg)</div><div>Reps</div><div></div></div>${rows.map((r,i)=>`<div class="srow ${r.cur?'focusSet':''} ${r.done?'done':''} ${r.cls||''}" data-s="${i}"><button class="sn">${i+1}</button><input inputmode="decimal" value="${r.kg||''}" placeholder="${r.ph||'—'}" aria-label="kg"><input inputmode="numeric" value="${r.reps||''}" placeholder="${r.phr||'—'}" aria-label="reps"><button class="chk ${r.done?'on':''}" aria-label="Valider">${ic('check',18)}</button></div>`).join('')}</div>`}
 function vDuoSeance(){
- return top('duo','Duo','Séance duo · Push A','Duo','',false)+`<div class="turn62 b"><span class="tav62">M</span><div class="grow"><b>À Marine</b><span>Série 2 sur 4 · Francois récupère</span></div>${ic('swap',24)}</div>
- <section class="exb pv62 bb62">${exHead('Marine · 8–10 reps')}<div class="last62">${ic('history',16)}<span>Dernière fois</span><b>3 × 10 à 30 kg</b></div>${setsHtml([{kg:30,reps:10,done:1},{kg:30,reps:10,cur:1},{},{}])}<div class="pad62">${btn('Valider · passer à Francois','void 0',true,'check')}</div></section>
- <section class="card40 nx62">${av('F')}<div class="grow"><b>Francois</b><small>Repos · prochaine série 3/4</small></div>${ring(.6,'1:12','sm62')}</section>
- <div class="tiles56 mini56 dl62 v62t"><div class="tile56"><b><em class="dot62 a"></em>Francois</b><span>80 × 10 ✓</span><span>80 × 9 ✓</span></div><div class="tile56"><b><em class="dot62 b"></em>Marine</b><span>30 × 10 ✓</span><span>en cours</span></div></div>
+ return top('duo','Duo','Séance duo · Push A','Duo','',false)+`<div class="turn62 b"><span class="tav62">B</span><div class="grow"><b>À Athlète B</b><span>Série 2 sur 4 · Athlète A récupère</span></div>${ic('swap',24)}</div>
+ <section class="exb pv62 bb62">${exHead('Athlète B · 8–10 reps')}<div class="last62">${ic('history',16)}<span>Dernière fois</span><b>3 × 10 à 30 kg</b></div>${setsHtml([{kg:30,reps:10,done:1},{kg:30,reps:10,cur:1},{},{}])}<div class="pad62">${btn('Valider · passer à Athlète A','void 0',true,'check')}</div></section>
+ <section class="card40 nx62">${av('A')}<div class="grow"><b>Athlète A</b><small>Repos · prochaine série 3/4</small></div>${ring(.6,'1:12','sm62')}</section>
+ <div class="tiles56 mini56 dl62 v62t"><div class="tile56"><b><em class="dot62 a"></em>Athlète A</b><span>80 × 10 ✓</span><span>80 × 9 ✓</span></div><div class="tile56"><b><em class="dot62 b"></em>Athlète B</b><span>30 × 10 ✓</span><span>en cours</span></div></div>
  ${link('flag','Terminer la séance duo','duo-bilan')}`}
 function vDuoBilan(){
  const R=[['Durée','1 h 04','1 h 04'],['Séries','16','16'],['Records','1','2']],E=[['Développé couché barre','80 × 10','30 × 10'],['Développé incliné haltères','28 × 10','12 × 12'],['Écarté poulie vis-à-vis','15 × 12','7,5 × 15'],['Élévations latérales','12 × 15','6 × 15']];
- return top('duo','Duo','Bilan','Bilan duo','',false)+`<div class="bil62 hd"><span></span><div>${av('F')}<b>Francois</b></div><div>${av('M','#b85a14')}<b>Marine</b></div></div>
+ return top('duo','Duo','Bilan','Bilan duo','',false)+`<div class="bil62 hd"><span></span><div>${av('A')}<b>Athlète A</b></div><div>${av('B','#b85a14')}<b>Athlète B</b></div></div>
  <div class="card" style="padding:4px 16px">${R.map(r=>`<div class="bil62"><span>${r[0]}</span><b>${r[1]}</b><b>${r[2]}</b></div>`).join('')}</div>
  <h2>${ic('trophy',16,'hi')}Meilleure série par exercice</h2><div class="card" style="padding:4px 16px">${E.map(r=>`<div class="bil62 ex"><span>${r[0]}</span><b>${r[1]}</b><b>${r[2]}</b></div>`).join('')}</div>
  ${btn('Enregistrer pour les deux',"r62go('#historique')",true,'check')}${note('Chaque séance rejoint l’historique de son profil.')}`}
@@ -10965,7 +10972,7 @@ window.cpTab62=v=>{cpTab.v=v;rr()};
 window.cpPreview62=()=>{const c=CP();openModal(`<div class="sh62"><span class="k62">Aperçu de mon annonce</span><h2>${esc(c.name||'Mon nom')}</h2><p class="faint">${esc([c.city,c.online?'en ligne':''].filter(Boolean).join(' · ')||'Zone non renseignée')}</p>${c.spec.length?`<div class="chips w62">${c.spec.map(x=>`<span class="chip on">${esc(x)}</span>`).join('')}</div>`:''}${c.bio?`<p>${esc(c.bio)}</p>`:''}${c.dipl.length?`<h3 class="k62">Diplômes</h3>${c.dipl.map(d=>`<p class="faint">• ${esc(d)}</p>`).join('')}`:''}<h3 class="k62">Formules</h3>${c.offers.filter(o=>o.t).map(o=>`<div class="set-row"><div>${esc(o.t)}</div><b>${esc(o.p)}</b></div>`).join('')}${btn('Fermer','closeModal()')}</div>`)};
 function coachProfile62(box,card){const c=CP(),fld=(l,k,ph,type='text')=>`<label class="cp62f"><span>${l}</span><input type="${type}" value="${esc(c[k]||'')}" placeholder="${ph}" onchange="cpSet62('${k}',this.value)"></label>`;
  const chip=(k,v)=>`<button class="cp62c ${c[k].includes(v)?'on':''}" onclick="cpTog62('${k}','${v.replace(/'/g,"\\'")}')">${v}</button>`;
- const req=[['FB','Francois B.','Prise de masse · À distance','2 h'],['LC','Léa C.','Remise en forme · En salle','hier'],['AM','Adam M.','Force · Les deux','3 j']];
+ const req=[['FB','Athlète A','Prise de masse · À distance','2 h'],['LC','Léa C.','Remise en forme · En salle','hier'],['AM','Adam M.','Force · Les deux','3 j']];
  const tabs=`<div class="cp62t"><button class="${cpTab.v=='annonce'?'on':''}" onclick="cpTab62('annonce')">Mon annonce</button><button class="${cpTab.v=='req'?'on':''}" onclick="cpTab62('req')">Demandes · ${req.length}</button></div>`;
  if(cpTab.v=='req')return tabs+box(req.map(([i,n,o,w])=>`<div class="cp62r"><span class="cp62a">${i}</span><span class="grow"><b>${n}</b><small>${o} · ${w}</small></span><button class="action49 sm62">Refuser</button><button class="action49 sm62 pri62">Accepter</button></div>`).join(''))+`<p class="cp62n">Accepter crée le dossier de l’athlète dans tes Athlètes et ouvre le lien de partage.</p>`;
  return tabs+`<div class="cp62s"><label class="cp62sw"><span><b>Annonce en ligne</b><small>${c.visible?'Visible dans l’annuaire REPUSH':'Masquée de l’annuaire'}</small></span><input type="checkbox" ${c.visible?'checked':''} onchange="cpSet62('visible',this.checked);rr()"><i></i></label></div>`
@@ -11004,7 +11011,7 @@ objTiles=function(){let h=_objTiles();const {t:T}=O(),v=dayLog(),w=v.water||0,wp
  return h.slice(0,a)+tile+h.slice(b)};
 
 /* --- espace coach : accueil, programmes, profil --- */
-const SAMPLE_REQ=[{id:'r1',i:'FB',n:'Francois B.',o:'Prise de masse · À distance',w:'il y a 2 h',m:'4 séances / semaine, je stagne au développé couché.'},{id:'r2',i:'LC',n:'Léa C.',o:'Remise en forme · En salle',w:'hier',m:'Reprise après 2 ans, dispo le soir.'},{id:'r3',i:'AM',n:'Adam M.',o:'Force · Les deux',w:'il y a 3 j',m:'Objectif 140 kg au soulevé de terre.'}];
+const SAMPLE_REQ=[{id:'r1',i:'FB',n:'Athlète A',o:'Prise de masse · À distance',w:'il y a 2 h',m:'4 séances / semaine, je stagne au développé couché.'},{id:'r2',i:'LC',n:'Léa C.',o:'Remise en forme · En salle',w:'hier',m:'Reprise après 2 ans, dispo le soir.'},{id:'r3',i:'AM',n:'Adam M.',o:'Force · Les deux',w:'il y a 3 j',m:'Objectif 140 kg au soulevé de terre.'}];
 const REQ=()=>[];
 window.cpReq62=(id,stt)=>{const r=REQ().find(x=>x.id===id);if(r)r.st=stt;save62();toast(stt=='ok'?'✓ Demande acceptée':'Demande refusée');cpDraw62()};
 let expanded63=false, ids63=[],visible63=[],seen63=new Set(),key63=''
@@ -11486,7 +11493,7 @@ html:root[data-coach58] body #app .weekDays58 .count68:not(.empty68){background:
 html:root[data-coach58] body #app .weekDays58 button[aria-pressed=true] .count68:not(.empty68){background:#ffffff73}
 #app .nav68 strong{text-transform:none}
 #app .nav68 strong:first-letter{text-transform:uppercase}
-</style><style>#serv70{position:fixed;top:env(safe-area-inset-top,0px);left:50%;transform:translateX(-50%);z-index:2147483646;background:#1258d9;color:white;border:0;border-radius:0 0 10px 10px;padding:2px 12px;font:700 10px Arial;letter-spacing:1px;text-decoration:none}</style><a id="serv70" href="./" onclick="event.preventDefault();cloudMenu74()" aria-label="Compte et sauvegarde">SERV · V75.1</a><script>window.addEventListener('pageshow',e=>{if(e.persisted)location.replace('./')});window.addEventListener('storage',e=>{if(e.key==='serv70.auth'&&!e.newValue)location.replace('./')})</script><style>
+</style><style>#serv70{position:fixed;top:env(safe-area-inset-top,0px);left:50%;transform:translateX(-50%);z-index:2147483646;background:#1258d9;color:white;border:0;border-radius:0 0 10px 10px;padding:2px 12px;font:700 10px Arial;letter-spacing:1px;text-decoration:none}</style><a id="serv70" href="./" onclick="event.preventDefault();cloudMenu74()" aria-label="Compte et sauvegarde">SERV · V75.2</a><script>window.addEventListener('pageshow',e=>{if(e.persisted)location.replace('./')});window.addEventListener('storage',e=>{if(e.key==='serv70.auth'&&!e.newValue)location.replace('./')})</script><style>
 html:root body #app#app .studio53 :is(.cl62 .hw-add62,.lk62r.top button,.short53 button){background:linear-gradient(125deg,#92c6ff32,#7299c321)!important;color:white!important;border:1px solid #b5ddff55!important;box-shadow:none!important;overflow:hidden!important;border-radius:17px!important}
 html:root body #app#app .studio53 :is(.hw-add62,.lk62r.top button,.short53 button):is(:before,:after){display:none!important}
 html:root body #app#app .studio53 .end74{background:#a6293c!important;color:white!important;border:1px solid #ff96a8!important}
@@ -11533,4 +11540,8 @@ html:root body #app #drop63.ath75{background:linear-gradient(130deg,#252529f7,#0
 html:root[data-skin=gympt] body #app #drop63.ath75{background:linear-gradient(125deg,#fffffff7,#e3f0fff7)!important;color:#0b2551}
 html[data-skin=gympt] #app #drop63.ath75 :is(h2,b,small,.read63){color:#123971!important}
 html[data-skin=gympt] #app #drop63.ath75 .filters54 button[aria-pressed=true]{background:#1059d9;color:white!important}
+html:root.apk752 body #app#app{padding-top:calc(44px + env(safe-area-inset-top,0px))!important}
+html:root.apk752 body #serv70{top:calc(27px + env(safe-area-inset-top,0px))!important}
+html:root.apk752 body #gate51 .g62{padding-top:calc(44px + env(safe-area-inset-top,0px))!important}
+html:root.apk752 body #app .studio53 .head49,html:root.apk752 body #app .mq-top{margin-top:5px!important}
 </style></body></html>
