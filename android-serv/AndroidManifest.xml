@@ -1,7 +1,15 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="fr.repush.serv" android:versionCode="75" android:versionName="0.75">
- <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
  <uses-permission android:name="android.permission.INTERNET"/>
- <application android:allowBackup="false" android:usesCleartextTraffic="false" android:label="REPUSH SERV" android:icon="@drawable/icon" android:theme="@android:style/Theme.Material.NoActionBar">
+ <queries><package android:name="com.google.android.apps.healthdata"/></queries>
+ <uses-permission android:name="android.permission.health.READ_STEPS"/>
+ <uses-permission android:name="android.permission.health.READ_SLEEP"/>
+ <uses-permission android:name="android.permission.health.READ_TOTAL_CALORIES_BURNED"/>
+ <uses-permission android:name="android.permission.health.READ_NUTRITION"/>
+ <application android:allowBackup="false" android:usesCleartextTraffic="false" android:label="REPUSH 76" android:icon="@drawable/icon" android:theme="@android:style/Theme.Material.NoActionBar">
  <activity android:name=".Main" android:exported="true" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|keyboardHidden">
  <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
- </activity></application></manifest>
+ <intent-filter><action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE"/></intent-filter>
+ </activity>
+ <activity-alias android:name=".Permissions" android:targetActivity=".Main" android:exported="true" android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+ <intent-filter><action android:name="android.intent.action.VIEW_PERMISSION_USAGE"/><category android:name="android.intent.category.HEALTH_PERMISSIONS"/></intent-filter>
+ </activity-alias></application></manifest>
