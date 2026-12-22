@@ -134,7 +134,7 @@ html[data-skin=gympt] #ilLoad .il-prof i{background:linear-gradient(135deg,#7064
 </style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>REPUSH · V86</title>
+<title>REPUSH · V87</title>
 <meta name="theme-color" content="#050505">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -7110,7 +7110,7 @@ function bubbles75(a){
 }
 function chat75(a,pro){
  requestAnimationFrame(()=>{const l=document.getElementById('log75');if(l)l.scrollTop=l.scrollHeight})
- return `<section class="talk75"><div class="person75">${pro?'':face74(a)}<b>${esc(pro?a.name:a.coach)}</b></div><div id="log75" role="log">${bubbles75(a)}</div><form onsubmit="submit50(event,'chat')"><textarea name="msg" rows="1" required maxlength="6000" aria-label="Message" placeholder="Message" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea><button aria-label="Envoyer" type="submit">↑</button></form></section>`
+ return `<section class="talk75"><div class="person75">${pro?'':face74(a)}<b>${esc(pro?a.name:a.coach)}</b><button type="button" class="link40 rep87" onclick="report87('message')">Signaler</button></div><div id="log75" role="log">${bubbles75(a)}</div><form onsubmit="submit50(event,'chat')"><textarea name="msg" rows="1" required maxlength="6000" aria-label="Message" placeholder="Message" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea><button aria-label="Envoyer" type="submit">↑</button></form></section>`
 }
 function member56(a){
  const fresh=a.assignment&&!S.settings.imports51?.includes(a.assignment.key)
@@ -10739,7 +10739,7 @@ window.market77=async function(mode){
  if(coach){el.innerHTML='<p>Crée une invitation dans Mes athlètes, puis colle le lien ici pour répondre.</p>'+leads.map(r=>'<section class="card40 mk77"><b>'+esc(r.nickname)+'</b><p>'+(r.reply==='non'?'Refusée':r.reply?'Invitation envoyée':'Nouvelle demande')+'</p>'+btn("reply77('"+r.athlete+"',false)",'Envoyer une invitation')+(!r.reply?btn("reply77('"+r.athlete+"',true)",'Décliner'):'')+'</section>').join('')+(!leads.length?'Aucune demande reçue.':'');return}
  const cards=list.filter(a=>a.coach!==uid).map(a=>{
  const r=leads.find(l=>l.coach===a.coach);if(mode==='mine'&&!r)return '';
- return '<section class="card40 mk77"><h2>'+esc(a.title)+'</h2><p style="white-space:pre-line">'+esc(a.details)+'</p>'+(r?'<p>'+(!r.reply?'Demande envoyée':r.reply==='non'?'Demande déclinée':'Invitation reçue')+'</p>'+(r.reply&&r.reply!=='non'?'<a class="btn mk77" href="./app.html?join='+encodeURIComponent(r.reply)+'#mycoach">Voir l’invitation</a>':'')+btn("ask77('"+a.coach+"',true)",'Retirer la demande'):btn("ask77('"+a.coach+"',false)",'Demander un suivi'))+'</section>'
+ return '<section class="card40 mk77"><h2>'+esc(a.title)+'</h2><p style="white-space:pre-line">'+esc(a.details)+'</p>'+(r?'<p>'+(!r.reply?'Demande envoyée':r.reply==='non'?'Demande déclinée':'Invitation reçue')+'</p>'+(r.reply&&r.reply!=='non'?'<a class="btn mk77" href="./app.html?join='+encodeURIComponent(r.reply)+'#mycoach">Voir l’invitation</a>':'')+btn("ask77('"+a.coach+"',true)",'Retirer la demande'):btn("ask77('"+a.coach+"',false)",'Demander un suivi'))+'<button type="button" class="link40 rep87" onclick="report87(\'annonce\',\''+String(a.coach).replace(/[^a-f0-9-]/gi,'')+'\')">Signaler cette annonce</button></section>'
  }).join('');
  el.innerHTML=cards?'<input type="search" class="mk77" placeholder="Nom, ville, spécialité" aria-label="Rechercher" oninput="for(const c of this.parentNode.querySelectorAll(\'section\'))c.hidden=!c.textContent.toLowerCase().includes(this.value.toLowerCase())">'+cards:'<p>'+(mode==='mine'?'Aucune demande en cours.':'Aucune annonce publiée pour le moment.')+'</p>'
  }catch{el.textContent='Chargement impossible. Vérifie ta connexion puis actualise.'}
@@ -11388,7 +11388,9 @@ function past84(){
 }
 const _invite84=invitationForm752
 invitationForm752=function(){return _invite84()+past84()}
-</script><style>.lock84{margin-top:14px}.lock84 a{text-decoration:none}</style><script id="app84">
+</script><style>.rep87{width:auto!important;margin:8px 0 0;padding:6px 0!important;font-size:12.5px;opacity:.75;background:none!important;border:0!important}.person75 .rep87{margin:0 0 0 auto}.lock84{margin-top:14px}.lock84 a{text-decoration:none}</style><script id="app84">
+/* Signalement d'un contenu : le message part de la messagerie de l'utilisateur, il choisit ce qu'il écrit. */
+window.report87=(kind,ref='')=>{location.href='mailto:'+support44+'?subject='+encodeURIComponent('Signalement · '+kind)+'&body='+encodeURIComponent('Décris le problème : \n\n\nRéférence : '+(ref||id50||'')+'\nPour arrêter un suivi tout de suite : My Coach > Partage > Mettre fin au suivi.')}
 /* ---- Droits et abonnements. Tant que le serveur n'annonce pas l'ouverture, tout reste accessible. ---- */
 const PREMIUM84=['progres','stats','records','objectifs','corps']
 let rights84=(()=>{try{return JSON.parse(localStorage.getItem(scope52+'rights84'))||{}}catch{return {}}})()

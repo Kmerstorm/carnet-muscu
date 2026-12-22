@@ -18,6 +18,7 @@ $('legacy75').onclick=()=>{
 $('signup75').onclick=()=>{
  register=!register;form.elements.password.value=''
  $('heading').textContent=register?'Créer mon compte':'Connexion'
+ $('agree87').hidden=!register;for(const x of $('agree87').querySelectorAll('input')){x.required=register;if(!register)x.checked=false}
  $('submit70').textContent=register?'Créer mon compte':'Se connecter'
  $('signup75').textContent=register?'J’ai déjà un compte':'Créer mon compte'
  form.elements.password.autocomplete=register?'new-password':'current-password'
@@ -133,7 +134,7 @@ form.onsubmit=e=>{e.preventDefault();run(async()=>{
  if(!legacy){
  const credentials={email:email.trim(),password}
  if(register){
- const data=await api('/auth/v1/signup?redirect_to='+encodeURIComponent(WEB84),credentials)
+ const data=await api('/auth/v1/signup?redirect_to='+encodeURIComponent(WEB84),{...credentials,data:{accord:new Date().toISOString()}})
  if(!data.access_token){$('signup75').click();msg('Consulte tes mails et confirme ton adresse, puis reviens ici te connecter. Si le compte existe déjà, connecte-toi.');return}
  remember(data)
  }else remember(await api('/auth/v1/token?grant_type=password',credentials))
