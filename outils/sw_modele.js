@@ -1,11 +1,21 @@
 /* REPUSH · toute l'interface est gardée sur l'appareil. Chaque version est installée en entier avant de remplacer la précédente. */
 const VERSION='__VERSION__',SHELL='repush-shell-'+VERSION,MEDIA='repush-media-1',FILES=__FILES__
+/* Empreinte de chaque image : une photo remplacée est retéléchargée seule, les autres restent sur l'appareil. */
+const PHOTOS=__PHOTOS__,stamp=path=>{const m=path.match(/\/media\/([^/]+)\/([^/]+)\.webp$/);return m&&PHOTOS[m[1]]?.[decodeURIComponent(m[2])]}
 self.addEventListener('install',e=>e.waitUntil(caches.open(SHELL).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())))
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(l=>Promise.all(l.filter(k=>k.startsWith('repush-')&&k!==SHELL&&k!==MEDIA).map(k=>caches.delete(k)))).then(()=>self.clients.claim())))
 self.addEventListener('fetch',e=>{
  const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin)return
  const scope=self.registration.scope
- const media=async()=>{const c=await caches.open(MEDIA),k=await c.match(u.origin+u.pathname);if(k)return k;const x=await fetch(r);if(x.ok)c.put(u.origin+u.pathname,x.clone()).catch(()=>{});return x}
+ const media=async()=>{
+  const c=await caches.open(MEDIA),plain=u.origin+u.pathname,v=stamp(u.pathname),key=v?plain+'?v='+v:plain
+  const hit=await c.match(key);if(hit)return hit
+  try{
+   const x=await fetch(plain,{cache:v?'reload':'default'})
+   if(x.ok){const copy=x.clone();e.waitUntil(c.put(key,copy).then(()=>c.keys(plain,{ignoreSearch:true})).then(l=>Promise.all(l.filter(k=>k.url!==key).map(k=>c.delete(k)))).catch(()=>{}))}
+   return x
+  }catch(err){const old=await c.match(plain,{ignoreSearch:true});if(old)return old;throw err} /* hors ligne : l'ancienne photo plutôt que rien */
+ }
  if(r.url.startsWith(scope+'media/'))return e.respondWith(media())
  if(r.url.startsWith(scope)){
   if(/\.apk$/.test(u.pathname))return
