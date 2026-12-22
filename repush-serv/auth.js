@@ -1,7 +1,10 @@
 'use strict'
+/* Adresse publique utilisée dans les e-mails, y compris depuis l'appli Android. */
+const WEB84='https://kmerstorm.github.io/carnet-muscu/repush-serv/',STORE84=/RepushStore/.test(navigator.userAgent),query84=new URLSearchParams(location.search)
+const mail84=(()=>{const h=new URLSearchParams(location.hash.slice(1));if(!h.get('access_token')&&!h.get('error_description')&&!h.get('error'))return null;history.replaceState(null,'',location.pathname+location.search);return {token:h.get('access_token'),refresh:h.get('refresh_token'),life:Number(h.get('expires_in'))||3600,type:h.get('type'),error:h.get('error')||h.get('error_description')}})()
 const base='https://bzmxgbelyomraywzsjfc.supabase.co',apikey='sb_publishable_6V32HnqIgWm17Qu4vFLF_A_-iz8HIRM',key='serv70.auth'
 const $=id=>document.getElementById(id),form=$('login'),msg=t=>$('status').textContent=t
-const accountPage=new URLSearchParams(location.search).has('account')
+const accountPage=query84.has('account')||!!mail84?.error
 let leaving78=false;function enter75(){if(!accountPage){leaving78=true;const to=$('open72').href;wait81().then(()=>location.replace(to))}}
 let activate=false,user,legacy=false,register=false
 $('legacy75').onclick=()=>{
@@ -61,7 +64,7 @@ async function sync(){
 }
 async function setup75(){
  const prefix='serv70.'+user.id+'.',key=k=>prefix+k,read=k=>localStorage.getItem(key(k))
- const cloud=async q=>{const r=await api('/functions/v1/serv75',q,await access());if(r.account!==user.id)throw {notice:'Compte modifié, reconnecte-toi.'};return r.cloud}
+ const cloud=async q=>{const r=await api('/functions/v1/repush',q,await access());if(r.account!==user.id)throw {notice:'Compte modifié, reconnecte-toi.'};return r.cloud}
  const ready=note=>{$('connected').hidden=false;$('setup75').hidden=true;$('open72').hidden=false;msg(note)}
  const install=(data,rev)=>{
  const list=Object.entries(data).filter(([k,v])=>typeof v==='string'&&/^(surcharge\.v1(?:\.|$)|ironlog\.(profiles|cur|custom|shared|skin)$|studio51\.|coach52\.|repush\.lang$)/.test(k))
@@ -77,7 +80,7 @@ async function setup75(){
  const info=await cloud({op:'cloudInfo'})
  if(read('ready75')||read('surcharge.v1')!==null){
  if(!accountPage)return enter75()
- ready(info&&info.rev!==Number(read('revision74')||0)?'Le serveur contient une autre version. Ouvre Menu → Mon compte pour la restaurer avant de modifier ce carnet.':'Compte connecté.')
+ ready(mail84?.error?'Ce lien a expiré ou a déjà servi. Recommence depuis cette page.':'Compte connecté.')
  return
  }
  $('connected').hidden=false;$('setup75').hidden=false;msg('')
@@ -129,7 +132,7 @@ form.onsubmit=e=>{e.preventDefault();run(async()=>{
  if(!legacy){
  const credentials={email:email.trim(),password}
  if(register){
- const data=await api('/auth/v1/signup?redirect_to='+encodeURIComponent(location.origin+location.pathname),credentials)
+ const data=await api('/auth/v1/signup?redirect_to='+encodeURIComponent(WEB84),credentials)
  if(!data.access_token){$('signup75').click();msg('Consulte tes mails et confirme ton adresse, puis reviens ici te connecter. Si le compte existe déjà, connecte-toi.');return}
  remember(data)
  }else remember(await api('/auth/v1/token?grant_type=password',credentials))
@@ -155,17 +158,40 @@ $('out').onclick=()=>run(async()=>{
 if(!read()&&new URLSearchParams(location.search).has('coach')){$('legacy75').click();form.elements.who.value='coach';$('heading').textContent='Connexion Coach'}
 /* Carnet déjà présent sur cet appareil : on l'ouvre tout de suite, même sans réseau. Le compte est vérifié ensuite dans l'appli. */
 function known83(){
- if(accountPage||new URLSearchParams(location.search).has('join'))return null
+ if(accountPage||mail84||query84.has('join')||query84.has('deleted'))return null
  try{const w=JSON.parse(localStorage.getItem('serv83.who')||'null');return w?.id&&['coach','athlete'].includes(w.role)&&localStorage.getItem('serv70.'+w.id+'.surcharge.v1')!==null?w:null}catch{return null}
 }
+if(mail84?.token)remember({access_token:mail84.token,refresh_token:mail84.refresh,expires_in:mail84.life})
 const fast83=read()&&known83()
 if(fast83){
  form.hidden=true;leaving78=true;sessionStorage.setItem('serv70.user',JSON.stringify(fast83))
  wait81().then(()=>location.replace(fast83.role==='coach'?'./app.html#mycoach-coach':'./app.html#seance'))
+}else if(mail84?.type==='recovery'&&read()){queueMicrotask(()=>{recover84();done78()})
 }else if(read()){
  form.hidden=true
  run(async()=>{try{await start()}catch(e){if($('connected').hidden)form.hidden=false;throw e}}).finally(()=>{if(!leaving78)done78()})
 }else done78()
+/* Mot de passe oublié et adresse mail */
+$('forgot84').onclick=()=>run(async()=>{
+ const email=form.elements.email.value.trim();if(!/^\S+@\S+\.\S+$/.test(email))throw {notice:'Écris d’abord ton adresse mail, puis touche « Mot de passe oublié ».'}
+ await api('/auth/v1/recover?redirect_to='+encodeURIComponent(WEB84),{email})
+ msg('Si un compte existe avec cette adresse, un mail vient de partir. Ouvre son lien pour choisir un nouveau mot de passe. Pense aux courriers indésirables.')
+})
+$('mailform84').onsubmit=e=>{e.preventDefault();run(async()=>{
+ const email=e.target.elements.email.value.trim()
+ await api('/auth/v1/user?redirect_to='+encodeURIComponent(WEB84),{email},await access(),'PUT');e.target.reset()
+ msg('Confirme le changement avec le lien reçu par mail. Ton ancienne adresse reste valable jusque-là.')
+})}
+function recover84(){
+ form.hidden=true;$('reset84').hidden=false
+ $('reset84').onsubmit=e=>{e.preventDefault();run(async()=>{
+  const [p,q]=[...e.target.querySelectorAll('input')].map(x=>x.value);if(p!==q)throw {notice:'Les deux mots de passe sont différents.'}
+  await api('/auth/v1/user',{password:p},await access(),'PUT');$('reset84').hidden=true;await start();msg('Mot de passe modifié.')
+ })}
+}
+if(mail84?.error){localStorage.getItem(key)||(form.hidden=false);msg('Ce lien a expiré ou a déjà servi. Demande un nouveau mail.')}
+if(query84.has('deleted')){history.replaceState(null,'','./');msg('Ton compte et tes données ont été supprimés.')}
+if(STORE84){$('legacy75').hidden=true;document.querySelectorAll('.test84').forEach(x=>x.hidden=true)}
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 window.addEventListener('storage',e=>{if(e.key===key&&!e.newValue)location.reload()})
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{})

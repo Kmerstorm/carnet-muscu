@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr" data-skin="core" data-repush="61">
-<head><link rel="expect" href="#boot78" blocking="render"><link rel="preload" href="./as/dbee2c4c5765.ttf" as="font" type="font/ttf" crossorigin><script>if(/RepushAndroid75/i.test(navigator.userAgent))document.documentElement.classList.add("apk752")</script><meta name="robots" content="noindex"><script>try{window.serv70=JSON.parse(sessionStorage.getItem('serv70.user'));if(!localStorage.getItem("serv70.auth")||!serv70?.id||!['coach','athlete'].includes(serv70.role))location.replace('./')}catch{location.replace('./')}</script><script>
+<head><link rel="expect" href="#boot78" blocking="render"><link rel="preload" href="./as/dbee2c4c5765.ttf" as="font" type="font/ttf" crossorigin><script>window.STORE84=/RepushStore/.test(navigator.userAgent);if(/RepushAndroid75/i.test(navigator.userAgent))document.documentElement.classList.add("apk752")</script><meta name="robots" content="noindex"><script>try{window.serv70=JSON.parse(sessionStorage.getItem('serv70.user'));if(!localStorage.getItem("serv70.auth")||!serv70?.id||!['coach','athlete'].includes(serv70.role))location.replace('./')}catch{location.replace('./')}</script><script>
 const account52=/*ACCOUNT*/null,canCoach52=window.serv70?.role==='coach'
 const scope52='serv70.'+(window.serv70?.id||'guest')+'.'
 const cloud53=/*SNAPSHOT*/null
@@ -134,7 +134,7 @@ html[data-skin=gympt] #ilLoad .il-prof i{background:linear-gradient(135deg,#7064
 </style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>REPUSH · V83</title>
+<title>REPUSH · V84</title>
 <meta name="theme-color" content="#050505">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -6437,7 +6437,7 @@ return async q=>{
  const guarded=async()=>{if(!read()||read().access_token==null)throw {status:401};return access()}
  try{
  const t=await (navigator.locks?navigator.locks.request('repush-serv-token',guarded):guarded())
- const r=await fetch(base+'/functions/v1/serv752',{method:'POST',headers:{apikey,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(q),signal:AbortSignal.timeout(20000)})
+ const r=await fetch(base+'/functions/v1/repush',{method:'POST',headers:{apikey,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(q),signal:AbortSignal.timeout(20000)})
  if(r.status===401)throw {status:401}
  const data=await r.json()
  if(!r.ok)throw Error(data.error||'Échec de synchronisation')
@@ -6456,7 +6456,7 @@ return async q=>{
  if(!canCoach52){const a=data.rows[0];if(a&&/^Coach REPUSH$/i.test(a.coach))a.coach='Mon coach';inbox75(a)}
  if(!canCoach52)storage52.setItem('link72',JSON.stringify(data.rows[0]?{coach:data.rows[0].coach,coachPhoto:data.rows[0].coachPhoto,assignment:!!data.rows[0].assignment}:null))
  return data
- }catch(e){if(e.status===401||e.status===400)throw Error('Reconnecte-toi via SERV · V75');throw e}
+ }catch(e){if(e.status===401||e.status===400)throw Error('Reconnecte-toi depuis Menu → Mon compte');throw e}
 }
 })()
 async function request52(q,coach=pro50(),clip){
@@ -7330,12 +7330,12 @@ function mcPage49(){
  return end()
  }
  if(!a){h+=box(invitationForm752());return end()}
- if(!pro&&!p){h+=member56(a)+`<button class="action49" onclick="if(confirm('Mettre fin au suivi et supprimer la fiche partagée ?'))run50({op:'unlink',id:id50})">Mettre fin au suivi</button>`;return end()}
+ if(!pro&&!p){h+=member56(a)+`<button class="action49" onclick="if(confirm('Mettre fin au suivi ? Ton coach n’aura plus accès à tes données. Tu gardes l’historique dans My Coach.'))run50({op:'unlink',id:id50})">Mettre fin au suivi</button>`;return end()}
  if(!pro&&['privacy','alerts','contact'].includes(p)){
  h+='<div class="pref56">'
  if(p==='privacy'){
  h+='<h1>Partage</h1>'+box(`<b>Résultats · ${a.share?'activés':'désactivés'}</b><p>Ton coach reçoit les résultats des séances attribuées. Si tu arrêtes le partage, les résultats partagés sont retirés de sa fiche.</p><button class="action49" onclick="${a.share?"if(confirm('Arrêter le partage et retirer les résultats de la fiche du coach ?'))":''}run50({op:'consent',id:id50,share:${!a.share}})">${a.share?'Arrêter le partage':'Autoriser le partage'}</button>${a.share?`<button class="action49" onclick="pref52({live:${prefs52().live===a.id?'null':'id50'},share:id50});render()">${prefs52().live===a.id?'Couper':'Activer'} le suivi en direct</button>`:''}`)
- if(a.linked)h+=`<button class="action49 danger56" onclick="if(confirm('Supprimer cette fiche partagée, les bilans et les photos associées ? Les programmes déjà intégrés restent dans le carnet.'))run50({op:'unlink',id:id50})">Mettre fin au suivi</button>`
+ if(a.linked)h+=`<button class="action49 danger56" onclick="if(confirm('Mettre fin au suivi ? L’accès aux données partagées s’arrête. L’athlète garde son historique.'))run50({op:'unlink',id:id50})">Mettre fin au suivi</button>`
  }
  if(p==='alerts')h+='<h1>Rappels</h1>'+alertsPanel48()
  if(p==='contact'&&a.linked)h+='<h1>WhatsApp</h1>'+box(contactView52(a))
@@ -7350,7 +7350,7 @@ function mcPage49(){
  h+='<div class="tiles49 grid50">'+tabs.map(([k,t,i,s])=>go(k,`<b>${t}</b><small>${s}</small>`,i,'','glass49')).join('')+'</div>'
  if(pro&&a.live&&Date.now()-a.live.time<60000)h+=box('En direct · '+E(a.live.msg));if(!pro&&a.assignment&&!S.settings.imports51?.includes(a.assignment.key))h+=go('training','Nouveau programme à intégrer','dumbbell')
  if(pro)h+=box('<b>Suivi</b><p>'+E(signals52(a).join(' · ')||'À jour')+'</p>')+form('notes',area('Notes privées du coach',a.notes||'','msg',4000).replace('required',''),'Enregistrer les notes')
- if(a.linked)h+=contactView52(a)+`<button class="action49 end74" onclick="if(confirm('Supprimer cette fiche partagée, les bilans et les photos associées ? Les programmes déjà intégrés restent dans le carnet.'))run50({op:'unlink',id:id50})">Mettre fin au suivi</button>`
+ if(a.linked)h+=contactView52(a)+`<button class="action49 end74" onclick="if(confirm('Mettre fin au suivi ? L’accès aux données partagées s’arrête. L’athlète garde son historique.'))run50({op:'unlink',id:id50})">Mettre fin au suivi</button>`
  }else if(p==='invite'&&pro){
  const url=new URL('./',location.href).href+'?join='+a.invite+'#mycoach'
  h+=`<h1>Inviter ${E(a.name)}</h1>`+box(`<p>${demo50?'Test limité à ce navigateur et au même profil REPUSH.':'Lien personnel à usage unique.'} Valable jusqu’au ${new Date(a.until).toLocaleDateString('fr')}.</p><p>Dans l’APK, ouvre My Coach et colle le lien ou le code ci-dessous.</p><p style="overflow-wrap:anywhere">${E(a.invite)}</p><button class="action49" onclick="copy50(true)">Copier le code</button><textarea id="url50" readonly>${E(url)}</textarea><button class="action49" onclick="copy50()">Copier le lien</button>${demo50?`<button class="action49" onclick="window.used50=false;window.preview50='${a.invite}';location.hash='mycoach'">Tester côté coaché</button>`:''}<button class="action49" onclick="run50({op:'renew',id:id50})">Remplacer le lien</button>`)
@@ -8150,7 +8150,7 @@ function workBackdrop40(){
 
 
 function welcomeSheet(){if(S.active)return;
-  openModal(`<div class="wel-h">Bienvenue sur REPUSH</div>${lang29()}<p class="muted" style="font-size:14px;margin:0 0 14px">${t43('Sans compte. Les profils de cet appareil sont accessibles à ses utilisateurs.','No account. Anyone using this device can open its profiles.')} <a href="../confidentialite.html" target="_blank" rel="noopener">${t43('Confidentialité','Privacy')}</a></p>
+  openModal(`<div class="wel-h">Bienvenue sur REPUSH</div>${lang29()}<p class="muted" style="font-size:14px;margin:0 0 14px">${t43('Sans compte. Les profils de cet appareil sont accessibles à ses utilisateurs.','No account. Anyone using this device can open its profiles.')} <a href="./legal/confidentialite.html" target="_blank" rel="noopener">${t43('Confidentialité','Privacy')}</a></p>
    <label class="lbl">${t43('Pseudo (facultatif)','Nickname (optional)')}</label><input id="wlN" placeholder="Ton prénom" autocomplete="off">
    <button class="btn pri block" id="wlOk" style="margin-top:16px">Commencer</button>
    <button class="link" id="wlImp" style="display:block;margin:14px auto 0">J’ai une sauvegarde à importer</button>`,
@@ -8754,7 +8754,7 @@ function vSettings(){
   <div class="card">
     <button class="btn block" onclick="vaultSheet43()" style="margin-bottom:10px">${t43('Copies et transfert entre appareils','Backups and device transfer')}</button>
     <div class="row" style="flex-wrap:wrap;gap:8px">${IS_PWA?'<button class="btn sm" data-a="export">'+ic('download',17,'inl')+' Sauvegarder</button>':'<button class="btn sm" data-a="copy">'+ic('download',17,'inl')+' Copier une sauvegarde</button>'}<button class="btn sm" data-a="import">${ic('upload',17,'inl')} Importer</button><div class="grow"></div><button class="btn sm danger" data-a="wipe">${ic('trash',17,'inl')} Tout effacer</button></div>
-    <div class="faint" style="font-size:12px;margin-top:10px">${DATA_TXT}</div><div class="faint" style="font-size:11.5px;margin-top:6px"><a href="../confidentialite.html#mentions" target="_blank" rel="noopener">${t43('Édition et hébergement','Publisher and hosting')}</a></div>
+    <div class="faint" style="font-size:12px;margin-top:10px">${DATA_TXT}</div><div class="faint" style="font-size:11.5px;margin-top:6px"><a href="./legal/mentions.html" target="_blank" rel="noopener">${t43('Édition et hébergement','Publisher and hosting')}</a></div>
   </div>
   <div class="card" style="margin-top:8px"><details class="more"><summary>${ic('help',16,'inl')} Comment le coach décide ${ic('chevron-right',14,'inl')}</summary><div class="method" style="margin-top:10px">
     <p style="margin-top:0"><b>Double progression.</b> Même charge tant que toutes les séries n’atteignent pas le haut de la fourchette ; ensuite +1 incrément et retour en bas.</p>
@@ -9508,8 +9508,8 @@ function privacy44(){
  openModal(`<div class="vault43 privacy44"><h3>${t('Tes données','Your data')}</h3>
  <p>${t('Ton carnet reste sur cet appareil. Les autres personnes qui y ont accès peuvent ouvrir tes profils. Les copies locales disparaissent si tu effaces les données du site.','Your log stays on this device. People with access to it can open your profiles. Clearing site data removes local backups.')}</p>
  <button class="btn pri block" onclick="vaultSheet43()">${t('Sauvegarder ou transférer','Back up or transfer')}</button>
- <a class="link40" href="../confidentialite.html" target="_blank" rel="noopener">${t('Politique de confidentialité','Privacy policy')} ↗</a>
- <a class="link40" href="../confidentialite.html#mentions" target="_blank" rel="noopener">${t43('Édition et hébergement','Publisher and hosting')} ↗</a>
+ <a class="link40" href="./legal/confidentialite.html" target="_blank" rel="noopener">${t('Politique de confidentialité','Privacy policy')} ↗</a>
+ <a class="link40" href="./legal/mentions.html" target="_blank" rel="noopener">${t43('Édition et hébergement','Publisher and hosting')} ↗</a>
  <button class="link40" onclick="feedback44()">${t('Aide et suggestions','Help and feedback')} ${ic('chevron-right',18)}</button>
  ${key?`<p>${t('Trainer est en pause. Une ancienne clé API est encore enregistrée localement.','Trainer is paused. An old API key is still stored locally.')}</p><button id="forget44" class="btn block">${t('Retirer la clé de cet appareil','Remove key from device')}</button>`:''}
  <button class="btn block danger" onclick="erase44()">${t('Supprimer ce profil et ses données','Delete this profile and its data')}</button>
@@ -11268,7 +11268,7 @@ vProfil=function(){let h=_profil.apply(this,arguments);
  const first=sec.indexOf('class="link40"'),cut=first<0?sec.length:sec.lastIndexOf('<',first);
  const goal=sec.slice(0,cut)+'</section>';
  const cat=(t,icn,items)=>`<section class="card40 cat62"><div class="line40"><h2>${ic(icn,18,'hi')}${t}</h2></div>${items.join('')}</section>`;
- const cards=cat('Mon compte','profile',[canCoach52?'<a class="link40" href="#mycoach-coach">Passer en mode Coach</a>':'<button class="link40" onclick="logout751(this,true)">Connexion Coach</button>','<button class="link40" style="color:#ec5555!important" onclick="logout751(this)">Se déconnecter du serveur</button>'])+cat('Entraînement','dumbbell',[link('goal','Objectifs du jour','objectifs'),find('Programmes de charge'),find('Mensurations'),find('Rappels de séance'),'<button class="link40" onclick="routines77()">Rappels · Hydratation et coucher</button>'])
+ const cards=cat('Mon compte','profile',[canCoach52?'<a class="link40" href="#mycoach-coach">Passer en mode Coach</a>':window.STORE84?'<a class="link40" href="./offres.html#coach">Devenir coach sur REPUSH</a>':'<button class="link40" onclick="logout751(this,true)">Connexion Coach</button>','<button class="link40" style="color:#ec5555!important" onclick="logout751(this)">Se déconnecter du serveur</button>'])+cat('Entraînement','dumbbell',[link('goal','Objectifs du jour','objectifs'),find('Programmes de charge'),find('Mensurations'),find('Rappels de séance'),'<button class="link40" onclick="routines77()">Rappels · Hydratation et coucher</button>'])
   +cat('Coach','shield',[link('users','Trouver un coach','coachs'),link('send','Mes demandes de suivi','demandes')])
   +cat('Données et applis','activity',['<button class="link40" onclick="cloudMenu74()">Mon compte et sauvegarde</button>','<a class="link40" href="./offres.html#premium">Abonnements</a>','<button type="button" class="link40 music65" onclick="musicToggle64()">'+`<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 17V6l12-3v12M9 10l12-3"/><ellipse cx="6" cy="18" rx="3" ry="2.6"/><ellipse cx="18" cy="16" rx="3" ry="2.6"/></svg> Mes playlists`+'</button>',link('activity','Applis connectées','applis'),link('download','Importer un historique','import'),find('Sauvegardes'),find('Confidentialité'),find('Aide et suggestions')]);
  return (h.slice(0,a)+goal+cards+h.slice(b+10)).replace(/<div class="home49 duo">[\s\S]*?<\/div>/,'')};
@@ -11826,4 +11826,53 @@ if(sessionStorage.getItem('merged83')){sessionStorage.removeItem('merged83');set
 setTimeout(verify83,2600)
 window.addEventListener('online',()=>{seen83=0;setTimeout(verify83,1200)})
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(verify83,800)})
+</script><style>.acc84 small{display:block;opacity:.75;font-weight:400}#erase84 input{width:100%;margin-top:8px}.past84 summary{display:flex;justify-content:space-between;gap:10px;cursor:pointer}.past84 h3{margin:14px 0 4px;font-size:16px}</style><script id="account84">
+/* Compte : sauvegarde, export, suppression, historique des suivis terminés. */
+cloudMenu74=function(){
+ const who=(()=>{try{return JSON.parse(localStorage.getItem('serv83.who')||'{}')}catch{return {}}})(),wait=localStorage.getItem(scope52+'pending74'),web=!/RepushAndroid75/.test(navigator.userAgent)
+ const b=(t,act,i,red)=>`<button type="button" class="mn62b ${red?'dg':''}" onclick="${act}">${ic(i,18)}<span>${t}</span></button>`
+ openModal(`<div class="sh62 mn62 acc84"><h3>Compte et sauvegarde</h3><p>${esc(who.email||'Compte REPUSH')}<br><small>${!navigator.onLine?'Hors connexion · tout reste enregistré sur ce téléphone':wait?'Des changements attendent la prochaine synchronisation':'Carnet synchronisé'}</small></p>
+ <label class="cp62sw in"><span><b>Synchronisation automatique</b><small>Carnet, programmes et préférences. Les photos restent sur ce téléphone.</small></span><input type="checkbox" ${localStorage.getItem(scope52+'auto74')==='1'?'checked':''} onchange="localStorage.setItem(scope52+'auto74',this.checked?'1':'0');if(this.checked)sync83()"><i></i></label>
+ ${b('Sauvegarder maintenant',"cloud74('save')",'check')}${b('Restaurer la sauvegarde en ligne','restore84()','repeat')}${web?b((localStorage.getItem('sub74')===serv70.id?'Désactiver':'Activer')+' les notifications','push74(this)','bell'):''}
+ ${b('Mot de passe et adresse mail',"location.href='./?account=1'",'settings')}${b('Exporter toutes mes données','export84(this)','download')}
+ ${b('Se déconnecter','logout751(this)','arrow-left')}${b('Supprimer mon compte','erase84()','trash',true)}
+ <button class="mn62b cx" onclick="closeModal()">Fermer</button></div>`)
+}
+window.restore84=async()=>{
+ if(S.active)return toast('Termine ta séance avant de restaurer')
+ if(!navigator.onLine)return toast('Connexion nécessaire')
+ try{
+  const {cloud}=await access72({op:'restore'});if(!cloud)return toast('Aucune sauvegarde en ligne')
+  if(!await ask('Remplacer le carnet de ce téléphone par la sauvegarde du '+new Date(cloud.saved_at).toLocaleString('fr')+' ? Une copie de secours est gardée sur ce téléphone.','Remplacer',true))return
+  await snapshot43(JSON.stringify(S),'avant-restauration');clearTimeout(pending32);stale43=true
+  restore53(cloud.data,cloud.rev);localStorage.setItem(scope52+'revision74',cloud.rev);localStorage.removeItem(scope52+'pending74');location.reload()
+ }catch(e){toast(e.message||'Restauration impossible')}
+}
+window.export84=async()=>{
+ toast('Préparation de tes données…');const local=snapshot53();let online=null
+ try{online=(await access72({op:'export'})).export}catch{toast('Hors connexion : seules les données de ce téléphone sont exportées')}
+ saveFile47(new File([JSON.stringify({application:'REPUSH',date:new Date().toISOString(),carnet_sur_ce_telephone:Object.fromEntries(Object.entries(local).map(([k,v])=>{try{return [k,JSON.parse(v)]}catch{return [k,v]}})),donnees_en_ligne:online},null,1)],'REPUSH-mes-donnees.json',{type:'application/json'}))
+}
+window.erase84=()=>{
+ if(!navigator.onLine)return toast('Connexion nécessaire pour supprimer le compte')
+ openModal(`<form id="erase84"><h3>Supprimer mon compte</h3><p>Ton compte, ta sauvegarde en ligne, tes messages, bilans et photos partagés sont effacés définitivement. Le carnet de ce téléphone est effacé aussi.</p>${canCoach52?'<p>Tes suivis en cours s’arrêtent. Tes athlètes gardent leur propre historique.</p>':''}<p>Un abonnement Google Play se résilie séparément, dans le Play Store.</p><button type="button" class="link40" onclick="export84()">Exporter mes données avant</button><label>Mot de passe<input id="pass84" type="password" autocomplete="current-password" required maxlength="72"></label><p id="msg84" role="alert"></p><button class="btn danger block" style="margin-top:12px">Supprimer définitivement</button><button type="button" class="btn ghost block" style="margin-top:8px" onclick="closeModal()">Annuler</button></form>`,sh=>{
+  $('#erase84',sh).onsubmit=async e=>{e.preventDefault();const f=e.target,go=f.querySelector('.danger'),say=t=>$('#msg84',sh).textContent=t;go.disabled=true;say('Suppression en cours…')
+   try{await access72({op:'deleteAccount',password:$('#pass84',sh).value})}catch(x){go.disabled=false;return say(x.message||'Suppression impossible. Réessaie.')}
+   stale43=true;clearTimeout(pending32);clearTimeout(window.autoTimer74);if(native76)hcmd76('stop')
+   for(const k of Object.keys(localStorage))if(k.startsWith(scope52)||['serv70.auth','serv83.who','sub74'].includes(k))localStorage.removeItem(k)
+   for(const d of (await indexedDB.databases?.().catch(()=>[]))||[])if(d.name?.startsWith(scope52))indexedDB.deleteDatabase(d.name)
+   sessionStorage.clear();location.replace('./?deleted=1')}})
+}
+/* Suivis terminés : l'athlète garde ses programmes, sa diète, ses messages et ses bilans. */
+function past84(){
+ const l=data50?.past||[];if(!l.length||pro50())return ''
+ const day=t=>t?new Date(t).toLocaleDateString('fr'):'—'
+ return '<h2>Suivis terminés</h2>'+l.map(a=>`<details class="glass49 past84"><summary><b>${esc(a.coach)}</b><small>${day(a.joined)} – ${day(a.ended)}</small></summary>
+ ${a.assignment?'<h3>'+esc(a.assignment.name)+'</h3>'+a.assignment.routines.map(r=>'<p><b>'+esc(r.name)+'</b><br>'+r.items.map(i=>esc(getEx(i.exId).n)+' · '+i.sets+' × '+i.min+'–'+i.max).join('<br>')+'</p>').join(''):''}
+ ${a.food?.msg?'<h3>Dernière diète</h3><p style="white-space:pre-line">'+esc(a.food.msg)+'</p>':''}
+ ${a.feedback?.length?'<h3>Bilans</h3>'+a.feedback.map(m=>'<p><small>'+(m.by==='coach'?esc(a.coach):'Moi')+' · '+day(m.time)+'</small><br>'+esc(m.msg)+'</p>').join(''):''}
+ ${a.chat?.length?'<h3>Messages</h3>'+a.chat.map(m=>'<p><small>'+(m.by==='coach'?esc(a.coach):'Moi')+' · '+day(m.time)+'</small><br>'+esc(m.msg)+'</p>').join(''):''}</details>`).join('')
+}
+const _invite84=invitationForm752
+invitationForm752=function(){return _invite84()+past84()}
 </script></body></html>
