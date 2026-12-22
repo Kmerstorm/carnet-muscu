@@ -1,0 +1,35 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+ <uses-permission android:name="android.permission.INTERNET"/>
+ <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+ <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+ <uses-permission android:name="android.permission.VIBRATE"/>
+ <uses-permission android:name="android.permission.WAKE_LOCK"/>
+ <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+ <!-- Chrono de repos d'une séance de sport : service de type « health », actif uniquement pendant le repos -->
+ <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+ <uses-permission android:name="android.permission.FOREGROUND_SERVICE_HEALTH"/>
+ <uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS"/>
+ <uses-permission android:name="android.permission.health.READ_STEPS"/>
+ <uses-permission android:name="android.permission.health.READ_SLEEP"/>
+ <uses-permission android:name="android.permission.health.READ_TOTAL_CALORIES_BURNED"/>
+ <uses-permission android:name="android.permission.health.READ_NUTRITION"/>
+ <queries><package android:name="com.google.android.apps.healthdata"/></queries>
+ <application android:name=".App" android:allowBackup="false" android:dataExtractionRules="@xml/extraction" android:fullBackupContent="false" android:usesCleartextTraffic="false"
+  android:label="REPUSH" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/Repush" android:enableOnBackInvokedCallback="true" tools:targetApi="36">
+  <activity android:name=".Main" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize"
+   android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection|colorMode">
+   <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+   <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="repush" android:host="join"/></intent-filter>
+  </activity>
+  <activity android:name=".Rationale" android:exported="true" android:label="@string/health_title">
+   <intent-filter><action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE"/></intent-filter>
+  </activity>
+  <activity-alias android:name=".Permissions" android:targetActivity=".Rationale" android:exported="true" android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+   <intent-filter><action android:name="android.intent.action.VIEW_PERMISSION_USAGE"/><category android:name="android.intent.category.HEALTH_PERMISSIONS"/></intent-filter>
+  </activity-alias>
+  <service android:name=".RestService" android:exported="false" android:foregroundServiceType="health"/>
+  <receiver android:name=".Reminders" android:exported="false">
+   <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/><action android:name="android.intent.action.TIME_SET"/><action android:name="android.intent.action.TIMEZONE_CHANGED"/></intent-filter>
+  </receiver>
+ </application>
+</manifest>

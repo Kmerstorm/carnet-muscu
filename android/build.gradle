@@ -1,0 +1,32 @@
+plugins {
+ id 'com.android.application' version '8.13.0'
+ id 'org.jetbrains.kotlin.android' version '2.2.20'
+}
+/* Version : une seule source, android/version.properties. versionCode doit augmenter à chaque envoi au Play Store. */
+def v = new Properties(); file('version.properties').withInputStream { v.load(it) }
+android {
+ namespace 'fr.repush.app'
+ compileSdk 36
+ defaultConfig {
+  applicationId 'fr.repush.app'
+  minSdk 28
+  targetSdk 36
+  versionCode v.code as int
+  versionName v.name
+ }
+ buildTypes { release { minifyEnabled false } } /* signé hors du dépôt : aucune clé ici */
+ compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+ bundle { language { enableSplit = false } }
+ lint { abortOnError true; checkReleaseBuilds true; disable 'IconLauncherShape','GradleDependency','AndroidGradlePluginVersion' }
+}
+kotlin { compilerOptions { jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17 } }
+dependencies {
+ implementation 'androidx.activity:activity-ktx:1.10.1'
+ implementation 'androidx.core:core-ktx:1.16.0'
+ implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.9.4'
+ implementation 'androidx.webkit:webkit:1.14.0'
+ implementation 'androidx.health.connect:connect-client:1.1.0'
+ implementation 'com.android.billingclient:billing:8.0.0'
+ testImplementation 'junit:junit:4.13.2'
+ testImplementation 'org.json:json:20250517'
+}
