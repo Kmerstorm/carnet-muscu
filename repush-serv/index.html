@@ -30,7 +30,7 @@ const leave=()=>{if(gone)return;gone=true;if(still){b.remove();return}
  lock.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-13px) scale(.94)'}],{duration:300,easing:'ease-in',fill:'both'})
  b.style.pointerEvents='none';b.animate([{opacity:1},{opacity:0}],{duration:430,delay:70,easing:'ease-in-out',fill:'both'}).onfinish=()=>b.remove();setTimeout(()=>b.remove(),900)}
 window.done78=()=>{if(asked)return;asked=true;requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(leave,still?0:Math.max(0,1420-past()))))}
-window.wait81=()=>new Promise(r=>setTimeout(r,still?0:Math.max(0,1080-past())))
+window.wait81=()=>new Promise(r=>setTimeout(r,still?0:Math.max(0,980-past())))
 b.onclick=()=>{if(asked)leave()}
 if(FIRST)try{if(localStorage.getItem('serv70.auth')){const l=document.createElement('link');l.rel='prefetch';l.href='./app.html';document.head.appendChild(l)}}catch{}
 setTimeout(()=>{if(!asked){const r=document.createElement('button');r.textContent='Connexion lente · Réessayer';r.onclick=()=>location.reload();b.appendChild(r)}},12000)
