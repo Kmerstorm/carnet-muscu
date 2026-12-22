@@ -35,7 +35,7 @@ class RestService : Service() {
         override fun run() {
             val left = end - System.currentTimeMillis()
             if (left <= 300) return
-            try { NotificationManagerCompat.from(this@RestService).notify(ID, note()) } catch (_: Exception) {}
+            try { NotificationManagerCompat.from(this@RestService).notify(ID, note()) } catch (_: SecurityException) {} catch (_: Exception) {}
             clock.postDelayed(this, next(left))
         }
     }
