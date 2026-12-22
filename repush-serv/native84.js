@@ -7,9 +7,10 @@
  const listeners={}
  window.on84=(channel,fn)=>(listeners[channel]||=[]).push(fn)
  window.native84=(channel,data)=>{for(const fn of listeners[channel]||[])try{fn(data)}catch(e){console.error(e)}}
- document.documentElement.classList.add('apk752')
+ document.documentElement.classList.add('apk752','store84')
  /* Notifications : même interface que le navigateur, autorisation Android derrière. */
- const state=()=>{try{return JSON.parse(app('notif'))||'default'}catch{return 'default'}}
+ let seen=null;const state=()=>{if(seen)return seen;try{seen=JSON.parse(app('notif'))||'default'}catch{seen='default'}return seen}
+ on84('notif',()=>seen=null);document.addEventListener('visibilitychange',()=>seen=null)
  class Native{constructor(title,o={}){window.toast?.(o.body||title)}close(){}static get permission(){return state()}static get maxActions(){return 0}
   static requestPermission(){return new Promise(done=>{const now=state();if(now==='granted')return done(now)
    let over=false;const end=()=>{if(!over){over=true;done(state())}}

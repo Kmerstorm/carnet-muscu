@@ -207,6 +207,11 @@ class Main : ComponentActivity() {
             "products" -> { billing.products(); "ok" }
             "buy" -> { billing.buy(q.getString("product"), q.getString("plan"), q.getString("account").take(64)); "ok" }
             "restore" -> { billing.restore(q.optBoolean("asked")); "ok" }
+            "apps" -> org.json.JSONArray(KNOWN.filter { packageManager.getLaunchIntentForPackage(it) != null }).toString()
+            "openApp" -> { val p = q.getString("pkg"); val i = if (p in KNOWN) packageManager.getLaunchIntentForPackage(p) else null
+                if (i != null) startActivity(i) else if (p in KNOWN) outside(Uri.parse("https://play.google.com/store/apps/details?id=$p")); "ok" }
+            "workouts" -> { health.workouts(q.getJSONArray("list")); "ok" }
+            "workoutDel" -> { health.forget(q.getString("id")); "ok" }
             "manage" -> { outside(Uri.parse("https://play.google.com/store/account/subscriptions?package=$packageName")); "ok" }
             else -> throw IllegalArgumentException()
         }
@@ -219,6 +224,7 @@ class Main : ComponentActivity() {
         return "ok"
     }
 
+    fun tellPage(channel: String, json: String) = tell(channel, json)
     fun healthReply(json: String) = js("window.receive76&&window.receive76(${JSONObject.quote(json)})")
 
     private fun js(code: String) = runOnUiThread { page?.let { if (inside(it.url)) it.evaluateJavascript(code, null) } }
@@ -226,6 +232,8 @@ class Main : ComponentActivity() {
     companion object {
         const val HOME = "https://appassets.androidplatform.net/assets/repush-serv/"
         const val WEB = "https://kmerstorm.github.io/carnet-muscu/repush-serv/"
+        /* Applis connues qui échangent avec Health Connect : liste identique dans le manifeste (queries). */
+        private val KNOWN = setOf("com.huami.watch.hmwatchmanager", "com.xiaomi.hm.health", "com.xiaomi.wearable", "com.myfitnesspal.android", "com.sec.android.app.shealth", "com.fitbit.FitbitMobile", "com.google.android.apps.fitness", "com.garmin.android.apps.connectmobile", "com.withings.wiscale2", "com.ouraring.oura", "com.whoop.android", "fi.polar.polarflow", "com.strava", "com.sillens.shapeupclub", "com.yazio.android", "com.fatsecret.android", "com.cronometer.android.gold")
         private val NIGHT = Color.rgb(8, 9, 12)
         private val DAY = Color.rgb(222, 239, 255)
         private val TYPES = mapOf("html" to "text/html", "js" to "text/javascript", "css" to "text/css", "json" to "application/json", "webmanifest" to "application/manifest+json", "svg" to "image/svg+xml",

@@ -2,6 +2,7 @@
  <uses-permission android:name="android.permission.INTERNET"/>
  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+ <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS"/>
  <uses-permission android:name="android.permission.VIBRATE"/>
  <uses-permission android:name="android.permission.WAKE_LOCK"/>
  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
@@ -13,7 +14,29 @@
  <uses-permission android:name="android.permission.health.READ_SLEEP"/>
  <uses-permission android:name="android.permission.health.READ_TOTAL_CALORIES_BURNED"/>
  <uses-permission android:name="android.permission.health.READ_NUTRITION"/>
- <queries><package android:name="com.google.android.apps.healthdata"/></queries>
+ <uses-permission android:name="android.permission.health.READ_WEIGHT"/>
+ <uses-permission android:name="android.permission.health.READ_EXERCISE"/>
+ <!-- Séances de musculation terminées dans REPUSH, écrites avec l'accord de la personne -->
+ <uses-permission android:name="android.permission.health.WRITE_EXERCISE"/>
+ <queries><package android:name="com.google.android.apps.healthdata"/>
+  <package android:name="com.huami.watch.hmwatchmanager"/>
+  <package android:name="com.xiaomi.hm.health"/>
+  <package android:name="com.xiaomi.wearable"/>
+  <package android:name="com.myfitnesspal.android"/>
+  <package android:name="com.sec.android.app.shealth"/>
+  <package android:name="com.fitbit.FitbitMobile"/>
+  <package android:name="com.google.android.apps.fitness"/>
+  <package android:name="com.garmin.android.apps.connectmobile"/>
+  <package android:name="com.withings.wiscale2"/>
+  <package android:name="com.ouraring.oura"/>
+  <package android:name="com.whoop.android"/>
+  <package android:name="fi.polar.polarflow"/>
+  <package android:name="com.strava"/>
+  <package android:name="com.sillens.shapeupclub"/>
+  <package android:name="com.yazio.android"/>
+  <package android:name="com.fatsecret.android"/>
+  <package android:name="com.cronometer.android.gold"/>
+ </queries>
  <application android:name=".App" android:allowBackup="false" android:dataExtractionRules="@xml/extraction" android:fullBackupContent="false" android:usesCleartextTraffic="false"
   android:label="REPUSH" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/Repush" android:enableOnBackInvokedCallback="true" tools:targetApi="36">
   <activity android:name=".Main" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize"
