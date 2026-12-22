@@ -5829,7 +5829,7 @@ function planForm(rename){
 function openDrawer(modes=false){
  const dr=$('#drawer'),trigger=modes?$('.glassIcon53'):$('#hub');if(!trigger)return;dr.classList.toggle('mode54',modes)
  if(dr.classList.contains('open'))return;
- const links=[['profil','profile','Mon profil'],['historique','history','Historique'],['corps','body','Mensurations'],...(account52?.role==='free'||window.solo91?.()?[]:[['mycoach','profile','My Coach']]),['plans','bookmark','Mes programmes'],['charges','dumbbell',l40('Programmes de charge','Load plans')],['wrapped','medal','Bilan '+wrapYear()],['plates','plates','Disques'],['plus','plus','Ajouter une séance'],['reglages','settings','Réglages']];
+ const links=[['profil','profile','Mon profil'],['historique','history','Historique'],['corps','body','Mensurations'],...(account52?.role==='free'||canCoach52||window.solo91?.()?[]:[['mycoach','profile','My Coach']]),['plans','bookmark','Mes programmes'],['charges','dumbbell',l40('Programmes de charge','Load plans')],['wrapped','medal','Bilan '+wrapYear()],['plates','plates','Disques'],['plus','plus','Ajouter une séance'],['reglages','settings','Réglages']];
  if(canCoach52)links.unshift(['mycoach-coach','dumbbell','Mode Coach'],['seance','home','Mode Athlète'])
  links.unshift(['offers76','medal','Abonnements']);links.unshift(['account','profile','Mon compte']);if(S.active)links.unshift(['resume','play','Reprendre']);
  if(modes)links.splice(0,links.length,['seance','dumbbell','Mode Athlète'],['mycoach-coach','profile','Mode Coach'],['account','profile','Mon compte'],['offers76','medal','Abonnements'])
@@ -9929,7 +9929,9 @@ window.enter51=(target,el)=>{
    if(!live){q('#app').inert=false;q('#nav').inert=false}
  }
 }
-rotate55();if(canCoach52&&!location.search.includes('join=')&&!location.hash.startsWith('#plan47=')){
+/* Abonnement Coach tout juste payé : pas d'écran de choix, l'espace Coach s'ouvre. */
+const direct96=sessionStorage.getItem('direct96');sessionStorage.removeItem('direct96')
+rotate55();if(canCoach52&&!direct96&&!location.search.includes('join=')&&!location.hash.startsWith('#plan47=')){
  const gate=document.getElementById('gate51');gate.classList.add('single54');gate.hidden=false;document.documentElement.removeAttribute('data-coach58');document.documentElement.dataset.skin=skin32()
  q('#app').inert=true;q('#nav').inert=true;gate.setAttribute('tabindex','-1');gate.focus({preventScroll:true})
 }else if(document.readyState!=='loading')done78()
@@ -10815,11 +10817,12 @@ window.coachOff91=()=>{S.settings.noCoach91={coach:coachRow62()?.coach||''};Stor
 window.coachOn91=()=>{delete S.settings.noCoach91;Store.saveMeta();soft91();toast(t43('My Coach est de retour sur l’accueil.','My Coach is back on the home page.'))}
 window.coachAsk91=()=>{const name=coachRow62()?.coach||''
  openModal(`<div class="sh62"><h2>${t43('T’entraîner sans coach ?','Train without a coach?')}</h2><p class="faint">${name?t43('La bande My Coach quitte l’accueil. Ton suivi avec '+esc(name)+' reste actif : pour l’arrêter, ouvre My Coach.','The My Coach band leaves the home page. Your follow-up with '+esc(name)+' stays active: to end it, open My Coach.'):t43('La bande My Coach quitte l’accueil. Tu pourras toujours trouver ou ajouter un coach dans Profil.','The My Coach band leaves the home page. You can still find or add a coach in Profile.')}</p><div class="go90"><button type="button" class="btn" onclick="closeModal()">${t43('Annuler','Cancel')}</button><button type="button" class="btn pri" onclick="coachOff91()">${t43('Sans coach','No coach')}</button></div></div>`)}
-home47=function(){const free=account52?.role==='free',r=coachRow62(),name=r?.coach||'';
+/* Rien à proposer à qui a déjà payé : Premium quitte l'accueil (owns96). Un coach abonné a les deux, le bandeau entier disparaît. */
+home47=function(){if(canCoach52)return '';const free=account52?.role==='free',r=coachRow62(),name=r?.coach||'';
  const svg79=(d,n)=>'<svg width="'+n+'" height="'+n+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
  const go=p=>`event.preventDefault();location.hash='#mycoach';setTimeout(()=>goto50('${p}'),60)`;
  const coach79='<a class="card79 coach79" href="#mycoach"><i>'+(name&&face74(r)||svg79('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-9 16-9 16 0"/>',19))+'</i><strong>My Coach</strong><small>'+(name?esc(name):'J’ai un coach')+'</small></a>';
- const offer79=serv70.subscribed?'':'<a class="card79 premium79" href="./offres.html#premium"><i>'+svg79('<path d="M3 7l4 4 5-7 5 7 4-4-2 11H5zM6 21h12"/>',19)+'</i><strong>Premium</strong><small>Voir les offres ›</small></a>';
+ const offer79=(window.owns96?owns96():serv70.subscribed)?'':'<a class="card79 premium79" href="./offres.html#premium"><i>'+svg79('<path d="M3 7l4 4 5-7 5 7 4-4-2 11H5zM6 21h12"/>',19)+'</i><strong>Premium</strong><small>Voir les offres ›</small></a>';
  const quick79=name?[['training','Programme','<path d="M4 4h16v16H4z M8 2v4 M16 2v4 M4 10h16 M9 15l2 2 4-4"/>'],['food','Diète','<path d="M4 4v5q3 6 6 0V4M7 4v17M19 21V3q-6 7-5 11h5"/>'],['feedback','Bilans','<path d="M4 20V4 M4 20h17 M8 16v-4 M13 16V6 M18 16V9"/>']].map(x=>`<a href="#mycoach" onclick="${go(x[0])}">${svg79(x[2],17)}${x[1]}</a>`).join(''):'<a class="find79" href="#coachs">'+svg79('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>',17)+'Trouver un coach</a><a href="#seance" class="none91" onclick="event.preventDefault();coachAsk91()">'+svg79('<circle cx="12" cy="12" r="8.5"/><path d="M6 18L18 6"/>',17)+t43('Sans coach','No coach')+'</a>';
  if(solo91())return offer79?'<section class="mc62h on bar79 only91"><div class="top79">'+offer79+'</div></section>':'';
  return '<section class="mc62h on bar79"><div class="top79'+(offer79?'':' solo79')+'">'+coach79+offer79+'</div><div class="quick79">'+quick79+'</div></section>'};
@@ -11679,14 +11682,22 @@ let rights84=(()=>{try{return JSON.parse(localStorage.getItem(scope52+'rights84'
 /* Hors ligne, un droit payé reste ouvert trois jours après son échéance connue. */
 const has84=()=>!rights84.open||canCoach52||rights84.invited||rights84.role==='coach'||rights84.tier&&rights84.tier!=='free'&&(!rights84.until||rights84.until+3*864e5>Date.now())
 window.has84=has84
+window.owns96=()=>canCoach52||rights84.role==='coach'||!!serv70.subscribed||!!rights84.open&&has84()
 window.lock84=v=>has84()||!PREMIUM84.includes(v)?null:()=>top84('seance','Accueil','Premium',v,'',false)
  +`<section class="card40 mk77 lock84"><h2>Inclus dans REPUSH Premium</h2><p>Tes données continuent d’être enregistrées et restent exportables. Un athlète invité par un coach abonné a cette page sans payer.</p><a class="btn pri block" href="./offres.html#premium">Voir les offres</a><button class="btn block" style="margin-top:10px" onclick="cloudMenu74()">Exporter mes données</button></section>`
+/* Abonnement Coach payé : passage direct dans l'espace Coach, sans se déconnecter. Le jeton est renouvelé pour porter le nouveau droit ; le serveur reste seul juge. */
+function openCoach96(){try{const k='coach96.'+serv70.id;if(sessionStorage.getItem(k))return false;sessionStorage.setItem(k,'1')
+ const a=JSON.parse(localStorage.getItem('serv70.auth')||'null');if(!a)return false;localStorage.setItem('serv70.auth',JSON.stringify({...a,until:0}))
+ const w=JSON.parse(localStorage.getItem('serv83.who')||'null');if(w)localStorage.setItem('serv83.who',JSON.stringify({...w,role:'coach',personal:false,subscribed:true}))
+ sessionStorage.setItem('serv70.user',JSON.stringify({...serv70,role:'coach',personal:false,subscribed:true}))
+ sessionStorage.setItem('direct96','1');history.replaceState(null,'','#mycoach-coach');location.reload();return true}catch{return false}}
 window.rightsOf84=async(q={op:'plan'})=>{
  const token=await access84(),r=await fetch(BASE84+'/functions/v1/abonnement',{method:'POST',headers:{apikey:KEY84,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(q),signal:AbortSignal.timeout(20000)}),d=await r.json()
  if(!r.ok)throw Error(d.error||'Serveur indisponible');if(d.account!==serv70.id)throw Error('Compte modifié')
- const before=has84();rights84={...d.rights,at:Date.now()};localStorage.setItem(scope52+'rights84',JSON.stringify(rights84))
+ const before=has84(),was=owns96();rights84={...d.rights,at:Date.now()};localStorage.setItem(scope52+'rights84',JSON.stringify(rights84))
  const paid=rights84.tier&&rights84.tier!=='free';if(!!serv70.subscribed!==!!paid&&rights84.open){serv70.subscribed=!!paid;sessionStorage.setItem('serv70.user',JSON.stringify(serv70))}
- if(before!==has84()&&!S.active){render.force=true;render()}
+ if(rights84.role==='coach'&&!canCoach52&&!S.active&&openCoach96())return rights84
+ if((before!==has84()||was!==owns96())&&!S.active){render.force=true;render()}
  return rights84
 }
 const check84=()=>{if(navigator.onLine&&!document.hidden&&Date.now()-(rights84.at||0)>6*36e5)rightsOf84().catch(()=>{})}
@@ -11717,7 +11728,7 @@ if(window.STORE84){
  /* Renouvellement ou achat fait hors de l'appli : le serveur revérifie, au plus une fois par jour et par achat. */
  on84('billing',async d=>{if(d.state!=='purchases')return
   for(const x of d.list||[]){if(x.pending)continue;const k=scope52+'buy84.'+x.token.slice(-24);if(Date.now()-Number(localStorage.getItem(k)||0)<864e5)continue
-   try{const role=rights84.role;await rightsOf84({op:'purchase',token:x.token});localStorage.setItem(k,Date.now());if(rights84.role==='coach'&&!canCoach52&&role!=='coach')toast('Espace coach ouvert. Déconnecte-toi puis reconnecte-toi pour y entrer.')}catch{}}})
+   try{await rightsOf84({op:'purchase',token:x.token});localStorage.setItem(k,Date.now())}catch{}}})
  setTimeout(()=>{if(navigator.onLine)app84('restore',{asked:false})},12000)
 }
 

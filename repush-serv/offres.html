@@ -23,7 +23,7 @@ function show76(c){
  document.querySelectorAll('nav button').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===Number(c))));
  document.querySelector('#brand').textContent=c?'REPUSH Coach':'REPUSH Premium';
  document.querySelector('h1').innerHTML=c?'Accompagne<br>tes athlètes.':'Mesure chacun<br>de tes progrès.';
- document.querySelector('#perks').innerHTML=(c?['Planning et bilans par athlète','Programmes et plans nutritionnels','Messages et suivi des séances']:['Poids calculé, série par série','Courbes sans limite de durée','Toutes les fonctions gratuites incluses']).map(t=>'<section><strong>✓</strong>'+t+'</section>').join('');
+ document.querySelector('#perks').innerHTML=(c?['Planning et bilans par athlète','Programmes et plans nutritionnels','Messages et suivi des séances','REPUSH Premium inclus']:['Poids calculé, série par série','Courbes sans limite de durée','Toutes les fonctions gratuites incluses']).map(t=>'<section><strong>✓</strong>'+t+'</section>').join('');
  document.querySelectorAll('label b').forEach((el,i)=>el.textContent=(c?['9,99','99,90']:['1,99','19,90'])[i]+' €')
  window.prices84?.()
 }
@@ -32,6 +32,8 @@ show76(location.hash==='#coach')
 if(window.STORE84){(()=>{
  const base='https://bzmxgbelyomraywzsjfc.supabase.co',apikey='sb_publishable_6V32HnqIgWm17Qu4vFLF_A_-iz8HIRM',key='serv70.auth',$=id=>document.getElementById(id),say=t=>$('say84').textContent=t
  const read=()=>{try{return JSON.parse(localStorage.getItem(key))}catch{return null}},who=(()=>{try{return JSON.parse(localStorage.getItem('serv83.who')||'null')}catch{return null}})()
+ /* Coach payé : le compte passe en Coach et son espace s'ouvre tout seul. */
+ const openCoach96=()=>{const w=JSON.parse(localStorage.getItem('serv83.who')||'null'),a=read();if(!w||!a||w.role==='coach')return false;localStorage.setItem(key,JSON.stringify({...a,until:0}));const u={...w,role:'coach',personal:false,subscribed:true};localStorage.setItem('serv83.who',JSON.stringify(u));sessionStorage.setItem('serv70.user',JSON.stringify(u));sessionStorage.setItem('coach96.'+w.id,'1');sessionStorage.setItem('direct96','1');setTimeout(()=>location.href='./app.html#mycoach-coach',1300);return true}
  let list=[],busy=false
  const token=()=>navigator.locks.request('repush-serv-token',async()=>{const x=read();if(!x)throw Error('Connecte-toi d’abord à ton compte REPUSH.');if(x.until>Date.now()+60000)return x.access_token
   const r=await fetch(base+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:x.refresh_token}),signal:AbortSignal.timeout(16000)});if(!r.ok)throw Error('Reconnecte-toi à ton compte REPUSH.')
@@ -39,7 +41,7 @@ if(window.STORE84){(()=>{
  const send=async q=>{const r=await fetch(base+'/functions/v1/abonnement',{method:'POST',headers:{apikey,Authorization:'Bearer '+await token(),'Content-Type':'application/json'},body:JSON.stringify(q),signal:AbortSignal.timeout(20000)}),d=await r.json();if(!r.ok)throw Error(d.error);localStorage.setItem('serv70.'+d.account+'.rights84',JSON.stringify({...d.rights,at:Date.now()}));return d.rights}
  const pick=()=>{const coach=document.body.classList.contains('coach'),plan=document.querySelectorAll('input[name=plan]')[1].checked?'yearly':'monthly';return {product:coach?'coach':'premium',plan}}
  window.prices84=()=>{const p=pick().product;document.querySelectorAll('label b').forEach((el,i)=>{const x=list.find(v=>v.product===p&&v.plan===['monthly','yearly'][i]);if(x)el.textContent=x.price})
-  const x=list.find(v=>v.product===p&&v.plan===pick().plan);$('buy84').hidden=!x;$('more84').hidden=false
+  const x=list.find(v=>v.product===p&&v.plan===pick().plan);$('buy84').hidden=!x;$('buy84').textContent=who?.id&&read()?'S’abonner':'Se connecter pour s’abonner';$('more84').hidden=false
   if(x)$('terms84').textContent=x.price+(x.plan==='yearly'?' par an':' par mois')+', renouvelé automatiquement jusqu’à résiliation. Résiliable à tout moment dans Google Play, avant la prochaine échéance. Paiement par Google Play.'
   $('foot84').textContent=list.length?'Paiement sécurisé par Google Play':'Les abonnements ne sont pas encore ouverts.'}
  document.querySelectorAll('input[name=plan]').forEach(x=>x.onchange=prices84)
@@ -52,9 +54,9 @@ if(window.STORE84){(()=>{
   if(!d.list?.length)return d.asked&&say('Aucun abonnement actif sur ce compte Google Play.')
   busy=true
   try{let r;for(const x of d.list){if(x.pending){say('Paiement en attente. L’accès s’ouvre dès que Google le confirme.');continue}say('Vérification de l’achat…');r=await send({op:'purchase',token:x.token})}
-   if(r)say(r.role==='coach'&&r.tier==='coach'?'Espace Coach ouvert. Ferme cette page puis reconnecte-toi pour y entrer.':r.tier==='premium'?'REPUSH Premium est ouvert.':'Cet abonnement n’est plus actif.')
+   if(r)say(r.role==='coach'&&r.tier==='coach'?openCoach96()?'Espace Coach ouvert. On t’y emmène…':'Ton abonnement Coach est actif. Premium est inclus.':r.tier==='premium'?'REPUSH Premium est ouvert.':'Cet abonnement n’est plus actif.')
   }catch(e){say(e.message||'Vérification impossible. Touche « Restaurer mes achats » pour réessayer.')}finally{busy=false}})
- $('buy84').onclick=async()=>{if(!who?.id)return say('Connecte-toi d’abord à ton compte REPUSH.');const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(who.id)))].map(b=>b.toString(16).padStart(2,'0')).join('');say('');app84('buy',{...pick(),account:h})}
+ $('buy84').onclick=async()=>{if(!who?.id||!read()){location.href='./?offre='+pick().product;return}const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(who.id)))].map(b=>b.toString(16).padStart(2,'0')).join('');say('');app84('buy',{...pick(),account:h})}
  $('restore84').onclick=()=>{say('Recherche de tes achats…');app84('restore',{asked:true})}
  $('manage84').onclick=()=>app84('manage')
  app84('products');app84('restore',{asked:false})

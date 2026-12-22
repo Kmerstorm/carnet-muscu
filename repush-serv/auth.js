@@ -4,8 +4,10 @@ const query84=new URLSearchParams(location.search)
 const mail84=(()=>{const h=new URLSearchParams(location.hash.slice(1));if(!h.get('access_token')&&!h.get('error_description')&&!h.get('error'))return null;history.replaceState(null,'',location.pathname+location.search);return {token:h.get('access_token'),refresh:h.get('refresh_token'),life:Number(h.get('expires_in'))||3600,type:h.get('type'),error:h.get('error')||h.get('error_description')}})()
 const base='https://bzmxgbelyomraywzsjfc.supabase.co',apikey='sb_publishable_6V32HnqIgWm17Qu4vFLF_A_-iz8HIRM',key='serv70.auth'
 const $=id=>document.getElementById(id),form=$('login'),msg=t=>$('status').textContent=t
+/* Venu de la page Abonnements : on y retourne dès que le compte est ouvert. */
+const offer96=['coach','premium'].includes(query84.get('offre'))?'./offres.html#'+query84.get('offre'):''
 const accountPage=query84.has('account')||!!mail84?.error
-let leaving78=false;function enter75(){if(!accountPage){leaving78=true;const to=$('open72').href;wait81().then(()=>location.replace(to))}}
+let leaving78=false;function enter75(){if(!accountPage){leaving78=true;const to=offer96||$('open72').href;wait81().then(()=>location.replace(to))}}
 let activate=false,user,legacy=false,register=false
 $('legacy75').onclick=()=>{
  if(activate)$('switch70').click()
@@ -160,7 +162,7 @@ $('out').onclick=()=>run(async()=>{
 if(!read()&&new URLSearchParams(location.search).has('coach')){$('legacy75').click();form.elements.who.value='coach';$('heading').textContent='Connexion Coach'}
 /* Carnet déjà présent sur cet appareil : on l'ouvre tout de suite, même sans réseau. Le compte est vérifié ensuite dans l'appli. */
 function known83(){
- if(accountPage||mail84||query84.has('join')||query84.has('deleted'))return null
+ if(accountPage||offer96||mail84||query84.has('join')||query84.has('deleted'))return null
  try{const w=JSON.parse(localStorage.getItem('serv83.who')||'null');return w?.id&&['coach','athlete'].includes(w.role)&&localStorage.getItem('serv70.'+w.id+'.surcharge.v1')!==null?w:null}catch{return null}
 }
 if(mail84?.token)remember({access_token:mail84.token,refresh_token:mail84.refresh,expires_in:mail84.life})
@@ -172,7 +174,7 @@ if(fast83){
 }else if(read()){
  form.hidden=true
  run(async()=>{try{await start()}catch(e){if($('connected').hidden)form.hidden=false;throw e}}).finally(()=>{if(!leaving78)done78()})
-}else done78()
+}else{done78();if(offer96)msg('Connecte-toi ou crée ton compte. Tu reviendras ensuite à l’abonnement.')}
 /* Mot de passe oublié et adresse mail */
 $('forgot84').onclick=()=>run(async()=>{
  const email=form.elements.email.value.trim();if(!/^\S+@\S+\.\S+$/.test(email))throw {notice:'Écris d’abord ton adresse mail, puis touche « Mot de passe oublié ».'}
