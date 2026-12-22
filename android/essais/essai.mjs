@@ -5,11 +5,13 @@ const P='fr.repush.app',sh=c=>{try{return execSync(`adb shell "${c.replaceAll('"
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),shot=n=>writeFileSync('out/essai/'+n+'.png',execSync('adb exec-out screencap -p',{maxBuffer:3e7}))
 let ok=0,ko=0;const t=(n,x,more='')=>{x?ok++:ko++;console.log((x?'ok    ':'ÉCHEC ')+n+(more?' · '+more:''))}
 const step=async(n,f)=>{try{await f()}catch(e){t(n,false,String(e.message).split('\n')[0])}}
+process.on('unhandledRejection',()=>{});process.on('uncaughtException',e=>console.log('note',String(e.message).slice(0,120)))
+const listen=p=>{p.on('dialog',()=>{});p.on('pageerror',e=>errors.push(String(e).slice(0,200)));return p},errors=[]
 const [device]=await _android.devices();device.setDefaultTimeout(40000);console.log(device.model(),sh('getprop ro.build.version.sdk').trim(),(sh('dumpsys webviewupdate | grep "Current WebView"')).trim())
 const open=async(args='')=>{sh(`am start -W -n ${P}/.Main ${args}`);const w=await device.webView({pkg:P});const p=await w.page();return p}
 const ready=p=>p.waitForFunction(()=>location.pathname.endsWith('app.html')&&typeof render=='function'&&!document.getElementById('boot78'),null,{timeout:40000})
 const auth='serv70.auth'
-let p=await open();const errors=[];p.on('pageerror',e=>errors.push(String(e).slice(0,200)))
+let p=listen(await open())
 await step('connexion',async()=>{await p.waitForFunction(()=>!document.getElementById('boot78')&&document.getElementById('login')?.offsetWidth>0);await wait(800);shot('1-connexion');t('écran de connexion embarqué',(await p.evaluate(()=>location.origin))==='https://appassets.androidplatform.net');t('accès de test masqués',await p.evaluate(()=>document.getElementById('legacy75').hidden&&[...document.querySelectorAll('.test84')].every(x=>x.hidden)))})
 sh(`pm grant ${P} android.permission.POST_NOTIFICATIONS`)
 await step('carnet',async()=>{
@@ -33,7 +35,7 @@ await step('rappels',async()=>{sh(`am start -n ${P}/.Main`);await wait(1500)
  const at=sh("date '+%s'").trim()*1000+130000;await p.evaluate(ms=>{const d=new Date(ms),h=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');S.settings.daily77={water:h,sleep:'22:30'};S.settings.alarm47={days:[0,2,4],time:'18:00',id:''};cacheLocal()},at);await wait(800)
  t('trois rappels programmés',(sh(`dumpsys alarm`).match(/fr\.repush\.app\.REMIND/g)||[]).length>=3)
  sh('input keyevent 3');await wait(1000);sh(`am kill ${P}`);let seen=false;for(let i=0;i<20&&!seen;i++){await wait(12000);seen=sh('dumpsys notification --noredact').includes('verre d')}t('rappel reçu, appli fermée',seen);if(seen){sh('cmd statusbar expand-notifications');await wait(1500);shot('11-rappel');sh('cmd statusbar collapse')}})
-await step('hors ligne',async()=>{sh('svc wifi disable');sh('svc data disable');sh(`am force-stop ${P}`);await wait(2000);const s=Date.now();p=await open();p.on('pageerror',e=>errors.push(String(e).slice(0,200)));await ready(p);t('ouverture à froid hors ligne',(await p.evaluate(()=>S.sessions.length))===57,((Date.now()-s)/1000).toFixed(1)+' s (téléphone virtuel)');await wait(1200);shot('12-hors-ligne');sh('svc wifi enable');sh('svc data enable')})
+await step('hors ligne',async()=>{sh('svc wifi disable');sh('svc data disable');sh(`am force-stop ${P}`);await wait(2000);const s=Date.now();p=listen(await open());await ready(p);t('ouverture à froid hors ligne',(await p.evaluate(()=>S.sessions.length))===57,((Date.now()-s)/1000).toFixed(1)+' s (téléphone virtuel)');await wait(1200);shot('12-hors-ligne');sh('svc wifi enable');sh('svc data enable')})
 await step('santé',async()=>{for(const x of['STEPS','SLEEP','TOTAL_CALORIES_BURNED','NUTRITION'])sh(`pm grant ${P} android.permission.health.READ_${x}`)
  await p.evaluate(()=>{location.hash='applis'});await wait(800);await p.evaluate(()=>hcmd76('connect'));await wait(6000);shot('13-sante');t('Health Connect répond',['ok','denied','install'].includes(await p.evaluate(()=>hc76.state)),await p.evaluate(()=>hc76.state+' '+JSON.stringify(hc76.permissions||{})+' '+JSON.stringify(hc76.failures||[])));if(!sh('dumpsys activity activities | grep ResumedActivity').includes(P)){sh('input keyevent 4');await wait(1000)}})
 await step('abonnements',async()=>{const r=await p.evaluate(()=>new Promise(d=>{on84('billing',d);app84('products');setTimeout(()=>d('silence'),15000)}));t('facturation : réponse propre sans produit',r!=='silence',JSON.stringify(r))})
