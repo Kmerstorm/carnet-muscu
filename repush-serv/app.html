@@ -6928,7 +6928,7 @@ function studio51(p,rows,go,box,hero){
  const todo=rows.flatMap(r=>signals52(r).map(t=>member(r,!r.linked?'invite':t.startsWith('Programme')?'training':t.startsWith('Questionnaire')?'form':'feedback',t))).join('')
 
  const stats=[['people',linked.length,linked.length===1?'Athlète':'Athlètes'],['library',list.length,'Modèles'],['reviews',linked.filter(r=>r.week===week51()).length,'Bilans reçus']]
- return `<section class="hero53"><time>${new Date().toLocaleDateString('fr',{weekday:'long',day:'numeric',month:'long'})}</time><h1>Espace coach</h1><div class="stats51">${stats.map(([k,v,t])=>`<button onclick="goto50('${k}',null)"><b>${v}</b>${t}</button>`).join('')}</div></section><div class="short53">${go('new','Athlète','plus')}${btn('+ Programme','name51()')}</div>`+'<h2 class="plan68">Planning</h2>'+agenda54(linked,box)+priorities54(rows,box)+btn('Bibliothèque d’exercices','exerciseCatalog52()')+(demo50?btn('Personnaliser mon nom','localCoach52()'):'')
+ return `<section class="hero53"><time>${new Date().toLocaleDateString('fr',{weekday:'long',day:'numeric',month:'long'})}</time><h1>Espace coach</h1><div class="stats51">${stats.map(([k,v,t])=>`<button onclick="goto50('${k}',null)"><b>${v}</b>${t}</button>`).join('')}</div></section><div class="short53">${go('new','Athlète','plus')}${'<button class="action49" onclick="name51()">'+ic('plus',20)+'Programme</button>'}</div>`+'<h2 class="plan68">Planning</h2>'+agenda54(linked,box)+priorities54(rows,box)+btn('Bibliothèque d’exercices','exerciseCatalog52()')+(demo50?btn('Personnaliser mon nom','localCoach52()'):'')
 }
 function tabs51(p,a){
  return '<div id="dock51">'+[['','Accueil','home'],['people','Athlètes','profile'],['library','Programmes','dumbbell'],['meals','Nutrition','bookmark'],['reviews','Bilans','history']].map(([k,t,i])=>`<button class="${k===(p==='studio'?'library':p==='food'||p==='diet82'?'meals':p==='feedback'?'reviews':a||p==='new'?'people':p)?'active':''}" onclick="goto50('${k}',null)">${ic(i,21)}${t}</button>`).join('')+'</div>'
@@ -6971,7 +6971,7 @@ function agendaPage68(rows,box){
  const label=date54.toLocaleDateString('fr',{weekday:'long',day:'numeric',month:'long'})
  const person=id=>rows.find(a=>a.id===id)?.name||''
  const line=(top,main,sub,action)=>'<button class="event68" onclick="'+action+'"><span><small>'+esc(top)+'</small><b>'+esc(main)+'</b>'+esc(sub)+'</span>'+ic('chevron-right',18)+'</button>'
- return `<div class="detail68"><button class="back50" onclick="goto50('',null)">‹ Accueil coach</button><h1>Planning</h1>
+ return `<div class="detail68"><button class="back50" onclick="goto50('',null)">${ic('arrow-left',18)}Accueil coach</button><h1>Planning</h1>
  <div class="nav68"><button aria-label="Jour précédent" onclick="shift68(-1)">${ic('chevron-left',21)}</button><strong>${label}</strong><button aria-label="Jour suivant" onclick="shift68(1)">${ic('chevron-right',21)}</button></div>
  ${agenda54(linked,box)}
  <div class="tools68"><button onclick="day68(Date.now())">Aujourd’hui</button><button onclick="edit68()">+ Échéance</button></div>
@@ -8537,7 +8537,7 @@ function vSettings(){
   <div class="card" style="padding:4px 16px">
     ${sw('wake',ic('sun',18,'ri')+'Écran toujours allumé','')}
     ${sw('sound',ic('bolt',18,'ri')+'Bip de fin de repos','')}
-    ${NOTIF_OK?sw('notif',l40('Notification de fin de repos','Notify me when rest ends'),Notification.permission==='denied'?l40('Bloquée dans les réglages Android','Blocked in Android settings'):''):''}
+    ${NOTIF_OK?sw('notif',ic('bell',18,'ri')+l40('Notification de fin de repos','Notify me when rest ends'),Notification.permission==='denied'?l40('Bloquée dans les réglages Android','Blocked in Android settings'):''):''}
     ${sw('rpe',ic('fire',18,'ri')+'Saisir le RPE','')}
   </div>
 <button class="link40" onclick="alarm47()">${ic('clock',20)}${t43('Rappels de séance','Workout reminders')}${ic('chevron-right',17)}</button><button class="link40" onclick="privacy44()">${ic('shield',20)}${t43('Confidentialité et données','Privacy and data')}${ic('chevron-right',17)}</button>
@@ -11787,4 +11787,6 @@ html[data-skin=gympt] #workout .setprog .pbar{background:#d5e2f3!important}html[
 html[data-skin=gympt] #rest:not(.big){box-shadow:0 16px 34px rgba(31,95,214,.3)!important}html[data-skin=gympt] #rest .mq-ring:before{background:#2a74e6!important}
 html[data-skin=gympt] #rest.hot .mq-ring:before{background:#174fa8!important}
 html[data-skin=gympt] body #app#app :is(.chip.on,.pg-rng button.on),html[data-skin=gympt] body #sheet .chip.on{background:#2a5fba!important;border-color:#2a5fba!important;color:#fff!important}
+#app .set-row>div:has(>div+.faint){display:block}#app .set-row>div>div+.faint{padding-left:26px}
+.studio53 .hero53 time{text-transform:none!important}.studio53 .hero53 time::first-letter{text-transform:uppercase}
 </style></body></html>
