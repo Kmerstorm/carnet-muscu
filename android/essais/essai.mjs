@@ -28,7 +28,7 @@ await step('chrono',async()=>{
  await p.evaluate(()=>document.querySelector('#nav [data-a=navSeance]').click());await wait(1200);shot('5-demarrer');await p.evaluate(()=>document.querySelector('.qs-go').click());await wait(9000);shot('6-seance')
  await p.evaluate(()=>startRest(45));await wait(1500);const n=sh('dumpsys notification --noredact');t('notification du chrono',n.includes('epos')&&n.includes(P));t('canal du chrono visible écran verrouillé',/rest90/.test(n));t('service de repos actif',sh(`dumpsys activity services ${P}`).includes('isForeground=true'))
  await calm();sh('cmd statusbar expand-notifications');await wait(1500);shot('7-notification');sh('cmd statusbar collapse');await wait(500)
- sh('input keyevent 26');await wait(4000);sh('input keyevent 224');await wait(1500);await calm();shot('8-verrouille');sh('input keyevent 26')
+ sh('locksettings set-disabled false');sh('input keyevent 26');await wait(4000);sh('input keyevent 224');await wait(1500);await calm();shot('8-verrouille');sh('input keyevent 26')
  await wait(40000);const e=sh('dumpsys notification --noredact');t('alerte de fin, écran éteint',e.includes('reparti'));t('service arrêté après le repos',!sh(`dumpsys activity services ${P}`).includes('isForeground=true'))
  sh('input keyevent 224');sh('wm dismiss-keyguard');await wait(8000);shot('9-fin-repos')
  await p.evaluate(()=>startRest(60));await wait(1200);await p.evaluate(()=>stopRest());await wait(1200);t('chrono annulé retire la notification',!sh(`dumpsys activity services ${P}`).includes('isForeground=true'))})

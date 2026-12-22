@@ -16,6 +16,7 @@ class Mesures : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val kind = intent.getStringExtra("jeu")
+        if (kind == "repos") { RestService.start(this, System.currentTimeMillis() + 240_000, "Développé couché — série 3 · 80 kg × 8"); finish(); return }
         lifecycleScope.launch {
             try {
                 val zone = ZoneId.systemDefault(); val day = LocalDate.now(zone).minusDays(1)
