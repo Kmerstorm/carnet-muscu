@@ -2,7 +2,7 @@
 const base='https://bzmxgbelyomraywzsjfc.supabase.co',apikey='sb_publishable_6V32HnqIgWm17Qu4vFLF_A_-iz8HIRM',key='serv70.auth'
 const $=id=>document.getElementById(id),form=$('login'),msg=t=>$('status').textContent=t
 const accountPage=new URLSearchParams(location.search).has('account')
-let leaving78=false;function enter75(){if(!accountPage){leaving78=true;location.replace($('open72').href)}}
+let leaving78=false;function enter75(){if(!accountPage){leaving78=true;const to=$('open72').href;wait81().then(()=>location.replace(to))}}
 let activate=false,user,legacy=false,register=false
 $('legacy75').onclick=()=>{
  if(activate)$('switch70').click()
