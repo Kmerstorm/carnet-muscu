@@ -26,9 +26,11 @@ def servir():
     s=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Muet,directory=RACINE));threading.Thread(target=s.serve_forever,daemon=True).start();return s.server_port
 
 FICHE={'id':'sample','name':'Alex','coach':'Camille','owner':'essai','member':'autre','linked':True,'share':True,'training':{'msg':'Haut du corps'},'food':{'msg':'Déjeuner'},'chat':[],'feedback':[]}
-def ouvrir(nav,port,role='athlete',peau='core',l=390,h=844,frein=1,echelle=1):
+def ouvrir(nav,port,role='athlete',peau='core',l=390,h=844,frein=1,echelle=1,fige=False):
     ctx=nav.new_context(viewport={'width':l,'height':h},device_scale_factor=echelle,is_mobile=True,has_touch=True,service_workers='block',locale='fr-FR',timezone_id='Europe/Paris')
     p=ctx.new_page();p.erreurs=[]
+    if fige: # même heure de départ (16 h) à chaque passage : sinon la photo de fond tourne (et le grain change) et tout paraît modifié
+        p.add_init_script("{const V=Date,t0=new V();t0.setHours(16,0,0,0);const d=t0-performance.timeOrigin,n=()=>V.now()+d;window.Date=class extends V{constructor(...a){a.length?super(...a):super(n())}static now(){return n()}}let g=7;Math.random=()=>{g=(g*16807)%2147483647;return g/2147483647}}")
     p.on('pageerror',lambda e:p.erreurs.append('JS : '+str(e)[:240]))
     p.on('response',lambda r:p.erreurs.append(f'{r.status} {r.url[-80:]}') if r.status>399 and '127.0.0.1' in r.url and 'favicon' not in r.url else None)
     p.on('dialog',lambda d:d.dismiss())
@@ -85,6 +87,11 @@ AUDIT=r"""()=>{
   const rad=parseFloat(s.borderTopLeftRadius),bord=parseFloat(s.borderTopWidth)>0&&parseFloat(s.borderLeftWidth)>0&&parseFloat(s.borderRightWidth)>0&&rgb(s.borderTopColor)[3]>.04,fond=rgb(s.backgroundColor)[3]>.06||e.tagName=='IMG'
   if((bord||fond)&&rad<6&&r.width>56&&r.height>36&&r.width<W-1&&!cache&&!e.closest('table'))add('coins-carres',e,'rayon '+rad+' px')
  }
+ if(clair&&!document.documentElement.hasAttribute('data-coach58')){ // restes violets de l'ancien thème clair (les logos d'applis et les couleurs de programme sont voulus)
+  const violet=t=>{for(const m of t.matchAll(/rgba?\(([\d., ]+)\)/g)){const v=m[1].split(',').map(Number);if((v[3]??1)<.3)continue;const [r,g,b]=v.map(x=>x/255),M=Math.max(r,g,b),d=M-Math.min(r,g,b);if(d<.045)continue;const h=((M==r?((g-b)/d)%6:M==g?(b-r)/d+2:(r-g)/d+4)*60+360)%360;if(h>250&&h<310)return m[0]}}
+  for(const e of document.querySelectorAll('body *')){if(e.closest('.lg62,.cat62,[style*="--dot"],.hw-av,.hw-avs')||e.checkVisibility&&!e.checkVisibility({opacityProperty:true,visibilityProperty:true}))continue;const r=e.getBoundingClientRect();if(r.width<2||r.height<2)continue
+   for(const ps of [null,'::before']){const s=getComputedStyle(e,ps);if(ps&&s.content=='none')continue;const v=violet(s.backgroundColor+' '+s.backgroundImage+' '+(s.borderTopWidth!='0px'?s.borderTopColor:'')+(!ps&&[...e.childNodes].some(n=>n.nodeType==3&&n.data.trim())?' '+s.color:'')+(e.tagName=='path'?' '+s.fill:''));if(v)add('couleur-autre-theme',e,(ps||'')+v)}}}
+ for(const e of document.querySelectorAll('.back32')){const r=e.getBoundingClientRect();if(r.width&&e.closest('.open')&&r.bottom<innerHeight-2)add('fond-trop-court',e,Math.round(r.bottom)+' px sur '+innerHeight)}
  const top=document.querySelector('.mq-top,.mc49 header,header');if(top){const r=top.getBoundingClientRect();if(r.top+scrollY>28)out.push({type:'entete-trop-basse',el:nom(top),detail:Math.round(r.top+scrollY)+' px'})}
  return out}"""
 
@@ -94,7 +101,7 @@ def aller(p,v,role):
 def design(nav,port,R):
     configs=[('athlete','core',390,844),('athlete','gympt',390,844),('coach','core',390,844),('athlete','core',320,640),('athlete','gympt',430,932)]
     for role,peau,l,h in configs:
-        p=ouvrir(nav,port,role,peau,l,h);p.wait_for_timeout(1500);nom0=f'{role}-{peau}-{l}'
+        p=ouvrir(nav,port,role,peau,l,h,fige=True);p.wait_for_timeout(1500);nom0=f'{role}-{peau}-{l}'
         for v in (COACH if role=='coach' else ATHLETE):
             p.erreurs.clear();cle=f'{nom0}-{v or "accueil"}'
             try:
@@ -104,13 +111,17 @@ def design(nav,port,R):
             except Exception as e:pb=[{'type':'ecran-en-panne','el':v,'detail':str(e).split('\n')[0][:200]}]
             R['design'][cle]=pb+[{'type':'erreur','el':'','detail':x} for x in dict.fromkeys(p.erreurs)]
         if role=='athlete':
-            for nom,js in [('menu',"document.querySelector('#hub')?.click()"),('panneau-profil',"document.querySelector('.switch40')?.click()"),('demarrer',"document.querySelector('#nav [data-a=navSeance]')?.click()"),('seance-en-cours',"document.querySelector('.qs-go')?.click();setTimeout(()=>[...document.querySelectorAll('button,a')].find(e=>/Toucher pour passer/.test(e.innerText)&&e.offsetWidth)?.click(),900)"),('repos',"startRest(90)")]:
+            for nom,js in [('menu',"document.querySelector('#hub')?.click()"),('panneau-profil',"document.querySelector('.switch40')?.click()"),('demarrer',"document.querySelector('#nav [data-a=navSeance]')?.click()"),('seance-en-cours',"document.querySelector('.qs-go')?.click();setTimeout(()=>[...document.querySelectorAll('button,a')].find(e=>/Toucher pour passer/.test(e.innerText)&&e.offsetWidth)?.click(),900)"),('repos',"startRest(90)"),('menu-exercice',"[...document.querySelectorAll('#workout button')].find(e=>e.offsetWidth&&/options/i.test(e.getAttribute('aria-label')||e.title||'')||e.offsetWidth&&e.dataset.w=='menu')?.click()"),
+               ('fin-de-seance',"closeModal();stopRest();setTimeout(()=>[...document.querySelectorAll('#workout .chk')].find(e=>e.offsetWidth)?.click(),400);setTimeout(()=>[...document.querySelectorAll('#workout button')].find(e=>/Terminer/.test(e.innerText)&&e.offsetWidth)?.click(),1200);setTimeout(()=>document.querySelector('#mOk')?.click(),2200)"),
+               ('liste-exercices',"document.querySelector('#okFin')?.click();closeModal();location.hash='exercices';setTimeout(()=>document.querySelector('[data-cat=Tout]')?.click(),700)"),('fiche-exercice',"document.querySelector('[data-a=openEx]')?.click()"),
+               ('seance-ouverte',"closeModal();location.hash='historique';setTimeout(()=>document.querySelectorAll('.h2-r')[1].click(),700)"),('modifier-seance',"document.querySelector('[data-a=editSess]')?.click()"),('ajouter-mesure',"closeModal();location.hash='corps';setTimeout(()=>[...document.querySelectorAll('#app button')].find(e=>/Ajouter/.test(e.innerText)).click(),700)"),
+               ('programmes',"closeModal();location.hash='seance';setTimeout(()=>document.querySelector('#app .hw-add')?.click(),700)"),('analyse',"closeModal();progTab='analyse';location.hash='progres'"),('courbe',"progTab='ex';render()")]:
                 if '--vues' in sys.argv:break
                 p.erreurs.clear();cle=f'{nom0}-{nom}'
                 try:
                     if nom in('menu','panneau-profil','demarrer'):
                         p.evaluate("location.hash='seance'");p.evaluate("closeDrawer();closeModal()");p.wait_for_timeout(700)
-                    p.evaluate(js);p.wait_for_timeout(4200 if nom=='seance-en-cours' else 1200);pb=p.evaluate(AUDIT);p.screenshot(path=f'{SORTIE}/{cle}.png')
+                    p.evaluate(js);p.wait_for_timeout(4200 if nom in('seance-en-cours','fin-de-seance') else 1900);pb=p.evaluate(AUDIT);p.screenshot(path=f'{SORTIE}/{cle}.png')
                 except Exception as e:pb=[{'type':'ecran-en-panne','el':nom,'detail':str(e).split('\n')[0][:200]}]
                 R['design'][cle]=pb+[{'type':'erreur','el':'','detail':x} for x in dict.fromkeys(p.erreurs)]
         p.context.close()
@@ -124,6 +135,10 @@ VITESSE=r"""async v=>{
  scrollTo(0,0);o.disconnect();img.sort((x,y)=>x-y)
  const vis=[...document.querySelectorAll('*')].filter(e=>e.getClientRects().length)
  return {affichage,longues:longues.slice(0,n),blocage:longues.slice(0,n).reduce((a,b)=>a+Math.max(0,b-50),0),defile_median:+img[img.length>>1].toFixed(1),defile_p95:+img[Math.floor(img.length*.95)].toFixed(1),saccades:img.filter(x=>x>34).length,images:img.length,noeuds:document.querySelectorAll('*').length,flous:vis.filter(e=>{const s=getComputedStyle(e);return s.backdropFilter&&s.backdropFilter!='none'}).length,anims_infinies:document.getAnimations().filter(x=>x.playState=='running'&&x.effect?.getTiming().iterations===Infinity).length}}"""
+GESTES=r"""async()=>{const W=t=>new Promise(r=>setTimeout(r,t)),f=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))),R={},$=s=>document.querySelector(s)
+ const G=[['toute la liste',"location.hash='exercices';document.querySelector('[data-mode=Tous]')?.click()",()=>$('[data-cat=Tout]').click()],['taper une lettre',"location.hash='exercices';{const q=document.querySelector('#exQ');if(q){q.value='';q.dispatchEvent(new Event('input',{bubbles:true}))}}",()=>{const q=$('#exQ');q.value='e';q.dispatchEvent(new Event('input',{bubbles:true}))}],['menu',"exQ='';closeDrawer();location.hash='seance'",()=>$('#hub').click()],['ouvrir une séance passée',"closeDrawer();location.hash='historique'",()=>document.querySelectorAll('.h2-r')[1].click()],['fiche exercice',"closeModal();location.hash='seance'",()=>exSheet(S.sessions[0].exercises[0].exId)]]
+ for(const [n,avant,geste] of G){const a=[];for(let i=0;i<6;i++){(0,eval)(avant);await W(800);const t=performance.now();geste();await f();a.push(performance.now()-t);await W(500)}R[n]=Math.round(a.sort((x,y)=>x-y)[3])}
+ closeModal();return R}"""
 def vitesse(nav,port,R):
     for peau in('core','gympt'):
         ouv=[]
@@ -138,6 +153,7 @@ def vitesse(nav,port,R):
             V['ecrans'][v]=min(a,key=lambda x:x['affichage'])
         p.evaluate("location.hash='seance'");p.wait_for_timeout(1500);x=m();p.wait_for_timeout(4000);y=m()
         V['repos_4s']={k:round(y[k]-x[k],3) for k in('LayoutCount','RecalcStyleCount','ScriptDuration','TaskDuration')}
+        V['gestes']=p.evaluate(GESTES)
         V['memoire_mo']=round(y['JSHeapUsedSize']/1e6,1);R['vitesse'][peau]=V;p.context.close()
     app=os.path.join(RACINE,'repush-serv/app.html');R['poids_ko']={'app.html':os.path.getsize(app)//1024,'as':sum(os.path.getsize(os.path.join(d,f)) for d,_,n in os.walk(os.path.join(RACINE,'repush-serv/as')) for f in n)//1024}
 
@@ -155,6 +171,10 @@ def parcours(nav,port,R):
             T['séance retrouvée après rechargement']=p.evaluate("!!S.active&&!!S.active.exercises[0].sets[0].done")
             T['historique intact']=p.evaluate("a=>JSON.stringify(S.sessions)===a",avant)
             T['retour écran par écran']=p.evaluate("async()=>{for(const v of ['exercices','progres','historique','profil','seance']){location.hash=v;await new Promise(r=>setTimeout(r,350));if(view!==v)return false}return true}")
+            p.evaluate("openWorkout()");p.wait_for_timeout(900);p.evaluate("[...document.querySelectorAll('#workout button')].find(e=>/Terminer/.test(e.innerText)&&e.offsetWidth).click()");p.wait_for_timeout(700);p.evaluate("document.querySelector('#mOk').click()");p.wait_for_timeout(2000)
+            T['séance terminée et enregistrée']=p.evaluate("n=>!S.active&&S.sessions.length===n+1",n0)
+            p.evaluate("document.querySelector('#okFin').click()");p.wait_for_timeout(900);p.evaluate("location.hash='historique'");p.wait_for_timeout(700);T['séance dans l’historique']=p.evaluate("document.querySelectorAll('.h2-c').length===S.sessions.length")
+            p.evaluate("location.hash='exercices'");p.wait_for_timeout(700);p.evaluate("document.querySelector('[data-cat=Tout]').click()");p.wait_for_timeout(1500);T['liste d’exercices complète']=p.evaluate("(()=>{const a=[...document.querySelectorAll('.moveline [data-a=openEx]')].map(e=>e.dataset.id).join(),b=allEx().map(e=>e.id).join();return a===b})()")
         except Exception as e:T['parcours interrompu : '+str(e).split('\n')[0][:140]]=False
         T['aucune erreur']=not p.erreurs
         if p.erreurs:T[' · '.join(dict.fromkeys(p.erreurs))[:300]]=False
@@ -164,7 +184,7 @@ def resume(R):
     L=[];G={}
     for ecran,l in R['design'].items():
         for x in l:G.setdefault((x['type'],x['el'],x['detail'] if x['type'] in('erreur','ecran-en-panne') else ''),[]).append((ecran,x))
-    ordre=['ecran-en-panne','erreur','debordement-page','hors-ecran','texte-coupe','texte-colle-au-bord','entete-trop-basse','coins-carres','contraste','trop-petit-au-doigt','texte-minuscule']
+    ordre=['ecran-en-panne','erreur','debordement-page','hors-ecran','texte-coupe','texte-colle-au-bord','entete-trop-basse','coins-carres','fond-trop-court','couleur-autre-theme','contraste','trop-petit-au-doigt','texte-minuscule']
     if R['design']:L.append(f"DESIGN : {len(R['design'])} écrans, {len(G)} défauts différents")
     for t in ordre:
         g=[(k,v) for k,v in G.items() if k[0]==t]
@@ -174,6 +194,7 @@ def resume(R):
     for peau,V in R['vitesse'].items():
         L.append(f"\nVITESSE {peau} (processeur ralenti 4×) : ouverture {V['ouverture_ms']} ms · mémoire {V['memoire_mo']} Mo · accueil immobile 4 s {V['repos_4s']}")
         for v,x in sorted(V['ecrans'].items(),key=lambda z:-z[1]['affichage']):L.append(f"  {v:11} affichage {x['affichage']:4} ms · blocage {x['blocage']:4} · défilement p95 {x['defile_p95']:5} ms, {x['saccades']} saccades/{x['images']} · {x['noeuds']} nœuds · {x['flous']} flous · {x['anims_infinies']} anim.")
+        if 'gestes' in V:L.append('  gestes, du toucher à l’image (ms) : '+' · '.join(f'{k} {v}' for k,v in V['gestes'].items()))
     for peau,T in R.get('parcours',{}).items():L.append(f"\nPARCOURS {peau} : "+' · '.join(('ok ' if v else 'ÉCHEC ')+k for k,v in T.items()))
     if 'poids_ko' in R:L.append(f"\nPOIDS {R['poids_ko']}")
     return '\n'.join(L)
