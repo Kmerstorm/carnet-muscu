@@ -134,7 +134,7 @@ html[data-skin=gympt] #ilLoad .il-prof i{background:linear-gradient(135deg,#7064
 </style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>REPUSH · V87</title>
+<title>REPUSH · V88</title>
 <meta name="theme-color" content="#050505">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -6581,7 +6581,7 @@ window.logout751=async (btn,coach77=false)=>{
  }
  }catch{}
  try{const x=JSON.parse(localStorage.getItem('serv70.auth')||'null');if(x)await fetch('https://bzmxgbelyomraywzsjfc.supabase.co/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:'sb_publishable_6V32HnqIgWm17Qu4vFLF_A_-iz8HIRM',Authorization:'Bearer '+x.access_token},signal:AbortSignal.timeout(4500)})}catch{}
- finally{if(native76)hcmd76('stop');localStorage.removeItem('serv70.auth');localStorage.removeItem('serv83.who');sessionStorage.removeItem('serv70.user');location.replace(coach77?'./?coach=1':'./')}
+ finally{window.quiet87?.();if(native76)hcmd76('stop');localStorage.removeItem('serv70.auth');localStorage.removeItem('serv83.who');sessionStorage.removeItem('serv70.user');location.replace(coach77?'./?coach=1':'./')}
 }
 function cloudMenu74(){
  openModal('<div class="mc49"><h2>Compte et sauvegarde</h2><p>Carnet, programmes et préférences. Hors photos et vidéos locales. Restauration manuelle.</p><label><input type="checkbox" '+(localStorage.getItem(scope52+'auto74')==='1'?'checked':'')+' onchange="localStorage.setItem(scope52+\'auto74\',this.checked?\'1\':\'0\');if(this.checked)cloud74(\'save\')"> Sauvegarde automatique après modification</label><button class="action49" onclick="cloud74(\'save\')">Sauvegarder sur Supabase</button><button class="action49" onclick="cloud74(\'restore\')">Restaurer le carnet</button><button class="action49" onclick="push74(this)">'+(localStorage.getItem("sub74")===serv70.id?"Désactiver":"Activer")+' les notifications</button><a class="action49" href="./?account=1">Mon compte</a><button type="button" class="action49" style="color:#ef4545!important" onclick="logout751(this)">Se déconnecter du serveur</button>'+(canCoach52?'':'<button class="action49" onclick="logout751(this,true)">Connexion Coach</button>')+'<button class="action49" onclick="closeModal()">Fermer</button></div>')
@@ -10737,9 +10737,9 @@ window.market77=async function(mode){
  const leads=await rest77('coach_leads77?'+(coach?'coach':'athlete')+'=eq.'+uid);
  if(!el.isConnected)return;
  if(coach){el.innerHTML='<p>Crée une invitation dans Mes athlètes, puis colle le lien ici pour répondre.</p>'+leads.map(r=>'<section class="card40 mk77"><b>'+esc(r.nickname)+'</b><p>'+(r.reply==='non'?'Refusée':r.reply?'Invitation envoyée':'Nouvelle demande')+'</p>'+btn("reply77('"+r.athlete+"',false)",'Envoyer une invitation')+(!r.reply?btn("reply77('"+r.athlete+"',true)",'Décliner'):'')+'</section>').join('')+(!leads.length?'Aucune demande reçue.':'');return}
- const cards=list.filter(a=>a.coach!==uid).map(a=>{
+ const hid87=JSON.parse(localStorage.getItem(scope52+'hide87')||'[]');const cards=list.filter(a=>a.coach!==uid&&!hid87.includes(a.coach)).map(a=>{
  const r=leads.find(l=>l.coach===a.coach);if(mode==='mine'&&!r)return '';
- return '<section class="card40 mk77"><h2>'+esc(a.title)+'</h2><p style="white-space:pre-line">'+esc(a.details)+'</p>'+(r?'<p>'+(!r.reply?'Demande envoyée':r.reply==='non'?'Demande déclinée':'Invitation reçue')+'</p>'+(r.reply&&r.reply!=='non'?'<a class="btn mk77" href="./app.html?join='+encodeURIComponent(r.reply)+'#mycoach">Voir l’invitation</a>':'')+btn("ask77('"+a.coach+"',true)",'Retirer la demande'):btn("ask77('"+a.coach+"',false)",'Demander un suivi'))+'<button type="button" class="link40 rep87" onclick="report87(\'annonce\',\''+String(a.coach).replace(/[^a-f0-9-]/gi,'')+'\')">Signaler cette annonce</button></section>'
+ return '<section class="card40 mk77"><h2>'+esc(a.title)+'</h2><p style="white-space:pre-line">'+esc(a.details)+'</p>'+(r?'<p>'+(!r.reply?'Demande envoyée':r.reply==='non'?'Demande déclinée':'Invitation reçue')+'</p>'+(r.reply&&r.reply!=='non'?'<a class="btn mk77" href="./app.html?join='+encodeURIComponent(r.reply)+'#mycoach">Voir l’invitation</a>':'')+btn("ask77('"+a.coach+"',true)",'Retirer la demande'):btn("ask77('"+a.coach+"',false)",'Demander un suivi'))+'<button type="button" class="link40 rep87" onclick="report87(\'annonce\',\''+String(a.coach).replace(/[^a-f0-9-]/gi,'')+'\')">Signaler</button> <button type="button" class="link40 rep87" onclick="hide87(\''+String(a.coach).replace(/[^a-f0-9-]/gi,'')+'\')">Masquer</button></section>'
  }).join('');
  el.innerHTML=cards?'<input type="search" class="mk77" placeholder="Nom, ville, spécialité" aria-label="Rechercher" oninput="for(const c of this.parentNode.querySelectorAll(\'section\'))c.hidden=!c.textContent.toLowerCase().includes(this.value.toLowerCase())">'+cards:'<p>'+(mode==='mine'?'Aucune demande en cours.':'Aucune annonce publiée pour le moment.')+'</p>'
  }catch{el.textContent='Chargement impossible. Vérifie ta connexion puis actualise.'}
@@ -11371,7 +11371,7 @@ window.erase84=()=>{
  openModal(`<form id="erase84"><h3>Supprimer mon compte</h3><p>Ton compte, ta sauvegarde en ligne, tes messages, bilans et photos partagés sont effacés définitivement. Le carnet de ce téléphone est effacé aussi.</p>${canCoach52?'<p>Tes suivis en cours s’arrêtent. Tes athlètes gardent leur propre historique.</p>':''}<p>Un abonnement Google Play se résilie séparément, dans le Play Store.</p><button type="button" class="link40" onclick="export84()">Exporter mes données avant</button><label>Mot de passe<input id="pass84" type="password" autocomplete="current-password" required maxlength="72"></label><p id="msg84" role="alert"></p><button class="btn danger block" style="margin-top:12px">Supprimer définitivement</button><button type="button" class="btn ghost block" style="margin-top:8px" onclick="closeModal()">Annuler</button></form>`,sh=>{
   $('#erase84',sh).onsubmit=async e=>{e.preventDefault();const f=e.target,go=f.querySelector('.danger'),say=t=>$('#msg84',sh).textContent=t;go.disabled=true;say('Suppression en cours…')
    try{await access72({op:'deleteAccount',password:$('#pass84',sh).value})}catch(x){go.disabled=false;return say(x.message||'Suppression impossible. Réessaie.')}
-   stale43=true;clearTimeout(pending32);clearTimeout(window.autoTimer74);if(native76)hcmd76('stop')
+   stale43=true;clearTimeout(pending32);clearTimeout(window.autoTimer74);window.quiet87?.();if(native76)hcmd76('stop')
    for(const k of Object.keys(localStorage))if(k.startsWith(scope52)||['serv70.auth','serv83.who','sub74'].includes(k))localStorage.removeItem(k)
    for(const d of (await indexedDB.databases?.().catch(()=>[]))||[])if(d.name?.startsWith(scope52))indexedDB.deleteDatabase(d.name)
    sessionStorage.clear();location.replace('./?deleted=1')}})
@@ -11391,6 +11391,7 @@ invitationForm752=function(){return _invite84()+past84()}
 </script><style>.rep87{width:auto!important;margin:8px 0 0;padding:6px 0!important;font-size:12.5px;opacity:.75;background:none!important;border:0!important}.person75 .rep87{margin:0 0 0 auto}.lock84{margin-top:14px}.lock84 a{text-decoration:none}</style><script id="app84">
 /* Signalement d'un contenu : le message part de la messagerie de l'utilisateur, il choisit ce qu'il écrit. */
 window.report87=(kind,ref='')=>{location.href='mailto:'+support44+'?subject='+encodeURIComponent('Signalement · '+kind)+'&body='+encodeURIComponent('Décris le problème : \n\n\nRéférence : '+(ref||id50||'')+'\nPour arrêter un suivi tout de suite : My Coach > Partage > Mettre fin au suivi.')}
+window.hide87=c=>{const l=JSON.parse(localStorage.getItem(scope52+'hide87')||'[]');l.push(c);localStorage.setItem(scope52+'hide87',JSON.stringify(l.slice(-200)));toast('Annonce masquée');render.force=true;render()}
 /* ---- Droits et abonnements. Tant que le serveur n'annonce pas l'ouverture, tout reste accessible. ---- */
 const PREMIUM84=['progres','stats','records','objectifs','corps']
 let rights84=(()=>{try{return JSON.parse(localStorage.getItem(scope52+'rights84'))||{}}catch{return {}}})()
@@ -11417,8 +11418,9 @@ if(window.STORE84){
  let planned=null
  const plan=()=>{const list=[],a=S.settings.alarm47,d=S.settings.daily77||{}
   if(a?.days?.length&&a.time)list.push({id:'workout',time:a.time,days:a.days,title:'REPUSH',text:title47(a)})
-  if(d.water)list.push({id:'water',time:d.water,title:'Hydratation',text:'Pense à boire un verre d’eau'})
-  if(d.sleep)list.push({id:'sleep',time:d.sleep,title:'Coucher',text:'C’est l’heure de préparer ton coucher'})
+  if(d.water){const mn=t=>{const [h,m]=t.split(':').map(Number);return h*60+m},from=mn(d.water),step=Number(d.every87)*60||0,to=step&&d.until87?mn(d.until87):from
+   for(let m=from,n=0;m<=Math.max(from,to)&&n<15;m+=step||1440,n++)list.push({id:'water'+n,time:String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),title:'Hydratation',text:'Pense à boire un verre d’eau'})}
+  if(d.bed)list.push({id:'sleep',time:d.bed,title:'Coucher',text:'C’est l’heure de préparer ton coucher'})
   const key=JSON.stringify(list);if(key!==planned){planned=key;app84('remind',{list})}}
  tick47=async()=>{};tick77=()=>{}
  const _cache84=cacheLocal;cacheLocal=function(){const r=_cache84.apply(this,arguments);try{plan()}catch{}return r}
@@ -11430,7 +11432,9 @@ if(window.STORE84){
   return ['seance','mycoach-coach'].includes(view)&&!page50&&!id50?'exit':false
  }
  const _routines84=routines77;window.routines77=()=>{_routines84();const p=document.querySelector('#sheet p');if(p&&/REPUSH ouvert/.test(p.textContent))p.textContent='Les rappels arrivent même quand REPUSH est fermé, à quelques minutes près. Autorise les notifications Android.'
-  const b=document.getElementById('dailySave77'),go=b.onclick;b.onclick=async()=>{go();if(Object.keys(S.settings.daily77||{}).length&&Notification.permission!=='granted')await Notification.requestPermission();plan()}}
+  const d=S.settings.daily77||{};document.getElementById('time77water').insertAdjacentHTML('afterend',`<label>Répéter<select id="every87">${[['0','Une fois'],['1','Toutes les heures'],['2','Toutes les 2 heures'],['3','Toutes les 3 heures']].map(x=>`<option value="${x[0]}" ${String(d.every87||0)===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></label><label>Jusqu’à<input type="time" id="until87" value="${d.until87||'20:00'}"></label>`)
+  document.querySelectorAll('#sheet a[href*="calendar.google"]').forEach(x=>x.remove())
+  const b=document.getElementById('dailySave77'),go=b.onclick;b.onclick=async()=>{const every=Number(document.getElementById('every87').value),until=document.getElementById('until87').value;go();if(S.settings.daily77?.water&&every){Object.assign(S.settings.daily77,{every87:every,until87:until});cacheLocal()}if(Object.keys(S.settings.daily77||{}).length&&Notification.permission!=='granted')await Notification.requestPermission();plan()}}
  const _alarm84=alarm47;alarm47=function(){_alarm84();const sh=document.querySelector('#sheet');sh.querySelector('.box47')?.remove();for(const p of sh.querySelectorAll('p'))if(/application est ouverte/.test(p.textContent))p.textContent='Le rappel arrive même quand REPUSH est fermé, à quelques minutes près. Le nom de la séance peut apparaître sur l’écran verrouillé.'}
 }
 if(window.STORE84){
@@ -11440,4 +11444,7 @@ if(window.STORE84){
    try{const role=rights84.role;await rightsOf84({op:'purchase',token:x.token});localStorage.setItem(k,Date.now());if(rights84.role==='coach'&&!canCoach52&&role!=='coach')toast('Espace coach ouvert. Déconnecte-toi puis reconnecte-toi pour y entrer.')}catch{}}})
  setTimeout(()=>{if(navigator.onLine)app84('restore',{asked:false})},12000)
 }
+
+/* Déconnexion ou suppression : plus aucun rappel, chrono ni lecture santé pour ce compte. */
+if(window.STORE84)window.quiet87=()=>{app84('remind',{list:[]});app84('restStop')}
 </script></body></html>

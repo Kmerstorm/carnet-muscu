@@ -1,0 +1,7 @@
+<!-- Versions d'essai uniquement : jamais dans l'appli publiée. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+ <uses-permission android:name="android.permission.health.WRITE_STEPS"/>
+ <uses-permission android:name="android.permission.health.WRITE_SLEEP"/>
+ <uses-permission android:name="android.permission.health.WRITE_NUTRITION"/>
+ <application><activity android:name="fr.repush.app.Mesures" android:exported="true"/></application>
+</manifest>

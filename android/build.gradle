@@ -14,7 +14,11 @@ android {
   versionCode v.code as int
   versionName v.name
  }
- buildTypes { release { minifyEnabled false } } /* signé hors du dépôt : aucune clé ici */
+ buildTypes {
+  release { minifyEnabled false } /* signé hors du dépôt : aucune clé ici */
+  source { initWith debug; applicationIdSuffix '.source'; matchingFallbacks = ['debug'] } /* essais : seconde appli qui écrit des mesures fictives */
+ }
+ sourceSets { debug { java.srcDirs += 'src/essai/java'; manifest.srcFile 'src/essai/AndroidManifest.xml' }; source { java.srcDirs += 'src/essai/java'; manifest.srcFile 'src/essai/AndroidManifest.xml' } }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
  bundle { language { enableSplit = false } }
  lint { abortOnError true; checkReleaseBuilds true; disable 'IconLauncherShape','GradleDependency','AndroidGradlePluginVersion' }

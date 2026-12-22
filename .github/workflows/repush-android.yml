@@ -26,7 +26,7 @@ jobs:
           ./preparer.sh
           mkdir -p ../out
           for n in 1 2 3; do
-            gradle --no-daemon testDebugUnitTest lintRelease assembleDebug assembleRelease bundleRelease 2>&1 | tee ../out/gradle.txt && exit 0
+            gradle --no-daemon testDebugUnitTest lintRelease assembleDebug assembleSource assembleRelease bundleRelease 2>&1 | tee ../out/gradle.txt && exit 0
             grep -q "Too Many Requests" ../out/gradle.txt || exit 1
             sleep 60
           done; exit 1

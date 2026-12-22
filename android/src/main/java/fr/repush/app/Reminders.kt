@@ -18,7 +18,7 @@ class Reminders : BroadcastReceiver() {
         if (i.action == FIRE) {
             val item = list(c).firstOrNull { it.getString("id") == i.getStringExtra("id") }
             if (item != null && RestService.allowed(c)) try {
-                NotificationManagerCompat.from(c).notify(("r" + item.getString("id")).hashCode(), NotificationCompat.Builder(c, App.REMIND).setSmallIcon(R.drawable.ic_stat)
+                NotificationManagerCompat.from(c).notify(("r" + item.getString("id").trimEnd { it.isDigit() }).hashCode(), NotificationCompat.Builder(c, App.REMIND).setSmallIcon(R.drawable.ic_stat)
                     .setContentTitle(item.optString("title", "REPUSH")).setContentText(item.optString("text")).setAutoCancel(true)
                     .setPriority(NotificationCompat.PRIORITY_HIGH).setCategory(NotificationCompat.CATEGORY_REMINDER).setContentIntent(RestService.open(c)).build())
             } catch (_: SecurityException) {}
@@ -28,12 +28,12 @@ class Reminders : BroadcastReceiver() {
 
     companion object {
         private const val FIRE = "fr.repush.app.REMIND"
-        private val IDS = listOf("workout", "water", "sleep")
+        private val ID = Regex("workout|sleep|water([0-9]|1[0-9])?")
         private fun store(c: Context) = c.getSharedPreferences("reminders", Context.MODE_PRIVATE)
 
         private fun list(c: Context): List<JSONObject> = try {
             val a = JSONArray(store(c).getString("list", "[]"))
-            (0 until a.length()).map { a.getJSONObject(it) }.filter { it.getString("id") in IDS }
+            (0 until a.length()).map { a.getJSONObject(it) }.filter { ID.matches(it.getString("id")) }
         } catch (_: Exception) { emptyList() }
 
         fun save(c: Context, items: JSONArray) {
@@ -46,12 +46,14 @@ class Reminders : BroadcastReceiver() {
         fun plan(c: Context) {
             val alarms = c.getSystemService(AlarmManager::class.java)
             val items = list(c)
-            for (id in IDS) {
+            val before = store(c).getStringSet("ids", emptySet()).orEmpty()
+            for (id in before + items.map { it.getString("id") }) {
                 val p = pending(c, id)
                 alarms.cancel(p)
                 val at = items.firstOrNull { it.getString("id") == id }?.let { next(it) } ?: continue
                 alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, p)
             }
+            store(c).edit().putStringSet("ids", items.map { it.getString("id") }.toSet()).apply()
         }
 
         /** Prochaine échéance, lundi = 0. */

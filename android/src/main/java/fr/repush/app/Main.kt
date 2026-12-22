@@ -152,6 +152,11 @@ class Main : ComponentActivity() {
                 try { pick.launch(p.createIntent()) } catch (_: Exception) { picker = null; cb.onReceiveValue(null) }
                 return true
             }
+            override fun onJsConfirm(v: WebView, url: String?, message: String?, r: JsResult): Boolean {
+                if (isFinishing) { r.cancel(); return true }
+                AlertDialog.Builder(this@Main).setTitle("REPUSH").setMessage(message).setPositiveButton("Confirmer") { _, _ -> r.confirm() }.setNegativeButton("Annuler") { _, _ -> r.cancel() }.setOnCancelListener { r.cancel() }.show()
+                return true
+            }
             override fun onJsPrompt(v: WebView, url: String?, message: String?, value: String?, r: JsPromptResult): Boolean {
                 if (message == null || !message.startsWith("repush.")) return false
                 if (!inside(url) || !inside(v.url)) { r.cancel(); return true }
