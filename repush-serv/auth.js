@@ -76,7 +76,7 @@ async function setup75(){
  if(read('auto74')===null)localStorage.setItem(key('auto74'),'1')
  const info=await cloud({op:'cloudInfo'})
  if(read('ready75')||read('surcharge.v1')!==null){
- if(!accountPage&&(!info||info.rev===Number(read('revision74')||0)))return enter75()
+ if(!accountPage)return enter75()
  ready(info&&info.rev!==Number(read('revision74')||0)?'Le serveur contient une autre version. Ouvre Menu → Mon compte pour la restaurer avant de modifier ce carnet.':'Compte connecté.')
  return
  }
@@ -116,6 +116,8 @@ async function start(){
  const role=personal&&user.email_confirmed_at?'athlete':user.app_metadata?.serv_role
  if(!['coach','athlete'].includes(role))throw {status:401}
  sessionStorage.setItem('serv70.user',JSON.stringify({id:user.id,role,personal,subscribed:user.app_metadata?.subscription_status==='active'&&(!user.app_metadata?.subscription_until||Date.parse(user.app_metadata.subscription_until)>Date.now())}))
+ const who83={id:user.id,role,personal,subscribed:JSON.parse(sessionStorage.getItem('serv70.user')).subscribed,email:user.email}
+ localStorage.setItem('serv83.who',JSON.stringify(who83))
  $('name70').textContent=role==='coach'?'Espace coach':user.email.startsWith('athlete1-')?'Athlète 1':'Athlète 2'
  const code72=new URLSearchParams(location.search).get('join')
 $('open72').href=role==='coach'?'./app.html#mycoach-coach':code72&&/^[a-f0-9-]{36}$/i.test(code72)?'./app.html?join='+code72+'#mycoach':'./app.html#seance'
@@ -148,10 +150,19 @@ $('change').onsubmit=e=>{e.preventDefault();run(async()=>{
 })}
 $('out').onclick=()=>run(async()=>{
  try{if(localStorage.getItem('sub74')){const reg=await navigator.serviceWorker.getRegistration('./');const sub=await reg?.pushManager.getSubscription();await sub?.unsubscribe();localStorage.removeItem('sub74')}}catch{}
- try{await api('/auth/v1/logout?scope=local',null,await access(),'POST')}finally{localStorage.removeItem(key);sessionStorage.removeItem('serv70.user');location.replace('./')}
+ try{await api('/auth/v1/logout?scope=local',null,await access(),'POST')}finally{localStorage.removeItem(key);localStorage.removeItem('serv83.who');sessionStorage.removeItem('serv70.user');location.replace('./')}
 })
 if(!read()&&new URLSearchParams(location.search).has('coach')){$('legacy75').click();form.elements.who.value='coach';$('heading').textContent='Connexion Coach'}
-if(read()){
+/* Carnet déjà présent sur cet appareil : on l'ouvre tout de suite, même sans réseau. Le compte est vérifié ensuite dans l'appli. */
+function known83(){
+ if(accountPage||new URLSearchParams(location.search).has('join'))return null
+ try{const w=JSON.parse(localStorage.getItem('serv83.who')||'null');return w?.id&&['coach','athlete'].includes(w.role)&&localStorage.getItem('serv70.'+w.id+'.surcharge.v1')!==null?w:null}catch{return null}
+}
+const fast83=read()&&known83()
+if(fast83){
+ form.hidden=true;leaving78=true;sessionStorage.setItem('serv70.user',JSON.stringify(fast83))
+ wait81().then(()=>location.replace(fast83.role==='coach'?'./app.html#mycoach-coach':'./app.html#seance'))
+}else if(read()){
  form.hidden=true
  run(async()=>{try{await start()}catch(e){if($('connected').hidden)form.hidden=false;throw e}}).finally(()=>{if(!leaving78)done78()})
 }else done78()
