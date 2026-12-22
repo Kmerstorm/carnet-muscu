@@ -93,6 +93,19 @@ class Health(private val a:Main){
       val result=if(chosen.isBlank())auto else c.aggregate(AggregateRequest(metric,range,dataOriginFilter=setOf(DataOrigin(chosen))))
       result[StepsRecord.COUNT_TOTAL]?.let{d.put("steps",it)}
       d.put("stepSources",JSONArray(result.dataOrigins.map{it.packageName}))
+      /* Health Connect ignore les applis absentes de sa liste de priorité : on garde alors la source la plus complète, sans jamais additionner deux sources. */
+      if(!d.has("steps")){
+       val byApp=mutableMapOf<String,Long>()
+       var token:String?=null
+       do{
+        val page=c.readRecords(ReadRecordsRequest(StepsRecord::class,timeRangeFilter=range,pageToken=token))
+        for(x in page.records)if(x.startTime>=start)byApp.merge(x.metadata.dataOrigin.packageName,x.count){a,b->a+b}
+        token=page.pageToken
+       }while(token!=null&&active)
+       stepApps.addAll(byApp.keys)
+       val best=if(chosen.isNotBlank())byApp.entries.firstOrNull{it.key==chosen} else byApp.maxByOrNull{it.value}
+       if(best!=null)d.put("steps",best.value).put("stepSources",JSONArray(listOf(best.key)))
+      }
      }catch(e:Exception){failures.add("Pas")}
      /* Repas : une seule appli par jour. Deux applis qui recopient le même repas ne s'additionnent jamais. */
      if(food in g)try{
@@ -130,6 +143,23 @@ class Health(private val a:Main){
        val r=c.aggregate(AggregateRequest(setOf(SleepSessionRecord.SLEEP_DURATION_TOTAL),TimeRangeFilter.between(from,to)))
        r[SleepSessionRecord.SLEEP_DURATION_TOTAL]?.let{if(it.toMinutes()>0)d.put("sleep",Math.round(it.toMinutes()/6.0)/10.0)}
        sources.addAll(r.dataOrigins.map{it.packageName})
+       if(!d.has("sleep")){
+        /* Même règle pour la nuit : une seule source, périodes d'éveil retirées. */
+        val byApp=mutableMapOf<String,Long>()
+        var token:String?=null
+        do{
+         val page=c.readRecords(ReadRecordsRequest(SleepSessionRecord::class,timeRangeFilter=TimeRangeFilter.between(from,to),pageToken=token))
+         for(x in page.records){
+          val a=maxOf(x.startTime,from);val b=minOf(x.endTime,to)
+          if(b<=a)continue
+          val awake=x.stages.filter{it.stage==SleepSessionRecord.STAGE_TYPE_AWAKE||it.stage==SleepSessionRecord.STAGE_TYPE_AWAKE_IN_BED||it.stage==SleepSessionRecord.STAGE_TYPE_OUT_OF_BED}
+           .sumOf{maxOf(0L,minOf(it.endTime,b).epochSecond-maxOf(it.startTime,a).epochSecond)}
+          byApp.merge(x.metadata.dataOrigin.packageName,b.epochSecond-a.epochSecond-awake){m,n->m+n}
+         }
+         token=page.pageToken
+        }while(token!=null&&active)
+        byApp.maxByOrNull{it.value}?.let{if(it.value>=60){d.put("sleep",Math.round(it.value/360.0)/10.0);sources.add(it.key)}}
+       }
       }
      }catch(e:Exception){failures.add("Sommeil")}
      if(other.isNotEmpty())try{

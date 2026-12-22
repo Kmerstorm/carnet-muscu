@@ -42,7 +42,7 @@ await step('santé, mesures fictives',async()=>{for(const [q,j] of[[P,'a'],[P+'.
  console.log(sh('logcat -d -s RepushMesures:*').split('\n').slice(-4).join(' / '))
  sh(`am start -n ${P}/.Main`);await wait(2000);await p.evaluate(()=>hcmd76('read'));await wait(9000)
  const d=await p.evaluate(()=>({h:hc76.days?.[day76(Date.now()-864e5)],apps:hc76.foodApps,step:hc76.stepApps}));console.log(JSON.stringify(d))
- t('repas : un seul exportateur compté',d.h?.kcalIn===2000&&d.apps?.length===2);t('macros du même exportateur',d.h?.protein===140);t('nuit à cheval sur minuit rattachée au réveil',d.h?.sleep===8)
+ t('repas : un seul exportateur compté',d.h?.kcalIn===2000&&d.apps?.length===2);t('macros du même exportateur',d.h?.protein===140);t('pas : une seule source, jamais la somme',d.h?.steps===7000&&d.step?.length===2);t('nuit à cheval sur minuit rattachée au réveil',d.h?.sleep===8)
  await p.evaluate(x=>meal84(x),P+'.source');await wait(8000);t('choix de l’appli des repas respecté',(await p.evaluate(()=>hc76.days[day76(Date.now()-864e5)].kcalIn))===700);await p.evaluate(()=>meal84(''));shot('16-sante-mesures')})
 await step('abonnements',async()=>{const r=await p.evaluate(()=>new Promise(d=>{on84('billing',d);app84('products');setTimeout(()=>d('silence'),15000)}));t('facturation : réponse propre sans produit',r!=='silence',JSON.stringify(r))})
 await step('invitation',async()=>{sh(`am start -a android.intent.action.VIEW -d "repush://join?code=10000000-0000-4000-8000-000000000001" ${P}`);await wait(6000);t('lien d’invitation reconnu',await p.evaluate(()=>location.href.includes('join=')));shot('14-invitation')})
