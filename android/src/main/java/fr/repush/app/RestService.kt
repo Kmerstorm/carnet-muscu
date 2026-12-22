@@ -35,7 +35,7 @@ class RestService : Service() {
         override fun run() {
             val left = end - System.currentTimeMillis()
             if (left <= 300) return
-            try { NotificationManagerCompat.from(this@RestService).notify(ID, note()) } catch (_: SecurityException) {}
+            try { NotificationManagerCompat.from(this@RestService).notify(ID, note()) } catch (_: Exception) {}
             clock.postDelayed(this, next(left))
         }
     }
@@ -59,7 +59,7 @@ class RestService : Service() {
         val left = end - System.currentTimeMillis()
         try {
             ServiceCompat.startForeground(this, ID, note(), if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_HEALTH else 0)
-        } catch (e: Exception) { quit(); return START_NOT_STICKY }
+        } catch (e: Exception) { android.util.Log.w("RepushRest", "chrono impossible", e); quit(); return START_NOT_STICKY }
         if (left <= 0) { quit(); return START_NOT_STICKY }
         NotificationManagerCompat.from(this).cancel(ID + 1)
         wake?.let { if (it.isHeld) it.release() }
@@ -79,7 +79,7 @@ class RestService : Service() {
 
     /* Android 16 : « mise à jour en direct », affichée en grand écran verrouillé et dans la barre d'état. Avant : carte REPUSH. */
     private fun note(): Notification {
-        if (Build.VERSION.SDK_INT >= 36 && getSystemService(NotificationManager::class.java).canPostPromotedNotifications()) return live()
+        if (Build.VERSION.SDK_INT >= 36 && getSystemService(NotificationManager::class.java).canPostPromotedNotifications()) try { return live() } catch (e: Exception) { android.util.Log.w("RepushRest", "affichage en direct refusé", e) }
         return NotificationCompat.Builder(this, App.REST).setSmallIcon(R.drawable.ic_stat)
             .setContentTitle("Repos · " + digits()).setContentText(label.ifBlank { "Série suivante" })
             .setCustomContentView(card(R.layout.rest_small)).setCustomBigContentView(card(R.layout.rest_big))
