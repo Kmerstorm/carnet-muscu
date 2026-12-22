@@ -1,7 +1,8 @@
 <resources>
  <string name="health_title">REPUSH · Santé</string>
- <string name="health_text">Avec ton accord, REPUSH lit dans Health Connect les pas, le sommeil, les calories et l’alimentation des sept derniers jours. Ces mesures servent uniquement à afficher ton activité, suivre tes objectifs et préparer ton bilan.\n\nREPUSH n’écrit rien dans Health Connect et ne lit rien en arrière-plan. Aucune publicité, aucune revente. Ton coach ne voit que ce que tu choisis de lui transmettre.\n\nTu peux retirer ces accès à tout moment dans Health Connect.</string>
+ <string name="health_text">Avec ton accord, REPUSH lit dans Health Connect les pas, le sommeil, les calories, l’alimentation et les activités des sept derniers jours, ainsi que le poids des trente derniers jours. Ces mesures servent uniquement à afficher ton activité, suivre tes objectifs et préparer ton bilan.\n\nSi tu l’autorises, REPUSH y écrit tes séances de musculation terminées (date, durée, nom, résumé), pour que tes autres applis les voient. Rien n’est lu en arrière-plan. Aucune publicité, aucune revente. Ton coach ne voit que ce que tu choisis de lui transmettre.\n\nTu peux retirer ces accès à tout moment dans Health Connect.</string>
  <string name="privacy">Politique de confidentialité</string>
+ <string name="rest_title">REPOS</string>
  <string name="ch_rest">Chrono de repos</string>
  <string name="ch_end">Fin du repos</string>
  <string name="ch_remind">Rappels</string>

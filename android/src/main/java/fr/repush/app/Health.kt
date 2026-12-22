@@ -20,7 +20,10 @@ class Health(private val a:Main){
  private val sleep=HealthPermission.getReadPermission(SleepSessionRecord::class)
  private val food=HealthPermission.getReadPermission(NutritionRecord::class)
  private val burn=HealthPermission.getReadPermission(TotalCaloriesBurnedRecord::class)
- private val perms=setOf(steps,sleep,food,burn)
+ private val weight=HealthPermission.getReadPermission(WeightRecord::class)
+ private val sport=HealthPermission.getReadPermission(ExerciseSessionRecord::class)
+ private val write=HealthPermission.getWritePermission(ExerciseSessionRecord::class)
+ private val perms=setOf(steps,sleep,food,burn,weight,sport,write)
  private var active=false
  private var reading=false
  private var selected=""
@@ -64,7 +67,7 @@ class Health(private val a:Main){
    try {
     val c=HealthConnectClient.getOrCreate(a)
     val g=c.permissionController.getGrantedPermissions().intersect(perms)
-    val flags=JSONObject().put("steps",steps in g).put("nutrition",food in g).put("sleep",sleep in g).put("burn",burn in g)
+    val flags=JSONObject().put("steps",steps in g).put("nutrition",food in g).put("sleep",sleep in g).put("burn",burn in g).put("weight",weight in g).put("sport",sport in g).put("write",write in g)
     if(g.isEmpty()){emit("denied",JSONObject().put("permissions",flags));return@launch}
     val days=JSONObject()
     val sources=mutableSetOf<String>()
@@ -170,8 +173,79 @@ class Health(private val a:Main){
      days.put(day.toString(),d)
     }
     sources.addAll(stepApps)
-    if(active&&!pending)emit("ok",JSONObject().put("days",days).put("permissions",flags).put("stepApps",JSONArray(stepApps.toList())).put("selected",chosen).put("foodApps",JSONArray(foodApps.toList())).put("foodSelected",foodChoice).put("failures",JSONArray(failures.toList())).put("zone",zone.id).put("sources",JSONArray(sources.toList())).put("granted",g.size).put("updated",System.currentTimeMillis()))
+    /* Dernier envoi de chaque appli : dit d'où vient un retard sans rien deviner. */
+    val seenApps=mutableMapOf<String,Long>()
+    val kinds=mutableMapOf<String,MutableSet<String>>()
+    val weekAgo=today.minusDays(6).atStartOfDay(zone).toInstant()
+    suspend fun <T:Record> latest(type:kotlin.reflect.KClass<T>,name:String,from:Instant=weekAgo):List<T> = try{
+     val list=c.readRecords(ReadRecordsRequest(type,timeRangeFilter=TimeRangeFilter.between(from,now),ascendingOrder=false,pageSize=500)).records
+     for(x in list){val pkg=x.metadata.dataOrigin.packageName;if(pkg==a.packageName)continue
+      seenApps.merge(pkg,x.metadata.lastModifiedTime.toEpochMilli()){m,n->maxOf(m,n)};kinds.getOrPut(pkg){mutableSetOf()}.add(name)}
+     list
+    }catch(e:Exception){failures.add(name);emptyList()}
+    if(steps in g)latest(StepsRecord::class,"Pas")
+    if(sleep in g)latest(SleepSessionRecord::class,"Sommeil")
+    if(food in g)latest(NutritionRecord::class,"Repas")
+    if(burn in g)latest(TotalCaloriesBurnedRecord::class,"Calories dépensées")
+    val weights=JSONArray()
+    if(weight in g)for(x in latest(WeightRecord::class,"Poids",today.minusDays(29).atStartOfDay(zone).toInstant()))
+     if(x.metadata.dataOrigin.packageName!=a.packageName&&weights.length()<60)weights.put(JSONObject().put("t",x.time.toEpochMilli()).put("kg",Math.round(x.weight.inKilograms*10)/10.0).put("app",x.metadata.dataOrigin.packageName))
+    val sports=JSONArray()
+    if(sport in g)for(x in latest(ExerciseSessionRecord::class,"Activités"))
+     if(x.metadata.dataOrigin.packageName!=a.packageName&&sports.length()<40)sports.put(JSONObject().put("t",x.startTime.toEpochMilli()).put("end",x.endTime.toEpochMilli()).put("kind",sportName(x.exerciseType)).put("title",(x.title?:"").take(60)).put("app",x.metadata.dataOrigin.packageName))
+    val apps=JSONObject()
+    for((k,v) in seenApps)apps.put(k,JSONObject().put("last",v).put("kinds",JSONArray(kinds[k]?.toList()?:listOf<String>())))
+    if(active&&!pending)emit("ok",JSONObject().put("days",days).put("apps",apps).put("weights",weights).put("sports",sports).put("permissions",flags).put("stepApps",JSONArray(stepApps.toList())).put("selected",chosen).put("foodApps",JSONArray(foodApps.toList())).put("foodSelected",foodChoice).put("failures",JSONArray(failures.toList())).put("zone",zone.id).put("sources",JSONArray(sources.toList())).put("granted",g.size).put("updated",System.currentTimeMillis()))
    }catch(e:SecurityException){emit("denied")}catch(e:Exception){emit("error")}finally{reading=false;if(pending){pending=false;refresh()}}
   }
+ }
+ /* Séances REPUSH écrites dans Health Connect, uniquement avec l'accord d'écriture. Le même identifiant remplace, jamais de doublon. */
+ fun workouts(list:JSONArray){
+  if(HealthConnectClient.getSdkStatus(a)!=HealthConnectClient.SDK_AVAILABLE)return
+  a.lifecycleScope.launch{
+   val sent=JSONArray();var state="ok"
+   try{
+    val c=HealthConnectClient.getOrCreate(a)
+    if(write !in c.permissionController.getGrantedPermissions())state="denied"
+    else{
+     val zone=ZoneId.systemDefault();val now=Instant.now()
+     val records=mutableListOf<ExerciseSessionRecord>()
+     for(i in 0 until minOf(list.length(),50)){
+      val w=list.getJSONObject(i);val from=Instant.ofEpochMilli(w.getLong("start"));val to=minOf(Instant.ofEpochMilli(w.getLong("end")),now)
+      if(!to.isAfter(from))continue
+      records.add(ExerciseSessionRecord(startTime=from,startZoneOffset=zone.rules.getOffset(from),endTime=to,endZoneOffset=zone.rules.getOffset(to),
+       metadata=androidx.health.connect.client.records.metadata.Metadata.manualEntry(clientRecordId="repush-"+w.getString("id").take(80),clientRecordVersion=w.optLong("v",1)),
+       exerciseType=ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING,title=w.optString("name").take(80),notes=w.optString("notes").take(400)))
+      sent.put(w.getString("id"))
+     }
+     if(records.isNotEmpty())c.insertRecords(records)
+    }
+   }catch(e:Exception){state="error"}
+   a.tellPage("workouts",JSONObject().put("state",state).put("ids",if(state=="ok")sent else JSONArray()).toString())
+  }
+ }
+ fun forget(id:String){
+  if(HealthConnectClient.getSdkStatus(a)!=HealthConnectClient.SDK_AVAILABLE)return
+  a.lifecycleScope.launch{try{HealthConnectClient.getOrCreate(a).deleteRecords(ExerciseSessionRecord::class,emptyList(),listOf("repush-"+id.take(80)))}catch(_:Exception){}}
+ }
+ private fun sportName(t:Int)=when(t){
+  ExerciseSessionRecord.EXERCISE_TYPE_RUNNING->"Course à pied"
+  ExerciseSessionRecord.EXERCISE_TYPE_RUNNING_TREADMILL->"Tapis de course"
+  ExerciseSessionRecord.EXERCISE_TYPE_WALKING->"Marche"
+  ExerciseSessionRecord.EXERCISE_TYPE_HIKING->"Randonnée"
+  ExerciseSessionRecord.EXERCISE_TYPE_BIKING->"Vélo"
+  ExerciseSessionRecord.EXERCISE_TYPE_BIKING_STATIONARY->"Vélo d’intérieur"
+  ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_POOL,ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_OPEN_WATER->"Natation"
+  ExerciseSessionRecord.EXERCISE_TYPE_ROWING_MACHINE->"Rameur"
+  ExerciseSessionRecord.EXERCISE_TYPE_ELLIPTICAL->"Elliptique"
+  ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING,ExerciseSessionRecord.EXERCISE_TYPE_WEIGHTLIFTING->"Musculation"
+  ExerciseSessionRecord.EXERCISE_TYPE_HIGH_INTENSITY_INTERVAL_TRAINING->"HIIT"
+  ExerciseSessionRecord.EXERCISE_TYPE_YOGA->"Yoga"
+  ExerciseSessionRecord.EXERCISE_TYPE_PILATES->"Pilates"
+  ExerciseSessionRecord.EXERCISE_TYPE_BOXING->"Boxe"
+  ExerciseSessionRecord.EXERCISE_TYPE_SOCCER->"Football"
+  ExerciseSessionRecord.EXERCISE_TYPE_BASKETBALL->"Basket"
+  ExerciseSessionRecord.EXERCISE_TYPE_TENNIS->"Tennis"
+  else->"Activité"
  }
 }

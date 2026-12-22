@@ -4,6 +4,7 @@ import hashlib,json,os
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..');P=os.path.join(R,'repush-serv')
 files=[]
 for d,_,n in os.walk(P):
+    if os.path.relpath(d,P).split(os.sep)[0]=='media':continue # images : gardées au fur et à mesure
     for f in n:
         p=os.path.relpath(os.path.join(d,f),P).replace(os.sep,'/')
         if f=='sw.js' or f.endswith('.apk'):continue

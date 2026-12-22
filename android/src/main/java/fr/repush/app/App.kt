@@ -10,7 +10,12 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         val m = getSystemService(NotificationManager::class.java)
-        m.createNotificationChannel(NotificationChannel(REST, getString(R.string.ch_rest), NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
+        m.createNotificationChannel(NotificationChannel(REST, getString(R.string.ch_rest), NotificationManager.IMPORTANCE_DEFAULT).apply {
+            /* Importance normale mais sans son ni vibration : beaucoup de téléphones cachent les canaux silencieux écran verrouillé. */
+            setShowBadge(false); setSound(null, null); enableVibration(false); enableLights(false)
+            lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+        })
+        try { m.deleteNotificationChannel("rest") } catch (_: Exception) {}
         m.createNotificationChannel(NotificationChannel(END, getString(R.string.ch_end), NotificationManager.IMPORTANCE_HIGH).apply {
             enableVibration(true)
             vibrationPattern = longArrayOf(0, 600, 150, 600)
@@ -21,7 +26,7 @@ class App : Application() {
     }
 
     companion object {
-        const val REST = "rest"
+        const val REST = "rest90"
         const val END = "rest_end"
         const val REMIND = "reminders"
     }

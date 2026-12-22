@@ -27,7 +27,7 @@ class Mesures : ComponentActivity() {
                 val list: List<Record> = if (kind == "a") listOf(
                     meal(8, 500.0, 30.0, 60.0, 15.0), meal(12, 700.0, 50.0, 80.0, 20.0), meal(16, 0.0, 0.0, 0.0, 0.0), meal(20, 800.0, 60.0, 70.0, 30.0), steps(10, 4000), steps(15, 3000),
                     SleepSessionRecord(startTime = at(day.minusDays(1), 23), startZoneOffset = off, endTime = at(day, 7), endZoneOffset = off, metadata = Metadata.manualEntry()))
-                else listOf(meal(12, 700.0, 50.0, 80.0, 20.0), steps(10, 4000))
+                else listOf(meal(12, 700.0, 50.0, 80.0, 20.0), steps(10, 4000), WeightRecord(time = at(day, 7), zoneOffset = off, weight = Mass.kilograms(77.4), metadata = Metadata.manualEntry()))
                 HealthConnectClient.getOrCreate(this@Mesures).insertRecords(list)
                 Log.i("RepushMesures", "écrit $kind ${list.size}")
             } catch (e: Exception) { Log.e("RepushMesures", "échec", e) }
