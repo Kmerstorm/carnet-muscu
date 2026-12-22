@@ -7117,7 +7117,7 @@ function member56(a){
  const n=items75.filter(unread75).length,fs=a.feedback.filter(f=>f.week).length
  const tile=([key,name,detail])=>`<button class="tile56" onclick="${key==='alerts'?'show75()':"goto50('"+key+"')"}"><i>${icon56(key)}</i><b>${name}</b><span>${esc(detail)}</span></button>`
  const main=[['chat','Messages','Discussion'],['metrics','Progression',a.share?'Bilan mensuel':'Partage inactif'],['training','Entraînement',fresh?'À intégrer':a.assignment||a.training?'Mon programme':'À venir'],['food','Nutrition',a.food?'Plan alimentaire':'À venir'],['feedback','Bilans',fs?fs+' bilan'+(fs>1?'s':''):'Faire le point']]
- const tools=[['form','Questionnaire',a.form?'Complété':'À remplir'],['alerts','Notifications',n?n+' nouveauté'+(n>1?'s':''):S.settings.alarm47?.time||'Notifications'],['privacy','Partage',a.share?'Activé':'Désactivé']]
+ const tools=[['form','Questionnaire',a.form?'Complété':'À remplir'],['alerts','Notifications',n?n+' nouveauté'+(n>1?'s':''):S.settings.alarm47?.time||'À jour'],['privacy','Partage',a.share?'Activé':'Désactivé']]
  if(a.linked)tools.push(['contact','WhatsApp',prefs52().contacts?.[a.id]?'Mon contact':'Ajouter'])
  return `<section class="member56"><div class="cover56">${face74(a)}<strong>MON COACH</strong><h1>${esc(a.coach)}</h1><span>Suivi de ${esc(a.name)}</span></div>
  <div class="tiles56">${main.map(tile).join('')}</div>
@@ -8240,7 +8240,7 @@ function setHistF(v){histF=v;const hd=$('#h2Head'),top=hd?hd.getBoundingClientRe
 function vHist(){
   const names=[...new Set(S.sessions.map(s=>s.name))].sort((a,b)=>S.sessions.filter(x=>x.name===b).length-S.sessions.filter(x=>x.name===a).length);if(histF&&!names.includes(histF))histF='';
   const ss=[...S.sessions].filter(s=>!histF||s.name===histF).sort((a,b)=>b.date-a.date);
-  const dur=s=>s.duration&&s.duration<5*3600?fdur(s.duration):'';
+  const dur=s=>s.duration&&s.duration<5*3600?(s.duration<3600?Math.max(1,Math.round(s.duration/60))+' min':fdur(s.duration)):'';
   let h=`${PH('Historique','',`<button class="ph-a" data-a="addPast">${ic('plus',18)}Ajouter</button>`)}${trkTabs('historique')}<div style="margin-top:4px">${calHtml()}</div>
    <div class="h2-head" id="h2Head"><h2>Séances</h2><span>${ss.length}</span><div class="grow"></div>${names.length>1?`<button class="exf2-b h2-fb ${histF?'on':''}" data-a="histFilt">${ic('filter',17)}<span>Filtrer</span>${histF?'<i>1</i>':ic('chevron-down',15)}</button>`:''}</div>
    ${histF?`<div class="exf2-act"><button data-a="histF" data-id="">${esc(histF)}${ic('close',13)}</button></div>`:''}`;
@@ -11569,4 +11569,15 @@ alarm47=function(){reminders89()};window.routines77=()=>reminders89()
 if(!window.STORE84)tick77=function(){if(document.hidden)return;const now=new Date().toTimeString().slice(0,5),d=S.settings.daily77||{}
  for(const [k,times] of[['water',slots89(d)],['bed',d.bed?[d.bed]:[]]])if(times.includes(now)){const key='daily77.'+PROF+'.'+k,mark=day76()+' '+now;if(storage52.getItem(key)!==mark){storage52.setItem(key,mark);toast(k==='water'?t43('Pense à boire un verre d’eau','Time for a glass of water'):t43('C’est l’heure de préparer ton coucher','Time to get ready for bed'))}}}
 }
-</script></body></html>
+</script><style id="controle-css">
+/* Corrections de l'agent de contrôle : cohérence visuelle et zones tactiles, sans changer le dessin. */
+html[data-skin=gympt] body{--s2:#eaf1fb}
+#app details>summary{list-style:none}#app details>summary::-webkit-details-marker{display:none}
+#app .sectionbar button,#app .hw-name,#app a.sk62,.mq-brand,#app .icon-btn,.qs-past,.expandClock,#note64,.hw-avs{position:relative}
+#app .sectionbar button::before,#app .hw-name::before,#app a.sk62::before,.mq-brand::before,.qs-past::before,#note64::before,.hw-avs::before{content:'';position:absolute;inset:-9px -4px}
+#app .icon-btn::before,.expandClock::before{content:'';position:absolute;inset:-7px}
+/* Espace coach : champs et bouton de l'annonce dans le bleu nuit, plus de noir */
+html[data-skin=gympt] body .switch input:not(:checked)+span{background:#d5e0f0}
+html[data-coach58] #app .btn[onclick^=publish77]{background:#143258!important;border:1px solid #9fc8f552!important;color:#fff!important}
+html[data-coach58] #app input:not([type=checkbox]):not([type=radio]):not([type=range]),html[data-coach58] #app select,html[data-coach58] #app textarea{background-color:#0d2440!important;border:1px solid #9fc8f52e!important}
+</style></body></html>
