@@ -30,7 +30,7 @@ def ouvrir(nav,port,role='athlete',peau='core',l=390,h=844,frein=1,echelle=1,fig
     ctx=nav.new_context(viewport={'width':l,'height':h},device_scale_factor=echelle,is_mobile=True,has_touch=True,service_workers='block',locale='fr-FR',timezone_id='Europe/Paris')
     p=ctx.new_page();p.erreurs=[]
     if fige: # même heure de départ (16 h) à chaque passage : sinon la photo de fond tourne (et le grain change) et tout paraît modifié
-        p.add_init_script("{const V=Date,t0=new V();t0.setHours(16,0,0,0);const d=t0-performance.timeOrigin,n=()=>V.now()+d;window.Date=class extends V{constructor(...a){a.length?super(...a):super(n())}static now(){return n()}}let g=7;Math.random=()=>{g=(g*16807)%2147483647;return g/2147483647}}")
+        p.add_init_script("{const V=Date,t0=new V();t0.setHours(16,0,0,0);const d=t0-performance.timeOrigin,n=()=>V.now()+d;window.Date=class extends V{constructor(...a){a.length?super(...a):super(n())}static now(){return n()}};let g=7;Math.random=()=>{g=(g*16807)%2147483647;return g/2147483647}}")
     p.on('pageerror',lambda e:p.erreurs.append('JS : '+str(e)[:240]))
     p.on('response',lambda r:p.erreurs.append(f'{r.status} {r.url[-80:]}') if r.status>399 and '127.0.0.1' in r.url and 'favicon' not in r.url else None)
     p.on('dialog',lambda d:d.dismiss())
