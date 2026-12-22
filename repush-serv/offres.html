@@ -23,7 +23,7 @@ function show76(c){
  document.querySelectorAll('nav button').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===Number(c))));
  document.querySelector('#brand').textContent=c?'REPUSH Coach':'REPUSH Premium';
  document.querySelector('h1').innerHTML=c?'Accompagne<br>tes athlètes.':'Mesure chacun<br>de tes progrès.';
- document.querySelector('#perks').innerHTML=(c?['Planning et bilans par athlète','Programmes et plans nutritionnels','Messages et suivi des séances']:['Progression et records par exercice','Objectifs de pas, sommeil et nutrition','Historique et suivi des mensurations']).map(t=>'<section><strong>✓</strong>'+t+'</section>').join('');
+ document.querySelector('#perks').innerHTML=(c?['Planning et bilans par athlète','Programmes et plans nutritionnels','Messages et suivi des séances']:['Poids calculé, série par série','Courbes sans limite de durée','Toutes les fonctions gratuites incluses']).map(t=>'<section><strong>✓</strong>'+t+'</section>').join('');
  document.querySelectorAll('label b').forEach((el,i)=>el.textContent=(c?['9,99','99,90']:['1,99','19,90'])[i]+' €')
  window.prices84?.()
 }
