@@ -3,7 +3,7 @@
 Branche `agent-controle`. Rien ici n'est en ligne tant que Francois n'a pas donné son accord pour fusionner dans `main`.
 
 ## État
-- Dernière version de `main` contrôlée : 5c0a5c0 (V92), fusionnée dans la branche.
+- Dernière version de `main` contrôlée : fccb348 (V92, Android 1.0.9), fusionnée dans la branche. Le fichier 1.0.9 ne contient pas les corrections : il embarque une copie de l’appli faite depuis `main`.
 - Mesures de référence (processeur ralenti 4×, V92 → branche) : historique 146 → 104 ms (sombre), 196 → 125 ms (clair) · « Voir tout » les exercices ≈ 145 → 46 ms · taper une lettre dans la recherche ≈ 150 → 73 ms · déplier une séance passée 155-191 → 88-111 ms · menu ≈ 95 ms · fiche exercice ≈ 97 ms.
 - Ouverture : 2 786 → 2 677 ms (duel.py, 11 passages alternés, médiane ; les deux séries précédentes donnaient −131 et −164 ms). L'ouverture affichée par `controle.py vitesse` varie de ±0,2 s : ne rien en conclure, utiliser `duel.py`.
 
