@@ -5871,6 +5871,19 @@ const eqOf=e=>/smith/i.test(e.n||'')?'smith':(e.eq37||e.k);
 function exStats(){const m={};for(const s of S.sessions)for(const e of s.exercises){const ws=workSets(e);if(!ws.length)continue;const ex=getEx(e.exId);const o=m[e.exId]||(m[e.exId]={n:0,last:0,best:0,top:null});o.n++;
   if(s.date>o.last){o.last=s.date;o.top=ws.reduce((a,x)=>e1(x.kg,x.reps,ex)>e1(a.kg,a.reps,ex)?x:a,ws[0])}for(const x of ws)o.best=Math.max(o.best,e1(x.kg,x.reps,ex))}return m}
 let libraryMode='Tous',category='';
+/* Longue liste d'exercices : le haut s'affiche tout de suite, la suite arrive par petits paquets dans les images suivantes. */
+const moveRow91=e=>`<div class="moveline"><button data-a="openEx" data-id="${e.id}">${thumbOf(e,'moveth')}<span>${esc(dn(e.n))}<small>${esc(subOf(e))} · ${esc(KINDS[e.k]||e.k)}</small></span></button>${favBtn(e)}</div>`
+let late91=0
+function moveRows91(list){
+ const token=++late91,first=24
+ if(list.length<=first+12||window.scrollY>200&&render.last==='exercices')return list.map(moveRow91).join('')
+ let at=first
+ const more=()=>{const end=document.getElementById('late91-'+token);if(!end||token!==late91)return
+  end.insertAdjacentHTML('beforebegin',list.slice(at,at+=9).map(moveRow91).join(''))
+  if(at<list.length){end.style.height=(list.length-at)*68+'px';requestAnimationFrame(more)}else end.remove()}
+ requestAnimationFrame(()=>requestAnimationFrame(more))
+ return list.slice(0,first).map(moveRow91).join('')+`<div id="late91-${token}" aria-hidden="true" style="height:${(list.length-first)*68}px"></div>`
+}
 function liked(id){return (S.settings.savedMoves||[]).includes(id)}
 function favBtn(ex){return `<button class="fav" data-star="${esc(ex.id)}" aria-label="Favori" aria-pressed="${liked(ex.id)}">${ic('heart',23)}</button>`}
 function moveBrowser(){
@@ -5884,7 +5897,7 @@ function moveBrowser(){
  const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  list=list.filter(e=>(!exMusS.size||exMusS.has(subOf(e)))&&(!exEqS.size||exEqS.has(eqOf(e))||exEqS.has(e.k))&&(!exQ||decline41(e,exQ)||norm(e.n+' '+dn(e.n)).includes(norm(exQ))));
  return `<div class="modes">${['Tous','Favoris','Récents'].map(m=>`<button data-mode="${m}" aria-pressed="${libraryMode===m}">${m}</button>`).join('')}</div>${group}<div class="sectionbar"><h3>${sections?'Récemment utilisés':category||libraryMode}</h3>${category?'<button data-mode="Tous">Tous les groupes</button>':''}</div>
- ${list.map(e=>`<div class="moveline"><button data-a="openEx" data-id="${e.id}">${thumbOf(e,'moveth')}<span>${esc(dn(e.n))}<small>${esc(subOf(e))} · ${esc(KINDS[e.k]||e.k)}</small></span></button>${favBtn(e)}</div>`).join('')||'<p>'+(libraryMode==='Favoris'?'Touche le cœur d’un exercice pour le retrouver ici.':sections?'Tes derniers exercices apparaîtront ici.':'Aucun exercice trouvé.')+'</p>'}`
+ ${moveRows91(list)||'<p>'+(libraryMode==='Favoris'?'Touche le cœur d’un exercice pour le retrouver ici.':sections?'Tes derniers exercices apparaîtront ici.':'Aucun exercice trouvé.')+'</p>'}`
 }
 document.addEventListener('click',ev=>{
  const b=ev.target.closest('[data-mode],[data-cat],[data-star]');if(!b)return;
