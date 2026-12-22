@@ -134,7 +134,7 @@ html[data-skin=gympt] #ilLoad .il-prof i{background:linear-gradient(135deg,#7064
 </style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>REPUSH · V95</title>
+<title>REPUSH · V96</title>
 <meta name="theme-color" content="#050505">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -12012,4 +12012,263 @@ html[data-skin=gympt] #workout .calc95{background:#e4f0ffd9;border-color:#cfe3ff
 .plates94{display:block;padding:10px 0 14px;border-top:1px solid var(--line)}.plates94 span,.plates94 small{display:block}.plates94 input{width:100%;box-sizing:border-box;margin:8px 0 6px}.plates94 small{font-size:12.5px;opacity:.8}
 .file94{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0 14px}.save94{font-size:14px!important;line-height:1.5;margin:2px 0 0!important}
 #market77 a:not(.btn){color:inherit;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+</style><script id="js97">
+/* REPUSH V96 · Progression en quatre onglets et outils Premium : séries par muscle, cycles, croisements, photos, bilan du mois. */
+(()=>{
+const t=t43,DAY97=864e5
+/* Muscle principal : 16 exercices étaient classés d'après leur nom (un pont fessier comptait pour les pectoraux). Les fiches et les identifiants ne changent pas. */
+const FIX97={bridge:['glutes','hams'],one_leg_bridge:['glutes','hams'],feet_bench_bridge:['glutes.hams',''],pike_press:['delts','triceps.chest'],lateral_lunge:['quads.glutes','adductors.hams'],good_morning:['hams.lowback','glutes'],clamshell:['glutes',''],donkey_kick:['glutes','hams'],superman:['lowback','glutes'],side_plank_twist:['abs','delts'],bench_dips:['triceps','chest.delts'],arnold_press:['delts','triceps']}
+for(const id in FIX97){const e=LIB.find(x=>x.id===id),[p,q]=FIX97[id];if(e)e._m={p:p.split('.'),q:q?q.split('.'):[]}}
+/* ---------- semaines ---------- */
+const day0=(x=Date.now())=>{const d=new Date(x);d.setHours(0,0,0,0);return +d}
+const addD=(x,n)=>{const d=new Date(x);d.setDate(d.getDate()+n);return +d}
+const week0=(x=Date.now())=>{const d=day0(x),s=+(S.settings.weekStart??1);return addD(d,-((new Date(d).getDay()-s+7)%7))}
+const dm=x=>new Date(x).toLocaleDateString(locale29,{day:'numeric',month:'short'}),span=(a,b)=>{const y=b-a>190*DAY97,f=x=>y?new Date(x).toLocaleDateString(locale29,{day:'numeric',month:'short',year:'numeric'}):dm(x);return f(a)+' – '+f(b)}
+const nb=(n,d=0)=>Number(n).toLocaleString(locale29,{maximumFractionDigits:d})
+const strength=e=>getEx(e.exId)?.k!=='cardio'
+const between=(a,b)=>S.sessions.filter(s=>s.date>=a&&s.date<b&&!isClass(s)&&s.exercises.some(e=>strength(e)&&doneSets96(e).length))
+const volN=kg=>nb(Math.round(n97(kg)))+' '+U97()
+const setsOf=l=>l.reduce((n,s)=>n+s.exercises.reduce((m,e)=>m+(strength(e)?doneSets96(e).length:0),0),0)
+const volOf=l=>l.reduce((n,s)=>n+sessVol(s),0)
+const secOf=l=>l.reduce((n,s)=>n+(s.duration>0&&s.duration<6*3600?s.duration:0),0)
+function muscles97(a,b){const m={};for(const s of between(a,b))for(const e of s.exercises){if(!strength(e))continue;const n=doneSets96(e).length;if(n)for(const k of musclesOf(getEx(e.exId)).p)if(names43[k])m[k]=(m[k]||0)+n}return m}
+const lock=()=>!long96()
+const go=(v,s='progres')=>lock()?'offer96()':`location.hash='#${v}'`
+const head97=(title,right='')=>top84('progres',t('Progression','Progress'),'Premium',title,right,false)
+/* ---------- une seule rangée d'onglets ---------- */
+const tabs97=cur=>{const b=(k,l)=>`<button class="mq-tab ${cur===k?'on':''}" data-a="progTab" data-id="${k}" aria-pressed="${cur===k}">${l}</button>`,a=(k,l)=>`<a class="mq-tab ${cur===k?'on':''}" href="#${k}" ${cur===k?'aria-current="page"':''}>${l}</a>`
+ return `<div class="mq-tabs tabs91 tabs97" style="--n91:4">${b('global',t('Résumé','Summary'))}${b('ex',t('Exercices','Exercises'))}${a('historique',t('Historique','History'))}${a('corps',t('Corps','Body'))}</div>`}
+trkTabs=cur=>tabs97(cur)
+vProgTabs=function(){
+ /* Anciens liens : #stats ouvre le Résumé, #records la liste complète. */
+ if(view==='stats')progTab='global';else if(view==='progres'&&exFrom||view==='records')progTab='ex'
+ if(progTab==='analyse')progTab='global';if(progTab==='records')progTab='ex'
+ const h=PH(view==='records'?'Records':'Progression')+tabs97(progTab)
+ if(view==='records')return h+`<button type="button" class="link40 back97" data-a="progTab" data-id="ex">${ic('chevron-left',17)}<span>${t('Exercices','Exercises')}</span></button>`+vRecordsBody()
+ if(progTab==='ex')return h+vProg().replace(/<div class="ph">[\s\S]*?<\/div><\/div>/,'')+records97()
+ return h+summary97()
+}
+function records97(){const l=marks29('load').concat(marks29('reps'),marks29('time')).sort((a,b)=>b.t-a.t);if(!l.length)return ''
+ const val=r=>r.reps===0?secs96(r.v):r.kg>0?(r.ex.k==='bw'?'+':'')+w97(r.kg)+' × '+r.reps:r.reps+' reps'
+ return `<section class="mq-card simple63 rec97"><h3>Records</h3>${l.slice(0,3).map(r=>row97(r.ex.id,val(r),fshort(r.t))).join('')}<button type="button" class="link40" onclick="location.hash='#records'"><span>${t('Voir les '+l.length+' records','See all '+l.length+' bests')}</span>${ic('chevron-right',17)}</button></section>`}
+const row97=(id,val,sub='')=>`<button class="row63 row97" data-a="openEx" data-id="${esc(id)}">${thumbOf(getEx(id),'th97')}<span>${esc(dn(getEx(id).n))}${sub?`<small>${sub}</small>`:''}</span><b>${val}</b>${ic('chevron-right',16)}</button>`
+/* ---------- Résumé ---------- */
+let per97=7,open97=false
+const cycles97=()=>S.settings.cycles97||(S.settings.cycles97=[])
+const endC=c=>c.ended||addD(c.start,c.weeks*7),cur97=()=>cycles97().find(c=>c.start<=Date.now()&&endC(c)>Date.now())
+function range97(){
+ if(per97==='c'){const c=cur97();if(c&&!lock()){const n=Math.round((addD(day0(),1)-c.start)/DAY97);return {days:Math.max(1,n),label:c.name}}per97=7}
+ if(per97>90&&lock())per97=90
+ return {days:per97}
+}
+function bars97(days,start){
+ const step=days<=7?0:days<=200?7:30,list=[]
+ if(!step)for(let i=0;i<7;i++){const a=addD(start,i);list.push([a,addD(a,1),new Date(a).toLocaleDateString(locale29,{weekday:'short'})])}
+ else if(step===7){let b=addD(day0(),1);while(b>start&&list.length<27){const a=Math.max(start,addD(b,-7));list.unshift([a,b,new Date(a).toLocaleDateString(locale29,{day:'numeric',month:'numeric'})]);b=addD(b,-7)}}
+ else{const d=new Date();d.setDate(1);d.setHours(0,0,0,0);for(let i=11;i>=0;i--){const a=new Date(d);a.setMonth(a.getMonth()-i);const b=new Date(a);b.setMonth(b.getMonth()+1);list.push([+a,+b,a.toLocaleDateString(locale29,{month:'narrow'})])}}
+ const v=list.map(([a,b])=>setsOf(between(a,b))),max=Math.max(1,...v),many=list.length>8,ev=many?Math.ceil(list.length/4):1
+ return `<section class="mq-card simple63"><h3>${!step?t('Séries par jour','Sets per day'):step===7?t('Séries par semaine','Sets per week'):t('Séries par mois','Sets per month')}</h3><div class="bars63 ${many?'many97':''}" style="--k97:${list.length}">${list.map((x,i)=>`<div title="${dm(x[0])} · ${v[i]}">${many&&list.length>13?'':nb(v[i])}<i style="height:${Math.max(3,70*v[i]/max)}px"></i><em>${step===30||i%ev===0?x[2]:''}</em></div>`).join('')}</div></section>`
+}
+function summary97(){
+ const {days,label}=range97(),{lifts,start,prior,now}=stats43(days),A=between(start,now+1),B=between(prior,start)
+ const val=[[t('Séances','Workouts'),A.length,B.length,nb],[t('Séries','Sets'),setsOf(A),setsOf(B),nb],['Volume',volOf(A),volOf(B),volN],[t('Temps','Time'),secOf(A),secOf(B),x=>fmin97(x)]]
+ const seg=[[7,t('7 j','7d')],[28,t('28 j','28d')],[90,t('90 j','90d')],...(lock()?[]:[[180,t('6 m','6m')],[365,t('1 an','1y')],...(cur97()?[['c',t('Cycle','Cycle')]]:[])])]
+ let h=`<section class="mq-card simple63 evo97"><h3>${t('Évolution','Trend')}</h3><div class="seg97" style="--n:${seg.length}" role="group" aria-label="${t('Période','Period')}">${seg.map(([k,l])=>`<button type="button" aria-pressed="${per97===k}" onclick="per97('${k}')">${l}</button>`).join('')}</div>
+ <p>${label?esc(label)+' · ':''}${span(start,now)}<br><small>${t('avant','before')} : ${span(prior,start-1)}</small></p>
+ <div class="pair63">${val.map(([l,a,b,f])=>`<div class="mq-card"><small>${l}</small><strong>${f(a)}</strong><span>${t('avant','before')} ${f(b)}</span></div>`).join('')}</div></section>`
+ if(!A.length)return h+`<div class="mq-card empty">${t('Aucune séance sur cette période.','No workout in this period.')}</div>`+tools97()
+ h+=bars97(days,start)
+ const both=lifts.filter(x=>x.prev).sort((a,b)=>(b.best.load-b.prev.load)-(a.best.load-a.prev.load)),d=(a,b)=>a===b?t('Identique','Same'):(a>b?'+':'−')+w97(Math.abs(a-b))
+ const more=(l)=>l.slice(0,5).join('')+(l.length>5?`<details ${open97?'open':''}><summary>${t('Voir tout','Show all')} (${l.length})</summary>${l.slice(5).join('')}</details>`:'')
+ h+=`<section class="mq-card simple63"><h3>${t('Charge la plus lourde','Heaviest weight')}</h3>${both.length?more(both.map(x=>row97(x.id,d(x.best.load,x.prev.load),kgf97(x.prev.load)+' → '+w97(x.best.load)))):`<p>${t('Refais un même exercice avec charge sur les deux périodes pour les comparer.','No weighted exercise in both periods.')}</p>`}</section>`
+ if(!lock())h+=muscleCard97()
+ const c=new Map();for(const s of A)for(const e of s.exercises){const n=doneSets96(e).length;if(n&&strength(e))c.set(e.exId,n+(c.get(e.exId)||0))}
+ h+=`<section class="mq-card simple63"><h3>${t('Séries par exercice','Sets by exercise')}</h3>${more([...c].sort((a,b)=>b[1]-a[1]).map(([id,n])=>row97(id,nb(n)+t(n===1?' série':' séries',n===1?' set':' sets'))))}</section>`
+ return h+tools97()
+}
+const fmin97=s=>{const m=Math.round(s/60);return m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')}
+window.per97=k=>{per97=k==='c'?k:+k;open97=false;soft91()}
+/* Outils : pages dédiées. Sans Premium, une seule carte les présente. */
+function tools97(){
+ const l=[['muscle','muscles',t('Séries par muscle','Sets by muscle'),t('Chaque semaine, face à ta cible','Each week, against your target')],['calendar','cycle',t('Mon cycle','My cycle'),t('4 à 12 semaines, prévu et réalisé','4 to 12 weeks, planned and done')],['moon','croiser',t('Sommeil, poids, calories','Sleep, weight, calories'),t('À côté de tes séances','Next to your workouts')],['note','bilan',t('Bilan du mois','Monthly report'),t('Image ou PDF','Image or PDF')]]
+ const c=cur97(),sub=(v,s)=>v==='cycle'&&c?esc(c.name)+' · '+t('semaine ','week ')+wk97(c)+' / '+c.weeks:s
+ return `<section class="mq-card simple63 tools97"><h3>${lock()?'REPUSH Premium':t('Aller plus loin','Go further')}</h3>${(lock()?l:l.slice(1)).map(([i,v,n,s])=>`<button type="button" class="row63" onclick="${go(v)}">${ic(i,20)}<span>${n}<small>${sub(v,s)}</small></span>${ic('chevron-right',16)}</button>`).join('')}${lock()?`<p>${t('Aussi : comparaisons sur 6 mois et 1 an, poids calculé, photos avant / après.','Also: 6-month and 1-year comparisons, calculated weight, before / after photos.')}</p><a class="btn pri block" href="./offres.html#premium">${t('Voir les offres','See plans')}</a>`:''}</section>`
+}
+/* ---------- séries par muscle ---------- */
+const goal97=()=>S.settings.mus97||(S.settings.mus97={})
+let weekM=0
+const musRow=(k,n,g)=>`<div class="mus97 ${g&&n>=g?'full97':''}"><span>${muscle43(k)}</span><b>${n}${g?' / '+g:''}</b><i><u style="width:${g?Math.min(100,n/g*100):0}%"></u></i></div>`
+const musList=(a,b)=>{const m=muscles97(a,b),g=goal97();return Object.keys(names43).filter(k=>m[k]||g[k]).sort((x,y)=>(m[y]||0)-(m[x]||0)||(g[y]||0)-(g[x]||0)).map(k=>[k,m[k]||0,+g[k]||0])}
+/* Sans cible, la barre se lit par rapport au muscle le plus travaillé de la semaine. */
+const musBars=l=>{const max=Math.max(1,...l.map(x=>x[1]));return l.map(([k,n,g])=>g?musRow(k,n,g):`<div class="mus97 free97"><span>${muscle43(k)}</span><b>${n}</b><i><u style="width:${n/max*100}%"></u></i></div>`).join('')}
+function muscleCard97(){const a=week0(),l=musList(a,addD(a,7));return `<section class="mq-card simple63"><h3>${t('Séries par muscle','Sets by muscle')}</h3><p>${t('Cette semaine','This week')}</p>${l.length?musBars(l.slice(0,5)):`<p>${t('Aucune série cette semaine.','No sets this week.')}</p>`}<button type="button" class="link40" onclick="location.hash='#muscles'"><span>${t('Toutes les semaines et mes cibles','All weeks and my targets')}</span>${ic('chevron-right',17)}</button></section>`}
+function vMuscles(){
+ if(lock())return locked97(t('Séries par muscle','Sets by muscle'))
+ const a=addD(week0(),weekM*7),b=addD(a,7),l=musList(a,b)
+ return head97(t('Séries par muscle','Sets by muscle'))+nav97(span(a,b-1),weekM<0,'weekM97')+`<section class="mq-card simple63">${l.length?musBars(l):`<p>${t('Aucune série cette semaine.','No sets this week.')}</p>`}</section><button class="btn pri block" onclick="musGoals97()">${t('Régler mes cibles','Set my targets')}</button><p class="cx-help">${t('Séries validées, comptées sur le muscle principal. Échauffements et drops exclus.','Logged sets, counted on the main muscle. Warm-ups and drops excluded.')}</p>`
+}
+const nav97=(label,next,fn)=>`<div class="nav97"><button type="button" class="round40" onclick="${fn}(-1)" aria-label="${t('Précédent','Previous')}">${ic('chevron-left',19)}</button><b>${label}</b><button type="button" class="round40" ${next?'':'disabled'} onclick="${fn}(1)" aria-label="${t('Suivant','Next')}">${ic('chevron-right',19)}</button></div>`
+window.weekM97=n=>{weekM=Math.min(0,weekM+n);soft91()}
+window.musGoals97=()=>openModal(`<div class="sh62"><h2>${t('Cibles par semaine','Weekly targets')}</h2><p class="faint">${t('Nombre de séries par muscle. Laisse vide pour ne pas fixer de cible.','Sets per muscle. Leave empty for no target.')}</p><div class="card grid97">${Object.keys(names43).map(k=>`<label><span>${muscle43(k)}</span><input inputmode="numeric" maxlength="2" data-mg97="${k}" value="${goal97()[k]||''}"></label>`).join('')}</div><button class="btn pri block" id="mgOk97">${t('Enregistrer','Save')}</button></div>`,sh=>{sh.querySelector('#mgOk97').onclick=()=>{const g={};for(const i of sh.querySelectorAll('[data-mg97]')){const n=parseInt(i.value);if(n>0&&n<100)g[i.dataset.mg97]=n}S.settings.mus97=g;Store.saveMeta();closeModal();soft91();toast(t('✓ Cibles enregistrées','✓ Targets saved'))}})
+const locked97=title=>head97(title)+`<section class="card40"><h2>${t('Inclus dans REPUSH Premium','Included in REPUSH Premium')}</h2><p>${t('Ce que tu as déjà saisi reste enregistré.','What you already entered stays saved.')}</p><a class="btn pri block" href="./offres.html#premium">${t('Voir les offres','See plans')}</a></section>`
+/* ---------- cycles ---------- */
+const wk97=c=>Math.min(c.weeks,Math.max(1,Math.floor((Date.now()-c.start)/(7*DAY97)+1e-9)+1))
+const planW=(c,i)=>c.light&&i===c.weeks-1?Math.round(c.sets/2):c.sets
+function rowsC(c){const o=[],stop=c.ended||Infinity;for(let i=0;i<c.weeks;i++){const a=addD(c.start,7*i),b=addD(a,7);if(a>=stop)break;const l=between(a,b);o.push({i,a,b,ses:l.length,sets:setsOf(l),ps:c.ses,pt:planW(c,i),past:a<=Date.now()})}return o}
+function vCycle(){
+ if(lock())return locked97(t('Mon cycle','My cycle'))
+ const c=cur97()||cycles97().filter(x=>x.start>Date.now()).sort((a,b)=>a.start-b.start)[0],old=cycles97().filter(x=>x!==c).sort((a,b)=>b.start-a.start)
+ const line=(l,a,b)=>`<div class="mus97 ${b&&a>=b?'full97':''}"><span>${l}</span><b>${a} / ${b}</b><i><u style="width:${b?Math.min(100,a/b*100):0}%"></u></i></div>`
+ let h=head97(t('Mon cycle','My cycle'))
+ if(!c)h+=`<section class="mq-card simple63"><h3>${t('Aucun cycle en cours','No cycle running')}</h3><p>${t('Choisis une durée, un nombre de séances et de séries par semaine. Tu verras chaque semaine le prévu et le réalisé.','Pick a length and weekly workouts and sets. Each week shows planned and done.')}</p></section><button class="btn pri block" onclick="cycleForm97()">${t('Créer un cycle','Create a cycle')}</button>`
+ else{const R=rowsC(c),P=R.filter(r=>r.past),sum=k=>P.reduce((n,r)=>n+r[k],0),started=c.start<=Date.now()
+  h+=`<section class="mq-card simple63"><h3>${esc(c.name)}</h3><p>${started?t('Semaine ','Week ')+wk97(c)+' / '+c.weeks:t('Commence le ','Starts ')+dm(c.start)} · ${span(c.start,endC(c)-1)}</p>${started?line(t('Séances','Workouts'),sum('ses'),sum('ps'))+line(t('Séries','Sets'),sum('sets'),sum('pt')):''}</section>
+  <section class="mq-card simple63"><div class="cyc97 hd97"><span>${t('Semaine','Week')}</span><span>${t('Séances','Workouts')}</span><span>${t('Séries','Sets')}</span></div>${R.map(r=>`<div class="cyc97 ${started&&r.i===wk97(c)-1?'now97':''}"><span><b>S${r.i+1}</b><small>${dm(r.a)}${c.light&&r.i===c.weeks-1?' · '+t('allégée','light'):''}</small></span><span>${r.past?r.ses:'–'} / ${r.ps}</span><span>${r.past?r.sets:'–'} / ${r.pt}</span></div>`).join('')}</section>
+  <div class="two97"><button class="btn" onclick="cycleForm97('${c.id}')">${t('Modifier','Edit')}</button>${started?`<button class="btn" onclick="cycleEnd97('${c.id}')">${t('Terminer maintenant','End now')}</button>`:`<button class="btn" onclick="cycleDel97('${c.id}')">${t('Supprimer','Delete')}</button>`}</div>`}
+ if(old.length)h+=`<section class="mq-card simple63"><h3>${t('Cycles passés','Past cycles')}</h3>${old.map(x=>{const R=rowsC(x);return `<button type="button" class="row63" onclick="cycleOld97('${x.id}')"><span>${esc(x.name)}<small>${span(x.start,endC(x)-1)}</small></span><b>${R.reduce((n,r)=>n+r.ses,0)} / ${R.reduce((n,r)=>n+r.ps,0)}</b>${ic('chevron-right',16)}</button>`}).join('')}</section>${c?'':''}`
+ return h
+}
+window.cycleForm97=id=>{
+ const c=cycles97().find(x=>x.id===id),per=S.routines.length?Math.round(S.routines.reduce((n,r)=>n+r.items.reduce((m,i)=>m+(getEx(i.exId)?.k==='cardio'?0:+i.sets||0),0),0)/S.routines.length):15,ses=+S.settings.goal||3
+ const v=c||{name:t('Cycle ','Cycle ')+(cycles97().length+1),start:week0(),weeks:8,ses,sets:per*ses,light:false}
+ openModal(`<div class="sh62"><h2>${c?t('Modifier le cycle','Edit cycle'):t('Nouveau cycle','New cycle')}</h2><div class="card form97"><label><span>${t('Nom','Name')}</span><input id="cyN" maxlength="40" value="${esc(v.name)}"></label><label><span>${t('Début','Start')}</span><input id="cyD" type="date" value="${dIn(v.start)}"></label><label><span>${t('Durée','Length')}</span><select id="cyW">${Array.from({length:9},(_,i)=>i+4).map(n=>`<option value="${n}" ${n===v.weeks?'selected':''}>${n} ${t('semaines','weeks')}</option>`).join('')}</select></label><label><span>${t('Séances par semaine','Workouts per week')}</span><input id="cyS" inputmode="numeric" maxlength="2" value="${v.ses}"></label><label><span>${t('Séries par semaine','Sets per week')}</span><input id="cyT" inputmode="numeric" maxlength="3" value="${v.sets}"></label><label class="chk97"><span>${t('Dernière semaine allégée','Light last week')}<small>${t('Moitié des séries','Half the sets')}</small></span><input id="cyL" type="checkbox" ${v.light?'checked':''}></label></div><button class="btn pri block" id="cyOk">${t('Enregistrer','Save')}</button></div>`,sh=>{sh.querySelector('#cyOk').onclick=()=>{
+  const q=x=>sh.querySelector('#cy'+x),start=fromIn(q('D').value,'00:00'),n={name:q('N').value.trim(),start:start==null?null:day0(start),weeks:+q('W').value,ses:parseInt(q('S').value),sets:parseInt(q('T').value),light:q('L').checked}
+  if(!n.name||n.start==null||!(n.ses>0&&n.ses<22)||!(n.sets>0))return toast(t('Vérifie le nom, la date, les séances et les séries','Check name, date, workouts and sets'))
+  const stop=addD(n.start,n.weeks*7);if(cycles97().some(x=>x!==c&&n.start<endC(x)&&stop>x.start))return toast(t('Ces dates chevauchent un autre cycle','These dates overlap another cycle'))
+  if(c){Object.assign(c,n);delete c.ended}else cycles97().push({id:uid(),...n});Store.saveMeta();closeModal();soft91();toast(t('✓ Cycle enregistré','✓ Cycle saved'))}})
+}
+window.cycleEnd97=async id=>{const c=cycles97().find(x=>x.id===id);if(!c||!await ask(t('Terminer ce cycle aujourd’hui ? Il restera dans tes cycles passés.','End this cycle today? It stays in your past cycles.'),t('Terminer','End')))return;c.ended=addD(day0(),1);Store.saveMeta();if(per97==='c')per97=7;setTimeout(soft91,50)}
+window.cycleDel97=async id=>{if(!await ask(t('Supprimer ce cycle ? Tes séances ne changent pas.','Delete this cycle? Your workouts are untouched.'),t('Supprimer','Delete'),true))return;S.settings.cycles97=cycles97().filter(x=>x.id!==id);Store.saveMeta();setTimeout(soft91,50)}
+window.cycleOld97=id=>{const c=cycles97().find(x=>x.id===id);if(!c)return;openModal(`<div class="sh62"><h2>${esc(c.name)}</h2><p class="faint">${span(c.start,endC(c)-1)}</p><div class="card" style="padding:8px 14px"><div class="cyc97 hd97"><span>${t('Semaine','Week')}</span><span>${t('Séances','Workouts')}</span><span>${t('Séries','Sets')}</span></div>${rowsC(c).map(r=>`<div class="cyc97"><span><b>S${r.i+1}</b><small>${dm(r.a)}</small></span><span>${r.ses} / ${r.ps}</span><span>${r.sets} / ${r.pt}</span></div>`).join('')}</div><button class="more40" id="cyDel97">${t('Supprimer ce cycle','Delete this cycle')}</button></div>`,sh=>{sh.querySelector('#cyDel97').onclick=()=>{closeModal();setTimeout(()=>cycleDel97(id),350)}})}
+/* ---------- croisements : des faits côte à côte, aucune interprétation ---------- */
+let cm='sleep',cp='vol',cw=12,ck=-1
+const mean=l=>l.length?l.reduce((a,b)=>a+b,0)/l.length:null
+function cross97(){
+ const o=[];for(let i=cw-1;i>=0;i--){const a=addD(week0(),-7*i),b=addD(a,7),v=[]
+  if(cm==='w')for(const x of S.body)if(x.t>=a&&x.t<b&&x.w>0)v.push(x.w)
+  if(cm!=='w')for(let d=0;d<7;d++){const at=addD(a,d);if(at>Date.now())break;const n=log75(at+432e5)[cm];if(n>0)v.push(n)}
+  const l=between(a,b);o.push({a,b,m:mean(v),n:v.length,p:cp==='vol'?volOf(l):cp==='sets'?setsOf(l):l.length})}
+ return o
+}
+const CM={sleep:[t('Sommeil','Sleep'),v=>nb(v,1)+' h','moon'],w:[t('Poids','Weight'),v=>w97(Math.round(v*10)/10),'body'],kcal:['Calories',v=>nb(Math.round(v))+' kcal','flame']},CP97={vol:['Volume',volN],sets:[t('Séries','Sets'),v=>nb(v)],ses:[t('Séances','Workouts'),v=>nb(v)]}
+function plot97(o,k,f,line){
+ const W=340,H=96,n=o.length,v=o.map(x=>x[k]),ok=v.filter(x=>x!=null);if(!ok.length||!line&&!ok.some(Boolean))return `<p>${t('Aucune donnée sur cette période.','No data in this period.')}</p>`
+ const cell=W/n,lo=line?Math.min(...ok):0,hi=Math.max(...ok),pad=line?Math.max((hi-lo)*.25,hi*.01):0,Y=x=>H-6-(x-(lo-pad))/((hi+pad)-(lo-pad)||1)*(H-16)
+ let g='';if(line){const P=v.map((x,i)=>x==null?null:[cell*(i+.5),Y(x)]);let d='',on=false;P.forEach(p=>{if(!p){on=false;return}d+=(on?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1);on=true});g=`<path d="${d}" fill="none" stroke="var(--c97)" stroke-width="2"/>`+P.map((p,i)=>p?`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i===ck?5.5:4}" fill="var(--c97)"/>`:'').join('')}
+ else g=v.map((x,i)=>x?`<path d="${bar97(cell*i+Math.max(1,cell*.14),Y(x),cell-2*Math.max(1,cell*.14),H-6-Y(x))}" fill="var(--c97)" opacity="${ck>=0&&i!==ck?.45:1}"/>`:'').join('')
+ return `<svg viewBox="0 0 ${W} ${H+16}" class="plot97" role="img" aria-label="${f}"><line x1="0" x2="${W}" y1="${H-5.5}" y2="${H-5.5}" stroke="currentColor" opacity=".25"/>${g}${o.map((x,i)=>i%Math.ceil(n/4)===0?`<text x="${cell*(i+.5)}" y="${H+12}" text-anchor="${i?'middle':'start'}" fill="currentColor" opacity=".75" font-size="11">${dm(x.a)}</text>`:'').join('')}${o.map((x,i)=>`<rect x="${cell*i}" y="0" width="${cell}" height="${H+16}" fill="transparent" onclick="pick97(${i})"/>`).join('')}</svg>`
+}
+const bar97=(x,y,w,h)=>{const r=Math.min(4,w/2,h);return `M${x.toFixed(1)},${(y+h).toFixed(1)}V${(y+r).toFixed(1)}q0,-${r} ${r},-${r}H${(x+w-r).toFixed(1)}q${r},0 ${r},${r}V${(y+h).toFixed(1)}Z`}
+function vCross(){
+ if(lock())return locked97(t('Sommeil, poids, calories','Sleep, weight, calories'))
+ const o=cross97(),seg=(l,cur,fn)=>`<div class="seg97" style="--n:${l.length}">${l.map(([k,n])=>`<button type="button" aria-pressed="${cur===k}" onclick="${fn}('${k}')">${n}</button>`).join('')}</div>`
+ if(ck>=o.length)ck=-1;const x=o[ck<0?o.length-1:ck],[mn,mf]=CM[cm],[pn,pf]=CP97[cp],any=o.some(q=>q.m!=null)
+ return head97(t('Sommeil, poids, calories','Sleep, weight, calories'))+seg(Object.entries(CM).map(([k,v])=>[k,v[0]]),cm,'cm97')+seg(Object.entries(CP97).map(([k,v])=>[k,v[0]]),cp,'cp97')+seg([[8,t('8 sem.','8 wk')],[12,t('12 sem.','12 wk')],[26,t('26 sem.','26 wk')]],cw,'cw97')
+ +`<section class="mq-card simple63 cross97"><p class="at97">${t('Semaine du ','Week of ')}${dm(x.a)}</p><div class="head97"><h3>${mn}</h3><b>${x.m==null?'—':mf(x.m)}</b></div>${plot97(o,'m',mn,true)}<div class="head97"><h3>${pn}</h3><b>${pf(x.p)}</b></div>${plot97(o,'p',pn,false)}</section>
+ ${any?'':`<p class="cx-help">${cm==='w'?t('Ajoute ton poids dans Progression › Corps.','Add your weight in Progress › Body.'):t('Renseigne tes journées dans Objectifs du jour, ou connecte Health Connect.','Log your days in Daily goals, or connect Health Connect.')}</p>`}
+ <section class="mq-card simple63"><div class="cyc97 hd97"><span>${t('Semaine','Week')}</span><span>${mn}</span><span>${pn}</span></div>${[...o].reverse().map(r=>`<div class="cyc97"><span><b>${dm(r.a)}</b></span><span>${r.m==null?'—':mf(r.m)}</span><span>${pf(r.p)}</span></div>`).join('')}</section><p class="cx-help">${t('Moyenne des jours renseignés.','Average of logged days.')}</p>`
+}
+window.cm97=k=>{cm=k;ck=-1;soft91()};window.cp97=k=>{cp=k;soft91()};window.cw97=k=>{cw=+k;ck=-1;soft91()};window.pick97=i=>{ck=ck===i?-1:i;soft91()}
+/* ---------- bilan du mois ---------- */
+let mo=0
+const month97=()=>{const a=new Date();a.setDate(1);a.setHours(0,0,0,0);a.setMonth(a.getMonth()+mo);const b=new Date(a);b.setMonth(b.getMonth()+1);const p=new Date(a);p.setMonth(p.getMonth()-1);return [+a,+b,+p]}
+function report97(){
+ const [a,b,p]=month97(),A=between(a,b),B=between(p,a),rec=new Map()
+ /* Record du mois : meilleure charge du mois, au-dessus de tout ce qui précède. */
+ const best=new Map();for(const s of [...S.sessions].filter(s=>s.date<b).sort((x,y)=>x.date-y.date))for(const e of s.exercises){const ex=getEx(e.exId);if(!ex||ex.k==='cardio')continue;for(const x of workSets(e)){if(!(x.kg>0))continue;const o=best.get(e.exId)||0;if(x.kg>o){if(o&&s.date>=a)rec.set(e.exId,{id:e.exId,from:rec.get(e.exId)?.from??o,kg:x.kg,reps:x.reps});best.set(e.exId,x.kg)}}}
+ const m=muscles97(a,b),w=S.body.filter(x=>x.w>0&&x.t>=a&&x.t<b).sort((x,y)=>x.t-y.t),sl=[];for(let d=a;d<b&&d<=Date.now();d=addD(d,1)){const v=log75(d+432e5).sleep;if(v>0)sl.push(v)}
+ return {a,b,title:new Date(a).toLocaleDateString(locale29,{month:'long',year:'numeric'}),cells:[[t('Séances','Workouts'),A.length,B.length,nb],[t('Séries','Sets'),setsOf(A),setsOf(B),nb],['Volume',volOf(A),volOf(B),volN],[t('Temps','Time'),secOf(A),secOf(B),fmin97]],rec:[...rec.values()].sort((x,y)=>(y.kg/y.from)-(x.kg/x.from)),mus:Object.entries(m).sort((x,y)=>y[1]-x[1]).slice(0,6),w:w.length?[w[0].w,w.at(-1).w]:null,sleep:mean(sl),n:A.length}
+}
+async function draw97(cv,light){
+ const R=report97(),W=1240,H=1754,c=cv.getContext('2d');cv.width=W;cv.height=H
+ try{await Promise.all(['500','700','800'].map(w=>document.fonts.load(w+' 40px Glacier36')))}catch{}
+ const C=light?{bg:'#f3f8ff',card:'#fff',ink:'#0a2a55',soft:'#48607f',line:'#cfdff3',on:'#2268d5',bar:'#d9e6f7'}:{bg:'#07090d',card:'#14181f',ink:'#f5f7fa',soft:'#aeb8c6',line:'#2b323d',on:'#a9d0ff',bar:'#262d38'}
+ const F=(w,s)=>c.font=w+' '+s+'px Glacier36, Inter, sans-serif',txt=(s,x,y,w,size,col=C.ink,al='left',max)=>{F(w,size);c.fillStyle=col;c.textAlign=al;let q=String(s);if(max)while(c.measureText(q).width>max&&q.length>2)q=q.slice(0,-2).trimEnd()+'…';c.fillText(q,x,y)}
+ const box=(x,y,w,h,r=34)=>{c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=C.card;c.fill();c.strokeStyle=C.line;c.lineWidth=2;c.stroke()}
+ c.fillStyle=C.bg;c.fillRect(0,0,W,H);const M=80,I=W-2*M
+ txt('REPUSH',M,130,'italic 800',44);txt(t('Bilan du mois','Monthly report'),W-M,128,500,32,C.soft,'right')
+ txt(R.title[0].toUpperCase()+R.title.slice(1),M,240,800,84)
+ const cw2=(I-3*20)/4;R.cells.forEach(([l,a,b,f],i)=>{const x=M+i*(cw2+20);box(x,290,cw2,200);txt(l,x+26,345,500,28,C.soft);let s=50;F(800,s);while(c.measureText(f(a)).width>cw2-52&&s>24)F(800,--s);txt(f(a),x+26,412,800,s);txt(t('avant ','before ')+f(b),x+26,460,500,24,C.soft,'left',cw2-40)})
+ let y=530;const half=(I-24)/2
+ box(M,y,I,470);txt(t('Records du mois','Bests this month'),M+36,y+66,700,36);txt(String(R.rec.length),W-M-36,y+66,800,40,C.on,'right')
+ if(!R.rec.length)txt(t('Aucun nouveau record de charge ce mois-ci.','No new weight record this month.'),M+36,y+130,500,30,C.soft)
+ R.rec.slice(0,6).forEach((r,i)=>{const ly=y+132+i*56,ex=getEx(r.id);txt(dn(ex.n),M+36,ly,500,31,C.ink,'left',I-430);txt(kgf97(r.from)+' → '+(ex.k==='bw'?'+':'')+w97(r.kg),W-M-36,ly,700,31,C.ink,'right');c.fillStyle=C.line;c.fillRect(M+36,ly+18,I-72,1)})
+ y+=494;box(M,y,I,470);txt(t('Séries par muscle','Sets by muscle'),M+36,y+66,700,36);const mx=Math.max(1,...R.mus.map(x=>x[1]))
+ R.mus.forEach(([k,n],i)=>{const ly=y+124+i*56;txt(muscle43(k),M+36,ly,500,30,C.ink,'left',300);c.fillStyle=C.bar;c.beginPath();c.roundRect(M+360,ly-21,I-500,22,11);c.fill();c.fillStyle=C.on;c.beginPath();c.roundRect(M+360,ly-21,Math.max(22,(I-500)*n/mx),22,11);c.fill();txt(n,W-M-36,ly,700,30,C.ink,'right')})
+ y+=494;for(const [i,l,v] of [[0,t('Poids du corps','Body weight'),R.w?(R.w[0]===R.w[1]?w97(R.w[1]):kgf97(R.w[0])+' → '+w97(R.w[1])):'—'],[1,t('Sommeil moyen','Average sleep'),R.sleep?nb(R.sleep,1)+' h':'—']]){const x=M+i*(half+24);box(x,y,half,140);txt(l,x+32,y+54,500,28,C.soft);txt(v,x+32,y+106,800,44)}
+ txt((Prof.get()||{}).name||'',M,H-46,500,26,C.soft);txt(new Date().toLocaleDateString(locale29),W-M,H-46,500,26,C.soft,'right');return R
+}
+function vReport(){
+ if(lock())return locked97(t('Bilan du mois','Monthly report'))
+ const R=report97();setTimeout(()=>{const c=document.getElementById('cv97');if(c)draw97(c,theme37()==='l').catch(()=>{})},0)
+ return head97(t('Bilan du mois','Monthly report'))+nav97(R.title[0].toUpperCase()+R.title.slice(1),mo<0,'mo97')+`<canvas id="cv97" class="cv97" width="1240" height="1754" role="img" aria-label="${esc(t('Bilan de ','Report for ')+R.title+' : '+R.cells.map(x=>x[0]+' '+x[3](x[1])).join(', '))}"></canvas><div class="two97"><button class="btn pri" onclick="share97('img')">${window.STORE84?t('Enregistrer l’image','Save image'):t('Partager l’image','Share image')}</button><button class="btn" onclick="share97('pdf')">${t('Enregistrer en PDF','Save as PDF')}</button></div>`
+}
+window.mo97=n=>{mo=Math.min(0,mo+n);soft91()}
+/* PDF d'une page A4 contenant l'image du bilan. */
+function pdf97(cv){const jpg=atob(cv.toDataURL('image/jpeg',.92).split(',')[1]),s='q 595 0 0 842 0 0 cm /P Do Q\n',obj=['','<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Count 1 /Kids [3 0 R] >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /P 5 0 R >> >> /Contents 4 0 R >>','<< /Length '+s.length+' >>\nstream\n'+s+'endstream','<< /Type /XObject /Subtype /Image /Width '+cv.width+' /Height '+cv.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.length+' >>\nstream\n'+jpg+'\nendstream']
+ let out='%PDF-1.4\n',x='0000000000 65535 f \n';for(let i=1;i<obj.length;i++){x+=String(out.length).padStart(10,'0')+' 00000 n \n';out+=i+' 0 obj\n'+obj[i]+'\nendobj\n'}
+ out+='xref\n0 '+obj.length+'\n'+x+'trailer\n<< /Size '+obj.length+' /Root 1 0 R >>\nstartxref\n'+out.length+'\n%%EOF';return new Blob([Uint8Array.from(out,c=>c.charCodeAt(0))],{type:'application/pdf'})}
+async function give97(blob,name,share){
+ if(share&&!window.STORE84){const f=new File([blob],name,{type:blob.type});if(navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f],title:'REPUSH'});return}catch(e){if(e.name==='AbortError')return}}
+ const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+window.share97=async kind=>{try{const cv=document.createElement('canvas'),R=await draw97(cv,kind==='pdf'||theme37()==='l'),d=new Date(R.a),n='REPUSH-bilan-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');if(kind==='pdf')return give97(pdf97(cv),n+'.pdf',false);give97(await new Promise(r=>cv.toBlob(r,'image/png')),n+'.png',true)}catch(e){toast(t('Export indisponible','Export unavailable'))}}
+/* ---------- photos avant / après : sur ce téléphone seulement ---------- */
+let ph=null,pv='face',pa=null,pb=null,urls=[]
+const VIEW97={face:t('Face','Front'),side:t('Profil','Side'),back:t('Dos','Back')}
+const db97=()=>new Promise((ok,ko)=>{const r=indexedDB.open(scope52+'repush-corps-97',1);r.onupgradeneeded=()=>r.result.createObjectStore('p',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)})
+const tx97=async(mode,fn)=>{const db=await db97();try{return await new Promise((ok,ko)=>{const x=db.transaction('p',mode),q=fn(x.objectStore('p'));x.oncomplete=()=>ok(q?.result);x.onerror=()=>ko(x.error);x.onabort=()=>ko(x.error)})}finally{db.close()}}
+async function load97(){urls.forEach(URL.revokeObjectURL);urls=[];const l=(await tx97('readonly',s=>s.getAll())||[]).filter(x=>x.prof===PROF).sort((a,b)=>a.t-b.t);for(const x of l){x.url=URL.createObjectURL(x.blob);urls.push(x.url)}ph=l}
+function vPhotos(){
+ if(ph===null){load97().then(()=>view==='photos'&&soft91()).catch(()=>{ph=[];toast(t('Photos indisponibles sur cet appareil','Photos unavailable on this device'))});return headP()+`<p class="cx-help">${t('Chargement…','Loading…')}</p>`}
+ const l=ph.filter(x=>x.view===pv);let A=l.find(x=>x.id===pa)||l[0],B=l.find(x=>x.id===pb)||l.at(-1);if(A&&B&&A.t>B.t)[A,B]=[B,A]
+ if(lock()&&!ph.length)return locked97(t('Photos avant / après','Before / after photos')).replace('#progres','#corps')
+ return headP()+`<div class="seg97" style="--n:3">${Object.entries(VIEW97).map(([k,n])=>`<button type="button" aria-pressed="${pv===k}" onclick="pv97('${k}')">${n}${ph.some(x=>x.view===k)?' · '+ph.filter(x=>x.view===k).length:''}</button>`).join('')}</div>
+ ${l.length>1&&A!==B?`<section class="cmp97" style="--x:50%"><img src="${B.url}" alt="${t('Après, ','After, ')}${dm(B.t)}"><img class="old97" src="${A.url}" alt="${t('Avant, ','Before, ')}${dm(A.t)}"><i></i><span>${t('Avant','Before')}<small>${dy(A.t)}</small></span><span>${t('Après','After')}<small>${dy(B.t)}</small></span><input type="range" min="0" max="100" value="50" aria-label="${t('Comparer avant et après','Compare before and after')}" oninput="this.parentNode.style.setProperty('--x',this.value+'%')"></section>${B.w&&A.w?`<p class="cx-help">${w97(A.w)} → ${w97(B.w)}</p>`:''}`:l.length?`<section class="cmp97 one97"><img src="${l[0].url}" alt="${dm(l[0].t)}"></section><p class="cx-help">${t('Ajoute une deuxième photo sous le même angle pour comparer.','Add a second photo from the same angle to compare.')}</p>`:`<section class="mq-card simple63"><h3>${t('Aucune photo','No photo')}</h3><p>${t('Même lumière, même distance, même angle : la comparaison est plus lisible.','Same light, distance and angle make comparison easier.')}</p></section>`}
+ ${l.length?`<div class="strip97">${l.map(x=>`<button type="button" class="${x===A||x===B?'on':''}" onclick="photo97('${x.id}')"><img src="${x.url}" alt=""><small>${dy(x.t)}</small></button>`).join('')}</div>`:''}
+ ${lock()?`<button class="btn pri block" onclick="offer96()">${t('Ajouter avec Premium','Add with Premium')}</button>`:`<button class="btn pri block" onclick="addPhoto97()">${t('Ajouter une photo','Add a photo')}</button>`}
+ <section class="card40 warn97">${ic('shield',19)}<p><b>${t('Seulement sur ce téléphone','Only on this phone')}</b>${t('Ces photos ne partent ni sur le serveur ni chez ton coach. Elles ne sont pas dans la sauvegarde : changer de téléphone, vider l’appli ou la désinstaller les efface. Garde une copie de celles qui comptent.','These photos never go to the server or your coach. They are not in the backup: changing phone, clearing or uninstalling the app erases them. Keep a copy of the ones that matter.')}</p></section>`
+}
+const dy=x=>new Date(x).toLocaleDateString(locale29,{day:'numeric',month:'short',year:'2-digit'}),headP=()=>top84('corps',t('Corps','Body'),'Premium',t('Photos avant / après','Before / after photos'),'',false)
+window.pv97=k=>{pv=k;pa=pb=null;soft91()}
+window.addPhoto97=()=>openModal(`<div class="sh62"><h2>${t('Ajouter une photo','Add a photo')}</h2><div class="card form97"><label><span>Photo</span><input id="phF" type="file" accept="image/*"></label><label><span>${t('Date','Date')}</span><input id="phD" type="date" value="${dIn(Date.now())}" max="${dIn(Date.now())}"></label><label><span>${t('Angle','Angle')}</span><select id="phV">${Object.entries(VIEW97).map(([k,n])=>`<option value="${k}" ${k===pv?'selected':''}>${n}</option>`).join('')}</select></label></div><p class="faint">${t('Elle reste sur ce téléphone et n’est pas sauvegardée en ligne.','It stays on this phone and is not backed up online.')}</p><button class="btn pri block" id="phOk">${t('Enregistrer','Save')}</button></div>`,sh=>{const b=sh.querySelector('#phOk');b.onclick=async()=>{const f=sh.querySelector('#phF').files[0],at=fromIn(sh.querySelector('#phD').value,'12:00');if(!f||at==null)return toast(t('Choisis une photo et une date','Choose a photo and a date'));b.disabled=true
+ try{const im=await createImageBitmap(f),k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.86));const w=[...S.body].filter(x=>x.w>0&&Math.abs(x.t-at)<8*DAY97).sort((p,q)=>Math.abs(p.t-at)-Math.abs(q.t-at))[0]
+  pv=sh.querySelector('#phV').value;await tx97('readwrite',s=>s.put({id:uid(),prof:PROF,t:at,view:pv,blob,...(w?{w:w.w}:{})}));pa=pb=null;await load97();closeModal();soft91();toast(t('✓ Photo enregistrée sur ce téléphone','✓ Photo saved on this phone'))}catch(e){b.disabled=false;toast(e?.name==='QuotaExceededError'?t('Plus assez de place sur le téléphone','Not enough space on the phone'):t('Photo illisible. Essaie en JPG.','Unreadable photo. Try JPG.'))}}})
+window.photo97=id=>{const x=ph.find(p=>p.id===id);if(!x)return;openModal(`<div class="sh62"><h2>${dy(x.t)} · ${VIEW97[x.view]}</h2><img class="big97" src="${x.url}" alt=""><div class="two97"><button class="btn" id="p1">${t('Mettre en « Avant »','Set as “Before”')}</button><button class="btn" id="p2">${t('Mettre en « Après »','Set as “After”')}</button></div><button class="btn block" id="p3">${t('Garder une copie','Keep a copy')}</button><button class="more40" id="p4">${t('Supprimer cette photo','Delete this photo')}</button></div>`,sh=>{const q=n=>sh.querySelector('#p'+n);q(1).onclick=()=>{pa=id;closeModal();soft91()};q(2).onclick=()=>{pb=id;closeModal();soft91()};q(3).onclick=()=>give97(x.blob,'REPUSH-photo-'+new Date(x.t).toISOString().slice(0,10)+'.jpg',true)
+ q(4).onclick=()=>{closeModal();setTimeout(async()=>{if(!await ask(t('Supprimer définitivement cette photo ?','Delete this photo for good?'),t('Supprimer','Delete'),true))return;await tx97('readwrite',s=>s.delete(id));await load97();soft91()},350)}})}
+window.photosLeft97=()=>{urls.forEach(URL.revokeObjectURL);urls=[];ph=null}
+/* ---------- pages ---------- */
+const V={muscles:vMuscles,cycle:vCycle,croiser:vCross,bilan:vReport,photos:vPhotos}
+Object.assign(window.V62,V);VIEWS.push(...Object.keys(V));order33.push(...Object.keys(V))
+const _corps=vCorps;vCorps=function(){const h=_corps.apply(this,arguments),b=`<button type="button" class="mq-card row63 ph97" onclick="${lock()?"offer96()":"location.hash='#photos'"}">${ic('camera',20)}<span>${t('Photos avant / après','Before / after photos')}<small>${lock()?'Premium':t('Sur ce téléphone seulement','On this phone only')}</small></span>${ic('chevron-right',16)}</button>`,i=h.lastIndexOf('<div class="card" style="margin-top:8px;padding:4px 16px">');return i<0?h+b:h.slice(0,i)+b+h.slice(i)}
+const _render=render;render=function(){const r=_render.apply(this,arguments);if(V[view]){for(const a of document.querySelectorAll('#nav a'))a.classList.toggle('on',a.dataset.v==='progres')}if(view!=='photos'&&ph)photosLeft97();return r}
+for(const k of ['last','force','tab','anim','showCurve'])if(k in _render)render[k]=_render[k]
+const h0=location.hash.slice(1);if(V[h0]&&view!==h0){location.hash='';location.hash=h0}
+})()
+</script><style id="css97">
+#app .tabs97 a{text-decoration:none;color:inherit}html:root[data-skin] body #app#app .mq-tabs.tabs97>.mq-tab{font-size:clamp(12.5px,3.7vw,15.5px)!important;letter-spacing:-.35px;padding:0 2px!important}html:root[data-skin] body #app#app .mq-tabs.tabs97{gap:3px!important;padding:5px!important;margin:4px 0 16px!important}
+.seg97{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;padding:4px;margin:12px 0;border-radius:16px;border:1px solid var(--line);background:#7f8ea41a}
+#app#app .seg97 button{min-height:44px;min-width:0;padding:0 2px;border:0;border-radius:12px;background:none;color:inherit;font:600 clamp(12.5px,3.5vw,14.5px)/1.1 Inter,sans-serif;letter-spacing:-.2px}
+html[data-skin=core] #app#app .seg97 button[aria-pressed=true]{background:#f4f6f8;color:#0b0d11}html[data-skin=gympt] #app#app .seg97 button[aria-pressed=true]{background:#2268d5;color:#fff}
+#app#app .evo97 p,#app#app .evo97 p small{color:var(--tx)!important}#app .evo97 p{opacity:.88;line-height:1.5}#app .evo97 p small{font-size:12.5px;opacity:.9}
+html[data-skin] body #app#app .row97{display:flex;align-items:center;gap:11px}#app .row63 .th97,#app .row97 .th97{width:46px!important;height:46px!important;min-width:46px;flex:none;border-radius:12px;overflow:hidden;object-fit:cover;opacity:1;display:block}
+html[data-skin] body #app#app :is(.tools97 .row63,.ph97){display:flex;align-items:center;gap:12px;text-align:left;width:100%}#app .tools97 .row63 span,#app .ph97 span,#app .row97 span{flex:1;min-width:0}#app .tools97 .row63>svg,#app .ph97>svg,#app .row97>svg{flex:none}
+#app .ph97{margin-top:12px;padding:14px 16px;color:inherit;border:1px solid var(--line)}#app .ph97 small{display:block;font-size:13px;opacity:.82}
+#app .rec97 .link40,#app .simple63 .link40{width:100%;margin-top:12px}.link40>span{flex:1;text-align:left}#app .back97{width:auto;display:inline-flex;gap:6px;margin:0 0 12px}
+#app .bars63 em{display:block;font-style:normal;white-space:nowrap}#app .bars63.many97{gap:3px;display:grid;grid-template-columns:repeat(var(--k97),minmax(0,1fr))}#app .bars63.many97>div{min-width:0;font-size:11px;padding:0;text-align:center}#app .bars63.many97 i{width:72%;max-width:14px;margin:4px auto 6px}#app .bars63.many97 em{width:0;overflow:visible;height:16px}
+.mus97{display:grid;grid-template-columns:1fr auto;gap:6px 10px;padding:10px 0;font-size:14.5px}.mus97 b{font-variant-numeric:tabular-nums}.mus97 i{grid-column:1/-1;height:8px;border-radius:8px;background:#7f8ea433;overflow:hidden}.mus97 u{display:block;height:100%;border-radius:8px;background:var(--c97)}
+:root{--c97:#a9d0ff}html[data-skin=gympt]{--c97:#2f6fdb}.mus97.full97 u{background:#2fbf71}html[data-skin=gympt] .mus97.full97 u{background:#15864c}
+.nav97{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 12px}.nav97 b{text-align:center;font-size:16px}.nav97 .round40{min-width:46px;min-height:46px}.nav97 button:disabled{opacity:.3}
+.cyc97{display:grid;grid-template-columns:1.25fr 1fr 1.15fr;gap:8px;align-items:center;padding:11px 0;border-top:1px solid var(--line);font-size:14.5px;font-variant-numeric:tabular-nums}.cyc97 span+span{text-align:right}.cyc97 small{display:block;font-size:12.5px;opacity:.82}.hd97{border:0;font-size:12.5px;font-weight:600;opacity:.85;padding-top:2px}.now97{font-weight:700}.now97 b{color:var(--c97)}
+.two97{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.two97 .btn{min-width:0;width:100%;margin:0!important;padding-inline:8px}
+.form97{padding:4px 16px!important}.form97 label,.grid97 label{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;border-top:1px solid var(--line);font-size:15px}.form97 label:first-child{border:0}.form97 input:not([type=checkbox]),.form97 select{max-width:56%;min-width:0;box-sizing:border-box;text-align:right}.form97 input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:#2f6fdb}.form97 small{display:block;font-size:12.5px;opacity:.8}
+.grid97{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;padding:4px 16px!important}.grid97 label span{min-width:0;font-size:14px}.grid97 input{width:54px!important;min-width:0;text-align:center;padding:8px 4px!important}@media(max-width:360px){.grid97{grid-template-columns:1fr}}
+.plot97{width:100%;height:auto;display:block;margin:6px 0 10px;touch-action:manipulation}.head97{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:12px}.head97 b{font-size:17px;font-variant-numeric:tabular-nums}
+.cv97{display:block;width:100%;height:auto;border-radius:20px;border:1px solid var(--line)}
+.cmp97{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:3/4;background:#0006;margin:12px 0;touch-action:pan-y}.cmp97 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.cmp97 .old97{clip-path:inset(0 calc(100% - var(--x)) 0 0)}.cmp97>i{position:absolute;top:0;bottom:0;left:var(--x);width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 10px #0009}.cmp97>span{position:absolute;bottom:12px;padding:7px 12px;border-radius:13px;background:#000b;color:#fff;font-size:13.5px;font-weight:700;pointer-events:none}.cmp97>span small{color:#fff!important;opacity:.92;display:block;font-weight:500;font-size:12px}.cmp97>i+span{left:12px}.cmp97>span+span{right:12px;text-align:right}.cmp97 input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.strip97{display:flex;gap:9px;overflow-x:auto;padding:4px 2px 12px}.strip97 button{flex:none;width:78px;border:0;background:none;color:inherit;padding:0}.strip97 img{width:78px;height:104px;object-fit:cover;border-radius:14px;border:2px solid transparent;display:block}.strip97 .on img{border-color:var(--c97)}.strip97 small{font-size:12px}
+.warn97{display:flex;gap:12px;margin-top:14px!important}.warn97 svg{flex:none}.warn97 p{margin:0!important;font-size:13.5px;line-height:1.5;opacity:.95}.warn97 b{display:block;margin-bottom:3px}.big97{width:100%;max-height:52vh;object-fit:contain;border-radius:18px}
+#app#app .h2-day span,#app#app em.pr{font-size:11px!important}
+#app#app .row97>b{white-space:nowrap}#app#app .row97 span{text-align:left}
+#app#app .tools97 .btn{margin-top:14px;text-decoration:none}#app#app .tools97 p,#app#app .mus97+p{color:var(--tx)!important}
 </style></body></html>
