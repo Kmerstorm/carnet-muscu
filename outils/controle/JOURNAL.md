@@ -31,7 +31,7 @@ Branche `agent-controle`. Rien ici n'est en ligne tant que Francois n'a pas donn
 6. Largeur 320 px : libellés de la barre du bas à 9,5 px, onglets d'Objectifs collés au bord ; coach : libellés à 10 px, « Programmes » touche le bord de son onglet.
 7. Zones tactiles restantes : mois et « Aujourd'hui » de l'historique, Supprimer une séance, 1/3/6 mois, 7/28/90 j, « Corriger la durée », « Réinitialiser » des filtres, Sauvegarder, Compact/Normal, Tout effacer.
 8. Écrans vides (Trouver un coach, Mes demandes, Programmes de charge) : texte gris peu lisible sur la photo, « Actualiser » sans allure de bouton.
-9. Images par seconde au défilement de Corps en sombre : 3 saccades vues 2 fois sur 4, à confirmer.
+9. Historique : défilement très rapide un peu plus chargé depuis le dessin à l'approche (p95 18,5 → 21,5 ms, aucune image perdue sur 6 passages). À surveiller.
 
 ## Essayé, sans gain mesuré (annulé)
 - Attendre la fin de lecture de la page avant le premier affichage ; poser le grain sur deux éléments au lieu de toute la page ; une image d'attente de moins avant le fondu.
@@ -42,6 +42,7 @@ Branche `agent-controle`. Rien ici n'est en ligne tant que Francois n'a pas donn
 - « Omoplates serrées… » dans la courbe d'un exercice : note du carnet fictif.
 - Pastilles violettes du logo Alpha Progression et couleurs des programmes : voulues.
 - Écrans coach « changés » à moins de 15/255 : grain aléatoire (figé dans le banc depuis le 22/12 16 h).
+- Saccades de Corps en sombre : bruit de mesure (6 passages alternés : 1 image perdue sur V92, 2 sur la branche).
 
 ## Zones contrôlées en plus
 - 22/12 16 h : fiche exercice, filtres, menu « … » d'exercice, toute la séance, objectif, repos plein écran, fin de séance, séance dépliée et modifiée, ajout de mesure, programmes, analyse, courbe. Reste : clavier ouvert, glissés rapides dans le menu, retour arrière du téléphone, bilan annuel, messagerie coach, playlists, taille « Normal ».
