@@ -143,18 +143,25 @@ class Health(private val a:Main){
       val from=day.minusDays(1).atTime(18,0).atZone(zone).toInstant()
       val to=minOf(now,day.atTime(18,0).atZone(zone).toInstant())
       if(to>from){
-       val r=c.aggregate(AggregateRequest(setOf(SleepSessionRecord.SLEEP_DURATION_TOTAL),TimeRangeFilter.between(from,to)))
-       r[SleepSessionRecord.SLEEP_DURATION_TOTAL]?.let{if(it.toMinutes()>0)d.put("sleep",Math.round(it.toMinutes()/6.0)/10.0)}
-       sources.addAll(r.dataOrigins.map{it.packageName})
+       /* Un total refusé ou vide n'empêche pas la lecture directe des nuits, juste après. */
+       try{
+        val r=c.aggregate(AggregateRequest(setOf(SleepSessionRecord.SLEEP_DURATION_TOTAL),TimeRangeFilter.between(from,to)))
+        r[SleepSessionRecord.SLEEP_DURATION_TOTAL]?.let{if(it.toMinutes()>0)d.put("sleep",Math.round(it.toMinutes()/6.0)/10.0)}
+        sources.addAll(r.dataOrigins.map{it.packageName})
+       }catch(e:SecurityException){throw e}catch(e:Exception){}
        if(!d.has("sleep")){
         /* Même règle pour la nuit : une seule source, périodes d'éveil retirées. */
         val byApp=mutableMapOf<String,Long>()
+        val until=mutableMapOf<String,Instant>()
         var token:String?=null
         do{
          val page=c.readRecords(ReadRecordsRequest(SleepSessionRecord::class,timeRangeFilter=TimeRangeFilter.between(from,to),pageToken=token))
          for(x in page.records){
-          val a=maxOf(x.startTime,from);val b=minOf(x.endTime,to)
+          /* La même nuit envoyée deux fois par une appli ne compte qu'une fois. */
+          val app=x.metadata.dataOrigin.packageName
+          val a=maxOf(x.startTime,from,until[app]?:from);val b=minOf(x.endTime,to)
           if(b<=a)continue
+          until[app]=b
           val awake=x.stages.filter{it.stage==SleepSessionRecord.STAGE_TYPE_AWAKE||it.stage==SleepSessionRecord.STAGE_TYPE_AWAKE_IN_BED||it.stage==SleepSessionRecord.STAGE_TYPE_OUT_OF_BED}
            .sumOf{maxOf(0L,minOf(it.endTime,b).epochSecond-maxOf(it.startTime,a).epochSecond)}
           byApp.merge(x.metadata.dataOrigin.packageName,b.epochSecond-a.epochSecond-awake){m,n->m+n}
