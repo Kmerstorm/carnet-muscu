@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr" data-skin="core" data-repush="61">
-<head><link rel="expect" href="#boot78" blocking="render"><link rel="preload" href="./as/dbee2c4c5765.ttf" as="font" type="font/ttf" crossorigin><script>window.STORE84=/RepushStore/.test(navigator.userAgent);if(/RepushAndroid75/i.test(navigator.userAgent))document.documentElement.classList.add("apk752")</script><meta name="robots" content="noindex"><script>try{window.serv70=JSON.parse(sessionStorage.getItem('serv70.user'));if(!localStorage.getItem("serv70.auth")||!serv70?.id||!['coach','athlete'].includes(serv70.role))location.replace('./')}catch{location.replace('./')}</script><script>
+<head><link rel="expect" href="#boot78" blocking="render"><link rel="preload" href="./as/dbee2c4c5765.ttf" as="font" type="font/ttf" crossorigin><script src="./native84.js"></script><script>if(/RepushAndroid75/i.test(navigator.userAgent))document.documentElement.classList.add("apk752")</script><meta name="robots" content="noindex"><script>try{window.serv70=JSON.parse(sessionStorage.getItem('serv70.user'));if(!localStorage.getItem("serv70.auth")||!serv70?.id||!['coach','athlete'].includes(serv70.role))location.replace('./')}catch{location.replace('./')}</script><script>
 const account52=/*ACCOUNT*/null,canCoach52=window.serv70?.role==='coach'
 const scope52='serv70.'+(window.serv70?.id||'guest')+'.'
 const cloud53=/*SNAPSHOT*/null
@@ -134,7 +134,7 @@ html[data-skin=gympt] #ilLoad .il-prof i{background:linear-gradient(135deg,#7064
 </style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>REPUSH · V84</title>
+<title>REPUSH · V85</title>
 <meta name="theme-color" content="#050505">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -6428,6 +6428,7 @@ async function access(){
  if(read()?.refresh_token!==x.refresh_token)throw {status:401};remember(y);return y.access_token
 }
 
+window.access84=()=>navigator.locks?navigator.locks.request('repush-serv-token',access):access();window.BASE84=base;window.KEY84=apikey;
 window.me83=async()=>{const token=await (navigator.locks?navigator.locks.request('repush-serv-token',access):access());return api('/auth/v1/user',null,token)}
 window.rest77=async(path,body,method='GET')=>{
  const token=await (navigator.locks?navigator.locks.request('repush-serv-token',access):access());
@@ -7262,7 +7263,7 @@ window.show75=(filter='Tout',settings=false)=>{
  const on=localStorage.getItem('sub74')===window.serv70.id&&window.Notification?.permission==='granted'
  const gear='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M10 2h4l.7 2.5 2 .9 2.4-1.1 2.2 3.6-1.9 1.8v4.6l1.9 1.8-2.2 3.6-2.4-1.1-2 .9L14 22h-4l-.7-2.5-2-.9-2.4 1.1-2.2-3.6 1.9-1.8V9.7L2.7 7.9l2.2-3.6 2.4 1.1 2-.9z"/><circle cx="12" cy="12" r="3.3"/></svg>'
  d.innerHTML=`<div class="top75"><h2>Notifications</h2><button aria-label="${settings?'Retour':'Réglages'}" onclick="show75('Tout',${!settings})">${settings?'‹':gear}</button></div>`+(settings?
- `<p>Notifications du téléphone</p>${/RepushAndroid75/.test(navigator.userAgent)?'<p>Les alertes de cette APK restent dans la cloche. Pour les recevoir téléphone verrouillé, active-les dans Chrome sur REPUSH SERV.</p>':'<button class="switch75" onclick="push74(this)">'+(on?'Désactiver':'Activer')+' les notifications</button>'}`:
+ `<p>Notifications du téléphone</p>${/RepushAndroid75/.test(navigator.userAgent)?window.STORE84?'<p>'+(Notification.permission==='granted'?'Chrono de repos et rappels autorisés.':'Autorise les notifications pour le chrono de repos et tes rappels.')+' Les nouveautés de ton coach restent dans la cloche.</p><button class="switch75" onclick="Notification.requestPermission().then(()=>show75(\'Tout\',true))">'+(Notification.permission==='granted'?'Vérifier l’autorisation':'Autoriser les notifications')+'</button>':'<p>Les alertes de cette APK restent dans la cloche. Pour les recevoir téléphone verrouillé, active-les dans Chrome sur REPUSH SERV.</p>':'<button class="switch75" onclick="push74(this)">'+(on?'Désactiver':'Activer')+' les notifications</button>'}`:
  `<div class="top75"><button class="switch75" onclick="close75();alarm47()">Rappel de séance</button></div><div class="top75"><button class="switch75" onclick="close75();routines77()">Hydratation et coucher</button>${items75.some(unread75)?'<button class="read63" onclick="items75.forEach(x=>seen75(x.page));show75()">Tout marquer lu</button>':''}</div>
  <div class="filters54">${Object.keys(filters75).filter(k=>!filters75[k]||items75.some(x=>x.page===filters75[k])).map(k=>`<button aria-pressed="${filter===k}" onclick="show75('${k}')">${k}</button>`).join('')}</div>
  ${rows.map(m=>`<button class="line51 row53 nt62l ${unread75(m)?'fresh63':''}" onclick="jump75('${m.page}')"><span><b>${esc(m.title)}</b><small>${esc(m.detail||current75.coach)}</small></span><small>${new Date(m.time).toLocaleString('fr',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</small></button>`).join('')||'<p>Rien de nouveau pour le moment.</p>'}`)
@@ -7352,7 +7353,7 @@ function mcPage49(){
  if(pro)h+=box('<b>Suivi</b><p>'+E(signals52(a).join(' · ')||'À jour')+'</p>')+form('notes',area('Notes privées du coach',a.notes||'','msg',4000).replace('required',''),'Enregistrer les notes')
  if(a.linked)h+=contactView52(a)+`<button class="action49 end74" onclick="if(confirm('Mettre fin au suivi ? L’accès aux données partagées s’arrête. L’athlète garde son historique.'))run50({op:'unlink',id:id50})">Mettre fin au suivi</button>`
  }else if(p==='invite'&&pro){
- const url=new URL('./',location.href).href+'?join='+a.invite+'#mycoach'
+ const url=(window.STORE84?WEB84:new URL('./',location.href).href)+'?join='+a.invite+'#mycoach'
  h+=`<h1>Inviter ${E(a.name)}</h1>`+box(`<p>${demo50?'Test limité à ce navigateur et au même profil REPUSH.':'Lien personnel à usage unique.'} Valable jusqu’au ${new Date(a.until).toLocaleDateString('fr')}.</p><p>Dans l’APK, ouvre My Coach et colle le lien ou le code ci-dessous.</p><p style="overflow-wrap:anywhere">${E(a.invite)}</p><button class="action49" onclick="copy50(true)">Copier le code</button><textarea id="url50" readonly>${E(url)}</textarea><button class="action49" onclick="copy50()">Copier le lien</button>${demo50?`<button class="action49" onclick="window.used50=false;window.preview50='${a.invite}';location.hash='mycoach'">Tester côté coaché</button>`:''}<button class="action49" onclick="run50({op:'renew',id:id50})">Remplacer le lien</button>`)
  }else if(p==='form'){
  h+='<h1>Questionnaire</h1>'
@@ -7532,7 +7533,7 @@ function clean47(p){
  return {format:'REPUSH47',name:p.name.trim(),days}
 }
 function saveFile47(file){
- if(/RepushAndroid75/.test(navigator.userAgent)&&/\.(pdf|json)$/i.test(file.name)){const reader=new FileReader();reader.onload=()=>{if(!prompt('repush.save75',(/\.pdf$/i.test(file.name)?'pdf:':'jsn:')+reader.result.split(',')[1]))toast('Enregistrement impossible')};reader.readAsDataURL(file);return}
+ if(!window.STORE84&&/RepushAndroid75/.test(navigator.userAgent)&&/\.(pdf|json)$/i.test(file.name)){const reader=new FileReader();reader.onload=()=>{if(!prompt('repush.save75',(/\.pdf$/i.test(file.name)?'pdf:':'jsn:')+reader.result.split(',')[1]))toast('Enregistrement impossible')};reader.readAsDataURL(file);return}
  const link=document.createElement('a');link.href=URL.createObjectURL(file);link.download=file.name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
 }
 function studio47(index,day=0){
@@ -7706,7 +7707,7 @@ function render(){try{const tc=document.querySelector('meta[name=theme-color]');
   const app=$('#app');
   app.dataset.screen=view;wallpaper();
   let h=`<div class="mq-top"><div class="mq-acts"><a class="mq-brand" aria-label="REPUSH, accueil" href="#seance"><svg xmlns="http://www.w3.org/2000/svg" class="rp-arm" aria-hidden="true" viewBox="-56 -56 112 112"><g color="currentColor" fill="currentColor" opacity="1"><g transform="rotate(0 -32 21)"><path d="M-46 17Q-44 -8 -29 -35L-18 -44L1 -38L4 -25L-5 -19L-16 -23L-21 -12L-21 7L-29 17L-23 26L-38 25Z"/></g><path d="M-46 17Q-46 33 -12 39Q14 45 39 28L46 8L35 11Q29 19 16 22Q27 14 29 4Q13 -16 -12 5L-25 16L-32 12Z"/><g transform="translate(0 10) scale(1 1) translate(0 -10)"><path d="M-16 0Q-7 -16 10 -16Q24 -16 33 -3L43 -7L46 8L32 16L23 5Q8 -8 -16 0Z"/></g></g></svg><svg xmlns="http://www.w3.org/2000/svg" class="rp-name" aria-hidden="true" viewBox="-145 -29 290 58"><g fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="round" transform="scale(1.45) translate(-95 -17) skewX(-6)"><path transform="translate(0)" d="M4 34V4H16Q24 4 24 12Q24 20 16 20H4M15 20L25 34"/><path transform="translate(33)" d="M25 4H4V30H25M4 17H22"/><path transform="translate(62)" d="M4 34V4H15Q24 4 24 13Q24 22 15 22H4"/><path transform="translate(94)" d="M4 0V20Q4 30 14 30Q24 30 24 20V0"/><path transform="translate(126)" d="M24 11Q24 4 14 4Q4 4 4 11C4 20 24 14 24 23Q24 30 14 30Q4 30 4 23"/><path transform="translate(158)" d="M4 0V34M24 0V34M4 17H24"/></g></svg></a></div><div class="mq-acts"><button class="demo-toggle" title="Fond d’écran" aria-label="Fond d’écran" id="wallPick" onclick="chooseScene()">${ic('wall',23)}</button><button class="demo-toggle" id="skinPick" title="Changer de thème" aria-label="Changer de thème" onclick="switchSkin()">${ic(skin32()==='core'?'sun':'moon',20)}</button><button class="switch40" data-a="profile" aria-label="${l40('Changer de profil','Switch profile')}">${avatar40(Prof.get()||{name:'Moi'})}</button><button id="hub" data-a="menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="drawer" aria-label="Menu">${ic('menu',23)}<span>Menu</span></button></div></div>`;
-  h+='<div class="page33">'+(view.startsWith('mycoach')?mcPage49:(window.V62&&V62[view])||({charges:vLoads40,corps:vCorps,seance:vSeance,historique:vHist,progres:vProgTabs,reglages:vSettings,stats:vProgTabs,exercices:vExos,profil:vProfil,records:vProgTabs})[view])()+'</div>';
+  h+='<div class="page33">'+(view.startsWith('mycoach')?mcPage49:window.lock84?.(view)||(window.V62&&V62[view])||({charges:vLoads40,corps:vCorps,seance:vSeance,historique:vHist,progres:vProgTabs,reglages:vSettings,stats:vProgTabs,exercices:vExos,profil:vProfil,records:vProgTabs})[view])()+'</div>';
   const ORD=order33,pi=ORD.indexOf(view),pj=ORD.indexOf(render.last);
   const changed=render.last!==view||render.force||view==='progres'&&render.tab!==progTab;
   const tabsOnly=render.last===view&&view==='progres'&&app.querySelector('.mq-tabs')&&h.includes('class="mq-tabs"')
@@ -8197,6 +8198,7 @@ window.hcmd76=c=>{
  if(c==='read'&&storage52.getItem(key76())!=='1')return;
  owner76=key76();
  if((c==='read'||c==='connect')&&/RepushHealth78/.test(navigator.userAgent)&&!hc76.updated&&storage52.getItem(key76()+'.origin'))prompt('repush.health76','source:'+storage52.getItem(key76()+'.origin'));
+ if((c==='read'||c==='connect')&&window.STORE84&&!hc76.updated&&storage52.getItem(key76()+'.meals'))prompt('repush.health76','food:'+storage52.getItem(key76()+'.meals'));
  prompt('repush.health76',c)
 };
 window.receive76=raw=>{
@@ -10582,7 +10584,7 @@ const mode=(co=st.coachMode)=>co?`<span class="md62 co">${ic('coach62',15)}Avec 
 const tagC=(t='Coach')=>`<span class="tc62">${ic('coach62',13)}${t}</span>`;
 const tagM=(t='Mon objectif')=>`<span class="tm62">${ic('user',13)}${t}</span>`;
 const head=(back,label,tag)=>`<div class="head62"><a href="#${back}">${ic('arrow-left',18)} ${label}</a><span class="tag49">${tag}</span></div>`;
-const top=(back,label,tag,title,right='',m=true)=>head(back,label,tag)+PH(title,'',right)+(m?`<div class="row62">${m===true?mode():m}</div>`:'');
+const top=(back,label,tag,title,right='',m=true)=>head(back,label,tag)+PH(title,'',right)+(m?`<div class="row62">${m===true?mode():m}</div>`:'');window.top84=top;
 const tabs=(key,list)=>`<div class="mq-tabs">${list.map(([id,l])=>`<button class="mq-tab ${st[key]==id?'on':''}" onclick="r62('${key}',${JSON.stringify(id).replace(/"/g,"'")})">${l}</button>`).join('')}</div>`;
 const av=(t,c='#19549b')=>`<div class="user40" style="--user:${c}">${t}</div>`;
 const sw=(on,lbl)=>`<label class="switch"><input type="checkbox" ${on?'checked':''} aria-label="${lbl}"><span></span></label>`;
@@ -10686,6 +10688,7 @@ const cx2=(k,n,sub,stt,href)=>`<${href?`a href="#${href}"`:'div'} class="cx-row 
 const ok=`<span class="st62 ok">${ic('check',13)}Connecté</span>`,todo=`<span class="cx-st">À connecter</span>`;
 const cx=(lg,cls,n,s,stt,href)=>`<${href?`a href="#${href}"`:'div'} class="cx-row">${'<span class="cx-lg '+cls+'">'+lg+'</span>'}<div><b>${n}</b><small>${s}</small></div>${stt}</${href?'a':'div'}>`;
 window.source78=p=>{storage52.setItem(key76()+'.origin',p);hcmd76('source:'+p)};
+window.meal84=p=>{storage52.setItem(key76()+'.meals',p);hcmd76('food:'+p)};
 function debug78(d){
  if(!native76)return '';
  const flags=d.permissions||{},today=healthToday()||{},names=x=>(x||[]).map(x=>esc(x)).join(', ')||'non identifiée';
@@ -10699,14 +10702,15 @@ function debug78(d){
  '<p>Pas · '+(today.steps??'aucune donnée')+'<br>Source du jour · '+names(today.stepSources)+'</p>'+
  (flags.steps?'<label>Source des pas<select class="mk77" onchange="source78(this.value)"><option value="">Automatique · priorité Health Connect</option>'+sources.map(p=>'<option '+(p===d.selected?'selected':'')+' value="'+p+'">'+p+'</option>').join('')+'</select></label><p>Une source choisie est utilisée seule. Sans mesure, aucun autre appareil ne la remplace.</p>':'')+
  '<p>Apports · '+(today.kcalIn==null?'aucune énergie reçue':today.kcalIn+' kcal')+' · '+(today.meals??'—')+' entrées<br>Source du jour · '+names(today.foodSources)+'</p>'+
+ ((d.foodApps||[]).length>1||d.foodSelected?'<label>Appli des repas<select class="mk77" onchange="meal84(this.value)"><option value="">Automatique · la plus complète du jour</option>'+[...new Set([...(d.foodApps||[]),d.foodSelected].filter(Boolean))].filter(x=>/^[a-zA-Z0-9._]+$/.test(x)).map(p=>'<option '+(p===d.foodSelected?'selected':'')+' value="'+p+'">'+p+'</option>').join('')+'</select></label><p>Une seule appli est comptée par jour : un même repas présent dans deux applis n’est jamais additionné.</p>':'')+
  (d.failures?.length?'<p>Lecture incomplète · '+names(d.failures)+'</p>':'')+'</section>'
 }
 function vApplis(){
  const d=owner76===key76()?hc76:{state:'off'},ok=d.state==='ok',b=(c,n)=>`<button class="btn" style="width:100%;margin-top:10px;padding:14px" onclick="hcmd76('${c}')">${n}</button>`;
  return top('profil','Profil','Données','Applis connectées')+`<section class="card" style="padding:18px;line-height:1.55;overflow-wrap:anywhere"><h2>${logo('hc',24)} Health Connect</h2>
- <p>${!native76?'Installe REPUSH 76 sur Android pour lire tes données.':ok?'Accès autorisé · '+d.granted+'/4 · '+new Date(d.updated).toLocaleTimeString('fr-FR') :({install:'Installation ou mise à jour nécessaire',denied:'Lecture refusée. Vérifie les autorisations Android.',error:'Lecture impossible. Vérifie les réglages et réessaie.',unavailable:'Indisponible sur ce téléphone.'})[d.state]||'Non connecté'}</p>
+ <p>${!native76?'Utilise l’appli Android REPUSH pour lire tes données.':ok?'Accès autorisé · '+d.granted+'/4 · '+new Date(d.updated).toLocaleTimeString('fr-FR') :({install:'Installation ou mise à jour nécessaire',denied:'Lecture refusée. Vérifie les autorisations Android.',error:'Lecture impossible. Vérifie les réglages et réessaie.',unavailable:'Indisponible sur ce téléphone.'})[d.state]||'Non connecté'}</p>
  <p>Avec ton accord, REPUSH lit les pas, le sommeil, les calories et les nutriments sur sept jours pour tes objectifs et ton bilan. Vérifie les données avant de partager ton bilan.</p>
- ${!native76?'<a href="./REPUSH-SERV-V76.apk" download>Télécharger l’APK depuis ton navigateur</a>':d.state==='install'?b('install','Installer ou mettre à jour')+b('status','Vérifier'):d.state==='unavailable'?'':(ok?b('read','Actualiser'):'')+(!ok||d.granted<4?b('connect','Autoriser la lecture'):'')+b('settings','Gérer les accès Android')+(storage52.getItem(key76())==='1'?b('stop','Arrêter la lecture dans REPUSH'):'')}
+ ${!native76?'<p>Health Connect est disponible dans l’appli Android REPUSH.</p>':d.state==='install'?b('install','Installer ou mettre à jour')+b('status','Vérifier'):d.state==='unavailable'?'':(ok?b('read','Actualiser'):'')+(!ok||d.granted<4?b('connect','Autoriser la lecture'):'')+b('settings','Gérer les accès Android')+(storage52.getItem(key76())==='1'?b('stop','Arrêter la lecture dans REPUSH'):'')}
  </section>${debug78(d)}<h2>Sources de données</h2><section class="card" style="padding:18px;line-height:1.6;overflow-wrap:anywhere">${logo('zepp',22)} Zepp · ${logo('mfp',22)} MyFitnessPal
  <p>Dans chaque appli compatible, active le partage vers Health Connect et autorise l’écriture des mesures souhaitées. Synchronise ta montre puis actualise ici.</p>
  ${ok?'<b>Sources détectées sur 7 jours</b><p>'+((d.sources||[]).map(x=>esc(x)).join('<br>')||'Aucune source identifiée')+'</p>'+Object.entries(d.days).map(([k,v])=>'<p><b>'+k.split('-').reverse().join('/')+'</b><br>'+(metrics76(v)||'Aucune mesure')+'</p>').join(''):''}</section>`
@@ -11875,4 +11879,54 @@ function past84(){
 }
 const _invite84=invitationForm752
 invitationForm752=function(){return _invite84()+past84()}
+</script><style>.lock84{margin-top:14px}.lock84 a{text-decoration:none}</style><script id="app84">
+/* ---- Droits et abonnements. Tant que le serveur n'annonce pas l'ouverture, tout reste accessible. ---- */
+const PREMIUM84=['progres','stats','records','objectifs','corps']
+let rights84=(()=>{try{return JSON.parse(localStorage.getItem(scope52+'rights84'))||{}}catch{return {}}})()
+/* Hors ligne, un droit payé reste ouvert trois jours après son échéance connue. */
+const has84=()=>!rights84.open||canCoach52||rights84.invited||rights84.role==='coach'||rights84.tier&&rights84.tier!=='free'&&(!rights84.until||rights84.until+3*864e5>Date.now())
+window.lock84=v=>has84()||!PREMIUM84.includes(v)?null:()=>top84('seance','Accueil','Premium',{progres:'Progression',stats:'Statistiques',records:'Records',objectifs:'Objectifs du jour',corps:'Mensurations'}[v],'',false)
+ +`<section class="card40 mk77 lock84"><h2>Inclus dans REPUSH Premium</h2><p>Tes données continuent d’être enregistrées et restent exportables. Un athlète invité par un coach abonné a cette page sans payer.</p><a class="btn pri block" href="./offres.html#premium">Voir les offres</a><button class="btn block" style="margin-top:10px" onclick="cloudMenu74()">Exporter mes données</button></section>`
+window.rightsOf84=async(q={op:'plan'})=>{
+ const token=await access84(),r=await fetch(BASE84+'/functions/v1/abonnement',{method:'POST',headers:{apikey:KEY84,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(q),signal:AbortSignal.timeout(20000)}),d=await r.json()
+ if(!r.ok)throw Error(d.error||'Serveur indisponible');if(d.account!==serv70.id)throw Error('Compte modifié')
+ const before=has84();rights84={...d.rights,at:Date.now()};localStorage.setItem(scope52+'rights84',JSON.stringify(rights84))
+ const paid=rights84.tier&&rights84.tier!=='free';if(!!serv70.subscribed!==!!paid&&rights84.open){serv70.subscribed=!!paid;sessionStorage.setItem('serv70.user',JSON.stringify(serv70))}
+ if(before!==has84()&&!S.active){render.force=true;render()}
+ return rights84
+}
+const check84=()=>{if(navigator.onLine&&!document.hidden&&Date.now()-(rights84.at||0)>6*36e5)rightsOf84().catch(()=>{})}
+setTimeout(check84,9000);document.addEventListener('visibilitychange',()=>setTimeout(check84,3000))
+/* ---- Téléphone Android : chrono de repos, rappels, retour, invitations. ---- */
+if(window.STORE84){
+ let running=false
+ window.IronNative={restStart(end,label){if(S.settings.notif&&end>Date.now()){running=true;app84('rest',{end:Math.round(end),label:String(label||'')})}},restCancel(){if(running){running=false;app84('restStop')}},widgetUpdate(){}}
+ on84('rest',d=>{if(!rest.iv)return;if(d.skip){running=false;stopRest();return}
+  if(d.add){rest.end=Math.max(rest.end,Date.now())+d.add*1000;rest.alert55=false;rest.total=Math.max(rest.total,(rest.end-Date.now())/1000);if(S.active){S.active.rest={end:rest.end,total:rest.total};Store.saveActive()}tickRest()}})
+ let planned=null
+ const plan=()=>{const list=[],a=S.settings.alarm47,d=S.settings.daily77||{}
+  if(a?.days?.length&&a.time)list.push({id:'workout',time:a.time,days:a.days,title:'REPUSH',text:title47(a)})
+  if(d.water)list.push({id:'water',time:d.water,title:'Hydratation',text:'Pense à boire un verre d’eau'})
+  if(d.sleep)list.push({id:'sleep',time:d.sleep,title:'Coucher',text:'C’est l’heure de préparer ton coucher'})
+  const key=JSON.stringify(list);if(key!==planned){planned=key;app84('remind',{list})}}
+ tick47=async()=>{};tick77=()=>{}
+ const _cache84=cacheLocal;cacheLocal=function(){const r=_cache84.apply(this,arguments);try{plan()}catch{}return r}
+ setTimeout(()=>{plan();const k=scope52+'notif84.'+PROF;if(!localStorage.getItem(k)){localStorage.setItem(k,'1');if(!S.settings.notif){S.settings.notif=true;Store.saveMeta()}}},1500)
+ /* Retour : la page d'accueil quitte l'appli, le reste suit l'historique (panneaux compris). */
+ window.back84=()=>{
+  if(document.querySelector('#drop63')){document.querySelector('#drop63.ath75')?close75():document.querySelector('#drop63').remove();return true}
+  if(document.querySelector('#modal.open,#workout.open,#rest.big')||OV.st.length)return false
+  return ['seance','mycoach-coach'].includes(view)&&!page50&&!id50?'exit':false
+ }
+ const _routines84=routines77;window.routines77=()=>{_routines84();const p=document.querySelector('#sheet p');if(p&&/REPUSH ouvert/.test(p.textContent))p.textContent='Les rappels arrivent même quand REPUSH est fermé, à quelques minutes près. Autorise les notifications Android.'
+  const b=document.getElementById('dailySave77'),go=b.onclick;b.onclick=async()=>{go();if(Object.keys(S.settings.daily77||{}).length&&Notification.permission!=='granted')await Notification.requestPermission();plan()}}
+ const _alarm84=alarm47;alarm47=function(){_alarm84();const sh=document.querySelector('#sheet');sh.querySelector('.box47')?.remove();for(const p of sh.querySelectorAll('p'))if(/application est ouverte/.test(p.textContent))p.textContent='Le rappel arrive même quand REPUSH est fermé, à quelques minutes près. Le nom de la séance peut apparaître sur l’écran verrouillé.'}
+}
+if(window.STORE84){
+ /* Renouvellement ou achat fait hors de l'appli : le serveur revérifie, au plus une fois par jour et par achat. */
+ on84('billing',async d=>{if(d.state!=='purchases')return
+  for(const x of d.list||[]){if(x.pending)continue;const k=scope52+'buy84.'+x.token.slice(-24);if(Date.now()-Number(localStorage.getItem(k)||0)<864e5)continue
+   try{const role=rights84.role;await rightsOf84({op:'purchase',token:x.token});localStorage.setItem(k,Date.now());if(rights84.role==='coach'&&!canCoach52&&role!=='coach')toast('Espace coach ouvert. Déconnecte-toi puis reconnecte-toi pour y entrer.')}catch{}}})
+ setTimeout(()=>{if(navigator.onLine)app84('restore',{asked:false})},12000)
+}
 </script></body></html>

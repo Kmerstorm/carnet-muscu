@@ -24,6 +24,7 @@ dependencies {
  implementation 'androidx.activity:activity-ktx:1.10.1'
  implementation 'androidx.core:core-ktx:1.16.0'
  implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.9.4'
+ implementation 'androidx.fragment:fragment:1.8.9' /* version ancienne tirée par la facturation Google */
  implementation 'androidx.webkit:webkit:1.14.0'
  implementation 'androidx.health.connect:connect-client:1.1.0'
  implementation 'com.android.billingclient:billing:8.0.0'

@@ -1,0 +1,43 @@
+import {_android} from 'playwright'
+import {execSync} from 'node:child_process'
+import {readFileSync,writeFileSync} from 'node:fs'
+const P='fr.repush.app',sh=c=>{try{return execSync(`adb shell "${c.replaceAll('"','\\"')}"`,{encoding:'utf8',maxBuffer:3e7})}catch(e){return String(e.stdout||e.message)}}
+const wait=ms=>new Promise(r=>setTimeout(r,ms)),shot=n=>writeFileSync('out/essai/'+n+'.png',execSync('adb exec-out screencap -p',{maxBuffer:3e7}))
+let ok=0,ko=0;const t=(n,x,more='')=>{x?ok++:ko++;console.log((x?'ok    ':'ÉCHEC ')+n+(more?' · '+more:''))}
+const step=async(n,f)=>{try{await f()}catch(e){t(n,false,String(e.message).split('\n')[0])}}
+const [device]=await _android.devices();device.setDefaultTimeout(40000);console.log(device.model(),sh('getprop ro.build.version.sdk').trim(),(sh('dumpsys webviewupdate | grep "Current WebView"')).trim())
+const open=async(args='')=>{sh(`am start -W -n ${P}/.Main ${args}`);const w=await device.webView({pkg:P});const p=await w.page();return p}
+const ready=p=>p.waitForFunction(()=>location.pathname.endsWith('app.html')&&typeof render=='function'&&!document.getElementById('boot78'),null,{timeout:40000})
+const auth='serv70.auth'
+let p=await open();const errors=[];p.on('pageerror',e=>errors.push(String(e).slice(0,200)))
+await step('connexion',async()=>{await p.waitForFunction(()=>!document.getElementById('boot78')&&document.getElementById('login')?.offsetWidth>0);await wait(800);shot('1-connexion');t('écran de connexion embarqué',(await p.evaluate(()=>location.origin))==='https://appassets.androidplatform.net');t('accès de test masqués',await p.evaluate(()=>document.getElementById('legacy75').hidden&&[...document.querySelectorAll('.test84')].every(x=>x.hidden)))})
+sh(`pm grant ${P} android.permission.POST_NOTIFICATIONS`)
+await step('carnet',async()=>{
+ const demo=readFileSync('android/essais/carnet-fictif.json','utf8')
+ await p.evaluate(d=>{const id='essai';localStorage.setItem('serv70.auth',JSON.stringify({access_token:'x',refresh_token:'x',until:Date.now()+9e8}));localStorage.setItem('serv83.who',JSON.stringify({id,role:'athlete',personal:true,email:'essai@example.invalid'}));localStorage.setItem('serv70.essai.surcharge.v1',d);localStorage.setItem('serv70.essai.ironlog.profiles',JSON.stringify([{id:'main',name:'Alex'}]));localStorage.setItem('serv70.essai.ironlog.cur','main');location.href='./'},demo)
+ await ready(p);await wait(4000);shot('2-accueil-sombre');t('carnet chargé',(await p.evaluate(()=>S.sessions.length))===57);t('largeur correcte',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
+ t('notifications vues par la page',(await p.evaluate(()=>Notification.permission))==='granted')})
+await step('images',async()=>{await p.evaluate(()=>{location.hash='exercices'});await wait(5000);shot('3-exercices');t('images d’exercice embarquées',await p.evaluate(()=>document.querySelectorAll('rp-thumb[data-ready=yes]').length)>2)})
+await step('thème clair',async()=>{await p.evaluate(()=>{location.hash='seance'});await wait(600);await p.evaluate(()=>{S.settings.skin='gympt';document.documentElement.dataset.skin='gympt';applyTheme();render.force=true;render()});await wait(2500);shot('4-accueil-clair');await p.evaluate(()=>{S.settings.skin='core';document.documentElement.dataset.skin='core';applyTheme();render.force=true;render()});await wait(700)})
+await step('chrono',async()=>{
+ await p.evaluate(()=>document.querySelector('#nav [data-a=navSeance]').click());await wait(1200);shot('5-demarrer');await p.evaluate(()=>document.querySelector('.qs-go').click());await wait(2500);shot('6-seance')
+ await p.evaluate(()=>startRest(25));await wait(1500);const n=sh('dumpsys notification --noredact');t('notification du chrono',n.includes('Repos')&&n.includes(P));t('service de repos actif',sh(`dumpsys activity services ${P}`).includes('isForeground=true'))
+ sh('cmd statusbar expand-notifications');await wait(1500);shot('7-notification');sh('cmd statusbar collapse');await wait(500)
+ sh('input keyevent 26');await wait(4000);sh('input keyevent 224');await wait(1500);shot('8-verrouille');sh('input keyevent 26')
+ await wait(22000);const e=sh('dumpsys notification --noredact');t('alerte de fin, écran éteint',e.includes('reparti'));t('service arrêté après le repos',!sh(`dumpsys activity services ${P}`).includes('isForeground=true'))
+ sh('input keyevent 224');sh('wm dismiss-keyguard');await wait(1500);shot('9-fin-repos')
+ await p.evaluate(()=>startRest(60));await wait(1200);await p.evaluate(()=>stopRest());await wait(1200);t('chrono annulé retire la notification',!sh(`dumpsys activity services ${P}`).includes('isForeground=true'))})
+await step('actions',async()=>{await p.evaluate(()=>startRest(60));await wait(1000);const a=await p.evaluate(()=>rest.end);await p.evaluate(()=>native84('rest',{add:30}));t('+30 s repris dans l’appli',(await p.evaluate(()=>rest.end))-a===30000);await p.evaluate(()=>native84('rest',{skip:true}));t('Passer repris dans l’appli',!(await p.evaluate(()=>rest.iv)))})
+await step('retour',async()=>{await p.evaluate(()=>{S.active=null;Store.saveActive();closeWorkout()});await wait(1200);await p.evaluate(()=>{location.hash='historique'});await wait(1200);sh('input keyevent 4');await wait(1500);t('retour vers l’accueil',(await p.evaluate(()=>view))==='seance');await p.evaluate(()=>cloudMenu74());await wait(900);shot('10-compte');sh('input keyevent 4');await wait(1200);t('retour ferme le panneau',!(await p.evaluate(()=>document.querySelector('#modal').classList.contains('open'))));sh('input keyevent 4');await wait(1500);t('retour à l’accueil quitte l’appli',!sh('dumpsys activity activities | grep ResumedActivity').includes(P))})
+await step('rappels',async()=>{sh(`am start -n ${P}/.Main`);await wait(1500)
+ const at=sh("date '+%s'").trim()*1000+130000;await p.evaluate(ms=>{const d=new Date(ms),h=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');S.settings.daily77={water:h,sleep:'22:30'};S.settings.alarm47={days:[0,2,4],time:'18:00',id:''};cacheLocal()},at);await wait(800)
+ t('trois rappels programmés',(sh(`dumpsys alarm`).match(/fr\.repush\.app\.REMIND/g)||[]).length>=3)
+ sh('input keyevent 3');await wait(1000);sh(`am kill ${P}`);let seen=false;for(let i=0;i<20&&!seen;i++){await wait(12000);seen=sh('dumpsys notification --noredact').includes('verre d')}t('rappel reçu, appli fermée',seen);if(seen){sh('cmd statusbar expand-notifications');await wait(1500);shot('11-rappel');sh('cmd statusbar collapse')}})
+await step('hors ligne',async()=>{sh('svc wifi disable');sh('svc data disable');sh(`am force-stop ${P}`);await wait(2000);const s=Date.now();p=await open();p.on('pageerror',e=>errors.push(String(e).slice(0,200)));await ready(p);t('ouverture à froid hors ligne',(await p.evaluate(()=>S.sessions.length))===57,((Date.now()-s)/1000).toFixed(1)+' s (téléphone virtuel)');await wait(1200);shot('12-hors-ligne');sh('svc wifi enable');sh('svc data enable')})
+await step('santé',async()=>{for(const x of['STEPS','SLEEP','TOTAL_CALORIES_BURNED','NUTRITION'])sh(`pm grant ${P} android.permission.health.READ_${x}`)
+ await p.evaluate(()=>{location.hash='applis'});await wait(800);await p.evaluate(()=>hcmd76('connect'));await wait(6000);shot('13-sante');t('Health Connect répond',['ok','denied','install'].includes(await p.evaluate(()=>hc76.state)),await p.evaluate(()=>hc76.state+' '+JSON.stringify(hc76.permissions||{})+' '+JSON.stringify(hc76.failures||[])));if(!sh('dumpsys activity activities | grep ResumedActivity').includes(P)){sh('input keyevent 4');await wait(1000)}})
+await step('abonnements',async()=>{const r=await p.evaluate(()=>new Promise(d=>{on84('billing',d);app84('products');setTimeout(()=>d('silence'),15000)}));t('facturation : réponse propre sans produit',r!=='silence',JSON.stringify(r))})
+await step('invitation',async()=>{sh(`am start -a android.intent.action.VIEW -d "repush://join?code=10000000-0000-4000-8000-000000000001" ${P}`);await wait(6000);t('lien d’invitation reconnu',await p.evaluate(()=>location.href.includes('join=')));shot('14-invitation')})
+await step('rotation',async()=>{sh('settings put system accelerometer_rotation 0');sh('settings put system user_rotation 1');await wait(2500);shot('15-paysage');sh('settings put system user_rotation 0');sh('cmd uimode night no');await wait(1500);t('page conservée après rotation et thème système',await p.evaluate(()=>!!document.body))})
+t('aucune erreur JavaScript',!errors.length,errors.join(' | '));t('aucun plantage',!/FATAL EXCEPTION/.test(execSync('adb logcat -d',{maxBuffer:9e7,encoding:'utf8'}).split('\n').filter(l=>l.includes(P)||l.includes('FATAL')).join('\n')))
+console.log(ok+' réussis, '+ko+' échoués');await device.close();process.exit(0)

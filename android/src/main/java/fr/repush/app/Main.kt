@@ -70,8 +70,8 @@ class Main : ComponentActivity() {
             override fun handleOnBackPressed() {
                 val w = page
                 if (w == null) { moveTaskToBack(true); return }
-                w.evaluateJavascript("(window.back84&&window.back84())===true") { done ->
-                    if (done != "true") { if (w.canGoBack()) w.goBack() else moveTaskToBack(true) }
+                w.evaluateJavascript("window.back84?window.back84():false") { done ->
+                    if (done == "\"exit\"") moveTaskToBack(true) else if (done != "true") { if (w.canGoBack()) w.goBack() else moveTaskToBack(true) }
                 }
             }
         })

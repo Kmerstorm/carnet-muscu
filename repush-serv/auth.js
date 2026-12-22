@@ -1,6 +1,6 @@
 'use strict'
 /* Adresse publique utilisée dans les e-mails, y compris depuis l'appli Android. */
-const WEB84='https://kmerstorm.github.io/carnet-muscu/repush-serv/',STORE84=/RepushStore/.test(navigator.userAgent),query84=new URLSearchParams(location.search)
+const query84=new URLSearchParams(location.search)
 const mail84=(()=>{const h=new URLSearchParams(location.hash.slice(1));if(!h.get('access_token')&&!h.get('error_description')&&!h.get('error'))return null;history.replaceState(null,'',location.pathname+location.search);return {token:h.get('access_token'),refresh:h.get('refresh_token'),life:Number(h.get('expires_in'))||3600,type:h.get('type'),error:h.get('error')||h.get('error_description')}})()
 const base='https://bzmxgbelyomraywzsjfc.supabase.co',apikey='sb_publishable_6V32HnqIgWm17Qu4vFLF_A_-iz8HIRM',key='serv70.auth'
 const $=id=>document.getElementById(id),form=$('login'),msg=t=>$('status').textContent=t
@@ -116,7 +116,8 @@ async function setup75(){
 async function start(){
  user=await api('/auth/v1/user',null,await access())
  const personal=!user.app_metadata?.serv_role
- const role=personal&&user.email_confirmed_at?'athlete':user.app_metadata?.serv_role
+ const over84=user.app_metadata?.coach_until&&Date.parse(user.app_metadata.coach_until)<=Date.now()
+ const role=(personal||over84)&&user.email_confirmed_at?'athlete':user.app_metadata?.serv_role
  if(!['coach','athlete'].includes(role))throw {status:401}
  sessionStorage.setItem('serv70.user',JSON.stringify({id:user.id,role,personal,subscribed:user.app_metadata?.subscription_status==='active'&&(!user.app_metadata?.subscription_until||Date.parse(user.app_metadata.subscription_until)>Date.now())}))
  const who83={id:user.id,role,personal,subscribed:JSON.parse(sessionStorage.getItem('serv70.user')).subscribed,email:user.email}
@@ -191,8 +192,10 @@ function recover84(){
 }
 if(mail84?.error){localStorage.getItem(key)||(form.hidden=false);msg('Ce lien a expiré ou a déjà servi. Demande un nouveau mail.')}
 if(query84.has('deleted')){history.replaceState(null,'','./');msg('Ton compte et tes données ont été supprimés.')}
+/* Lien d'invitation ouvert dans le navigateur d'un téléphone Android. */
+if(!STORE84&&/Android/.test(navigator.userAgent)&&/^[a-f0-9-]{36}$/i.test(query84.get('join')||'')){const l=document.createElement('a');l.className='main';l.id='app84';l.textContent='Ouvrir dans l’appli REPUSH';l.href='intent://join?code='+query84.get('join')+'#Intent;scheme=repush;package=fr.repush.app;S.browser_fallback_url='+encodeURIComponent(location.href)+';end';form.before(l)}
 if(STORE84){$('legacy75').hidden=true;document.querySelectorAll('.test84').forEach(x=>x.hidden=true)}
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 window.addEventListener('storage',e=>{if(e.key===key&&!e.newValue)location.reload()})
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{})
+if('serviceWorker' in navigator&&!STORE84)navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{})
 
