@@ -134,7 +134,7 @@ html[data-skin=gympt] #ilLoad .il-prof i{background:linear-gradient(135deg,#7064
 </style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>REPUSH · V88</title>
+<title>REPUSH · V89</title>
 <meta name="theme-color" content="#050505">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -7092,11 +7092,11 @@ window.show75=(filter='Tout',settings=false)=>{
  const rows=items75.filter(m=>!filters75[filter]||m.page===filters75[filter])
  const on=localStorage.getItem('sub74')===window.serv70.id&&window.Notification?.permission==='granted'
  const gear='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M10 2h4l.7 2.5 2 .9 2.4-1.1 2.2 3.6-1.9 1.8v4.6l1.9 1.8-2.2 3.6-2.4-1.1-2 .9L14 22h-4l-.7-2.5-2-.9-2.4 1.1-2.2-3.6 1.9-1.8V9.7L2.7 7.9l2.2-3.6 2.4 1.1 2-.9z"/><circle cx="12" cy="12" r="3.3"/></svg>'
- d.innerHTML=`<div class="top75"><h2>Notifications</h2><button aria-label="${settings?'Retour':'Réglages'}" onclick="show75('Tout',${!settings})">${settings?'‹':gear}</button></div>`+(settings?
+ const news89=items75.some(unread75),kinds89=Object.keys(filters75).filter(k=>!filters75[k]||items75.some(x=>x.page===filters75[k]))
+ d.innerHTML=`<div class="bar89"><h2>Notifications</h2>${!settings&&news89?'<button class="all89" onclick="items75.forEach(x=>seen75(x.page));show75()">Tout lu</button>':''}${settings?'':`<button aria-label="Rappels" title="Rappels" onclick="close75();reminders89()">${ic('clock',19)}</button>`}<button aria-label="${settings?'Retour':'Réglages'}" onclick="show75('Tout',${!settings})">${settings?'‹':gear}</button></div>`+(settings?
  `<p>Notifications du téléphone</p>${/RepushAndroid75/.test(navigator.userAgent)?window.STORE84?'<p>'+(Notification.permission==='granted'?'Chrono de repos et rappels autorisés.':'Autorise les notifications pour le chrono de repos et tes rappels.')+' Les nouveautés de ton coach restent dans la cloche.</p><button class="switch75" onclick="Notification.requestPermission().then(()=>show75(\'Tout\',true))">'+(Notification.permission==='granted'?'Vérifier l’autorisation':'Autoriser les notifications')+'</button>':'<p>Les alertes de cette APK restent dans la cloche. Pour les recevoir téléphone verrouillé, active-les dans Chrome sur REPUSH SERV.</p>':'<button class="switch75" onclick="push74(this)">'+(on?'Désactiver':'Activer')+' les notifications</button>'}`:
- `<div class="top75"><button class="switch75" onclick="close75();alarm47()">Rappel de séance</button></div><div class="top75"><button class="switch75" onclick="close75();routines77()">Hydratation et coucher</button>${items75.some(unread75)?'<button class="read63" onclick="items75.forEach(x=>seen75(x.page));show75()">Tout marquer lu</button>':''}</div>
- <div class="filters54">${Object.keys(filters75).filter(k=>!filters75[k]||items75.some(x=>x.page===filters75[k])).map(k=>`<button aria-pressed="${filter===k}" onclick="show75('${k}')">${k}</button>`).join('')}</div>
- ${rows.map(m=>`<button class="line51 row53 nt62l ${unread75(m)?'fresh63':''}" onclick="jump75('${m.page}')"><span><b>${esc(m.title)}</b><small>${esc(m.detail||current75.coach)}</small></span><small>${new Date(m.time).toLocaleString('fr',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</small></button>`).join('')||'<p>Rien de nouveau pour le moment.</p>'}`)
+ `${kinds89.length>2?`<div class="filters54">${kinds89.map(k=>`<button aria-pressed="${filter===k}" onclick="show75('${k}')">${k}</button>`).join('')}</div>`:''}
+ ${rows.map(m=>`<button class="line51 row53 nt62l ${unread75(m)?'fresh63':''}" onclick="jump75('${m.page}')"><span><b>${esc(m.title)}</b><small>${esc(m.detail||current75.coach)}</small></span><small>${new Date(m.time).toLocaleString('fr',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</small></button>`).join('')||'<p class="none89">Rien de nouveau pour le moment.</p>'}`)
  b.closest('.mq-top').append(d);const r=b.getBoundingClientRect()
  d.style.setProperty('--pin64',Math.max(20,r.left+r.width/2-d.getBoundingClientRect().left)+'px')
  b.setAttribute('aria-expanded','true')
@@ -11347,7 +11347,7 @@ cloudMenu74=function(){
  openModal(`<div class="sh62 mn62 acc84"><h3>Compte et sauvegarde</h3><p>${esc(who.email||'Compte REPUSH')}<br><small>${!navigator.onLine?'Hors connexion · tout reste enregistré sur ce téléphone':wait?'Des changements attendent la prochaine synchronisation':'Carnet synchronisé'}</small></p>
  <label class="cp62sw in"><span><b>Synchronisation automatique</b><small>Carnet, programmes et préférences. Les photos restent sur ce téléphone.</small></span><input type="checkbox" ${localStorage.getItem(scope52+'auto74')==='1'?'checked':''} onchange="localStorage.setItem(scope52+'auto74',this.checked?'1':'0');if(this.checked)sync83()"><i></i></label>
  ${b('Sauvegarder maintenant',"cloud74('save')",'check')}${b('Restaurer la sauvegarde en ligne','restore84()','repeat')}${web?b((localStorage.getItem('sub74')===serv70.id?'Désactiver':'Activer')+' les notifications','push74(this)','bell'):''}
- ${b('Mot de passe et adresse mail',"location.href='./?account=1'",'settings')}${b('Exporter toutes mes données','export84(this)','download')}
+ ${b('Sauvegarde dans un fichier','vaultSheet43()','upload')}${b('Mot de passe et adresse mail',"location.href='./?account=1'",'settings')}${b('Exporter toutes mes données','export84(this)','download')}
  ${b('Se déconnecter','logout751(this)','arrow-left')}${b('Supprimer mon compte','erase84()','trash',true)}
  <button class="mn62b cx" onclick="closeModal()">Fermer</button></div>`)
 }
@@ -11418,8 +11418,7 @@ if(window.STORE84){
  let planned=null
  const plan=()=>{const list=[],a=S.settings.alarm47,d=S.settings.daily77||{}
   if(a?.days?.length&&a.time)list.push({id:'workout',time:a.time,days:a.days,title:'REPUSH',text:title47(a)})
-  if(d.water){const mn=t=>{const [h,m]=t.split(':').map(Number);return h*60+m},from=mn(d.water),step=Number(d.every87)*60||0,to=step&&d.until87?mn(d.until87):from
-   for(let m=from,n=0;m<=Math.max(from,to)&&n<15;m+=step||1440,n++)list.push({id:'water'+n,time:String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),title:'Hydratation',text:'Pense à boire un verre d’eau'})}
+  slots89(d).forEach((time,n)=>list.push({id:'water'+n,time,title:'Hydratation',text:'Pense à boire un verre d’eau'}))
   if(d.bed)list.push({id:'sleep',time:d.bed,title:'Coucher',text:'C’est l’heure de préparer ton coucher'})
   const key=JSON.stringify(list);if(key!==planned){planned=key;app84('remind',{list})}}
  tick47=async()=>{};tick77=()=>{}
@@ -11431,11 +11430,6 @@ if(window.STORE84){
   if(document.querySelector('#modal.open,#workout.open,#rest.big')||OV.st.length)return false
   return ['seance','mycoach-coach'].includes(view)&&!page50&&!id50?'exit':false
  }
- const _routines84=routines77;window.routines77=()=>{_routines84();const p=document.querySelector('#sheet p');if(p&&/REPUSH ouvert/.test(p.textContent))p.textContent='Les rappels arrivent même quand REPUSH est fermé, à quelques minutes près. Autorise les notifications Android.'
-  const d=S.settings.daily77||{};document.getElementById('time77water').insertAdjacentHTML('afterend',`<label>Répéter<select id="every87">${[['0','Une fois'],['1','Toutes les heures'],['2','Toutes les 2 heures'],['3','Toutes les 3 heures']].map(x=>`<option value="${x[0]}" ${String(d.every87||0)===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></label><label>Jusqu’à<input type="time" id="until87" value="${d.until87||'20:00'}"></label>`)
-  document.querySelectorAll('#sheet a[href*="calendar.google"]').forEach(x=>x.remove())
-  const b=document.getElementById('dailySave77'),go=b.onclick;b.onclick=async()=>{const every=Number(document.getElementById('every87').value),until=document.getElementById('until87').value;go();if(S.settings.daily77?.water&&every){Object.assign(S.settings.daily77,{every87:every,until87:until});cacheLocal()}if(Object.keys(S.settings.daily77||{}).length&&Notification.permission!=='granted')await Notification.requestPermission();plan()}}
- const _alarm84=alarm47;alarm47=function(){_alarm84();const sh=document.querySelector('#sheet');sh.querySelector('.box47')?.remove();for(const p of sh.querySelectorAll('p'))if(/application est ouverte/.test(p.textContent))p.textContent='Le rappel arrive même quand REPUSH est fermé, à quelques minutes près. Le nom de la séance peut apparaître sur l’écran verrouillé.'}
 }
 if(window.STORE84){
  /* Renouvellement ou achat fait hors de l'appli : le serveur revérifie, au plus une fois par jour et par achat. */
@@ -11447,4 +11441,132 @@ if(window.STORE84){
 
 /* Déconnexion ou suppression : plus aucun rappel, chrono ni lecture santé pour ce compte. */
 if(window.STORE84)window.quiet87=()=>{app84('remind',{list:[]});app84('restStop')}
+</script><style>
+/* Profil */
+#app#app .id89 .idrow40{justify-content:flex-start}
+.week89{display:grid;grid-template-columns:1fr auto;align-items:center;gap:9px 10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--hair);font-size:14px}.week89 .progress40{grid-column:1/-1;margin:0}
+.info89 .line40{margin-bottom:12px}#app .info89 .line40 h2,#app .grp89 h2{margin:0}
+.edit89{padding:8px 14px;border-radius:99px;font-size:13.5px;font-weight:600;background:#ffffff17;color:var(--ink)}
+.grid89{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid89[hidden],#form89[hidden]{display:none}
+.grid89>div{padding:12px 14px;border-radius:17px;background:#ffffff0d;min-width:0}.grid89 small{display:block;font-size:12.5px;opacity:.68;margin-bottom:3px}.grid89 b{font-size:16px;font-weight:620;overflow-wrap:anywhere}
+.two89{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.two89>*{min-width:0}
+#app .grp89 h2{margin:0 2px 11px}
+.rows89{border-radius:20px;overflow:hidden;background:#ffffff0d}
+.link89{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:9px 14px;color:var(--ink);text-align:left;text-decoration:none;font-size:15.5px;font-weight:580;line-height:1.25;position:relative;background:none}
+.link89+.link89:before{content:"";position:absolute;top:0;left:58px;right:14px;height:1px;background:var(--hair)}
+.link89>svg:last-child{margin-left:auto;flex:none;opacity:.55}.txt89{min-width:0}.txt89 small{display:block;font-size:12.5px;font-weight:450;opacity:.68;margin-top:2px}
+.ico89{display:grid;place-items:center;width:32px;height:32px;border-radius:11px;background:#ffffff14;flex:none}
+html[data-skin=gympt] .rows89{background:#e4f0ffd9}html[data-skin=gympt] .grid89>div{background:#e4f0ffd9}
+html:root[data-skin=gympt] body #app .link89{color:#123f86!important}html[data-skin=gympt] .link89+.link89:before{background:#1b5fc61f}
+html[data-skin=gympt] .ico89{background:linear-gradient(145deg,#3f8df6,#1f5fd8);color:#fff}html:root[data-skin=gympt] body .ico89 svg{color:#fff!important;stroke:currentColor}
+html[data-skin=gympt] .edit89{background:#dbeaff;color:#1555b5!important}
+/* Progression : mêmes coins ronds que les autres cartes */
+#app#app .pane43.insights43{border-radius:28px!important}
+/* Rappels */
+.rem89{border-radius:22px;padding:6px 14px;margin:0 0 10px;background:#ffffff0d;border:1px solid var(--rim)}.rem89 .cp62sw{display:flex;align-items:center;gap:12px;margin:0!important;padding:8px 0!important;border:0!important;background:none!important}.rem89 .cp62sw b{font-size:16px}.rem89 .cp62sw>span:nth-child(2){flex:1}
+.rem89 .body89{display:none;padding:4px 0 12px}.rem89.on .body89{display:block}
+#sheet .rem89 .body89 label{display:block;font-size:13px;margin:10px 0 0}#sheet .rem89 :is(select,.body89 input){width:100%;margin-top:5px;min-width:0}
+.note89{font-size:13px;opacity:.72;margin:12px 2px 14px}html[data-skin=gympt] .rem89{background:#e9f3ffcc;border-color:#cfe2fb}
+/* Cloche */
+#app#app #drop63.ath75{padding:12px 14px 8px!important}
+#app#app #drop63.ath75 .bar89{display:flex;align-items:center;gap:6px;margin:0 0 4px}
+#app#app #drop63.ath75 .bar89 h2{margin:0!important;flex:1;font-size:18px}
+#drop63 .bar89 button{display:grid;place-items:center;height:36px;min-width:36px;border-radius:12px;background:#ffffff14;color:inherit}html[data-skin=gympt] #drop63 .bar89 button{background:#dfecff;color:#1555b5!important}
+#drop63 .bar89 .all89{padding:0 11px;font-size:12.5px;font-weight:600}
+#app#app #drop63.ath75 .filters54{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:6px 0 2px}#app#app #drop63.ath75 .filters54 button{flex:none}
+#app#app #drop63.ath75 .nt62l{padding-top:11px!important;padding-bottom:11px!important}
+#drop63 .none89{margin:6px 0 8px;font-size:14px;opacity:.7}
+#sheet .rem89 .cp62sw>span.ico89{flex:0 0 32px!important;width:32px}
+#sheet .rem89 .body89 .end89[hidden]{display:none!important}
+html[data-skin=gympt] .rem89 .days47 button:not(.on47){background:#fff!important;border:1px solid #cfe2fb!important}
+html[data-skin=gympt] #sheet .rem89 .cp62sw input:not(:checked)+i{background:#b9c8dc!important}
+html:root[data-skin=gympt] body #app #drop63.ath75 .nt62l{border-top-color:#1b5fc626!important}html[data-skin=gympt] #app #drop63.ath75 .nt62l:after{color:#4b78b8}
+html[data-skin=core] .grid89 small,html[data-skin=core] .txt89 small{opacity:.78;color:#d5d9e2}
+/* Records, graphique et liste d'exercices : plus de cadre carré */
+#app#app .pr29 .prLine{border-radius:20px!important;padding:11px 14px!important;margin:0 0 8px!important;border:0!important}html[data-skin=core] #app .pr29 .prLine{background:#ffffff0d!important}
+#app#app .chart-wrap{border-radius:20px!important;overflow:hidden}
+html[data-skin=gympt] #app#app .moveline{border-radius:20px!important;padding-left:12px!important;padding-right:12px!important;margin-bottom:8px!important;border:0!important}
+</style><script id="ui89">
+/* V89 : profil regroupé, rappels réunis, cloche compacte. */
+{
+const music89=`<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 17V6l12-3v12M9 10l12-3"/><ellipse cx="6" cy="18" rx="3" ry="2.6"/><ellipse cx="18" cy="16" rx="3" ry="2.6"/></svg>`
+const row89=(icon,label,act,sub='',cls='')=>{const inner=`<span class="ico89">${icon.startsWith('<')?icon:ic(icon,19)}</span><span class="txt89">${label}${sub?`<small>${sub}</small>`:''}</span>${ic('chevron-right',17)}`
+ return act.startsWith('#')||act.startsWith('./')?`<a class="link89 ${cls}" href="${act}">${inner}</a>`:`<button type="button" class="link89 ${cls}" onclick="${act}">${inner}</button>`}
+const group89=(title,rows)=>`<section class="card40 grp89"><h2>${title}</h2><div class="rows89">${rows.filter(Boolean).join('')}</div></section>`
+const summary89=()=>{const a=S.settings.alarm47,d=S.settings.daily77||{},l=[];if(a?.days?.length)l.push(t43('Séance','Workout')+' '+a.time);if(d.water)l.push(t43('Eau','Water'));if(d.bed)l.push(t43('Coucher','Bedtime')+' '+d.bed);return esc(l.join(' · ')||t43('Séance, hydratation, coucher','Workout, water, bedtime'))}
+vProfil=function(){
+ const p=Prof.list().find(p=>p.id===PROF)||{},name=p.name||'Moi',ss=S.sessions,s=S.settings,first=ss.length?Math.min(...ss.map(x=>x.date)):null
+ const records=new Set(PRall29().map(r=>r.ex.id)).size,goal=s.goal||4,w0=mqMonday(Date.now()),wk=ss.filter(x=>x.date>=w0).length
+ const N=Math.min(20,first?Math.max(1,Math.ceil((Date.now()-mqMonday(first))/(7*DAY))):0);let act=0;for(let i=0;i<N;i++){const a=w0-i*7*DAY;if(ss.some(x=>x.date>=a&&x.date<a+7*DAY))act++}
+ const reg=N?Math.round(act/N*100):0,gl=(GOALS.find(g=>g[0]===s.objective)||GOALS[0])[1],lv=(LEVELS.find(g=>g[0]===(s.level||'inter'))||LEVELS[1])[1]
+ const cell=(label,value)=>`<div><small>${label}</small><b>${value}</b></div>`
+ return `<section class="identity40 id89">
+ <div class="idrow40">${avatar40({...p,name})}<div><small>${l40('MON PROFIL','MY PROFILE')}</small><h1>${esc(name)}</h1></div></div>
+ <div class="numbers40"><div><b>${ss.length}</b>${t43('Séances','Workouts')}</div><div><b>${records}</b>Records</div><div><b>${reg}%</b>${l40('Régularité','Consistency')}</div></div>
+ <div class="week89"><span>${l40('Objectif de la semaine','Weekly goal')}</span><b>${wk} / ${goal}</b><div class="progress40">${Array.from({length:Math.min(goal,14)},(_,i)=>`<i class="${i<wk?'filled':''}"></i>`).join('')}</div></div>
+ </section>
+ <section class="card40 info89" id="profForm"><div class="line40"><h2>${t43('Informations personnelles','Personal info')}</h2><button type="button" class="edit89" data-a="profEdit" aria-expanded="false" aria-controls="form89">${t43('Modifier','Edit')}</button></div>
+ <div class="grid89" id="grid89">${cell(t43('Objectif','Goal'),gl)}${cell(t43('Niveau','Level'),lv)}${cell(t43('Poids de corps','Body weight'),s.bw!=null&&s.bw!==''?fmt(+s.bw)+' kg':'—')}${cell(t43('Séances par semaine','Workouts per week'),goal)}</div>
+ <div id="form89" hidden>
+  <div class="mq-field"><label for="pfName">${t43('Nom','Name')}</label><input id="pfName" value="${esc(name)}" autocomplete="off"></div>
+  <div class="two89"><div class="mq-field"><label for="pfObj">${t43('Objectif','Goal')}</label><select id="pfObj">${GOALS.map(g=>`<option value="${g[0]}" ${s.objective===g[0]?'selected':''}>${g[1]}</option>`).join('')}</select></div>
+  <div class="mq-field"><label for="pfLvl">${t43('Niveau','Level')}</label><select id="pfLvl">${LEVELS.map(g=>`<option value="${g[0]}" ${(s.level||'inter')===g[0]?'selected':''}>${g[1]}</option>`).join('')}</select></div>
+  <div class="mq-field"><label for="pfBw">${t43('Poids (kg)','Weight (kg)')}</label><input id="pfBw" inputmode="decimal" value="${s.bw!=null?fmt(+s.bw):''}"></div>
+  <div class="mq-field"><label for="pfGoal">${t43('Séances / semaine','Workouts / week')}</label><input id="pfGoal" inputmode="numeric" value="${goal}"></div></div>
+  <button class="mq-btn mq-gap" data-a="profSave">${t43('Enregistrer','Save')}</button></div></section>`
+ +group89(t43('Entraînement','Training'),[row89('goal',t43('Objectifs du jour','Daily goals'),'#objectifs'),row89('dumbbell',l40('Programmes de charge','Load plans'),'#charges'),row89('body',l40('Mensurations','Measurements'),'#corps'),row89('bell',t43('Rappels','Reminders'),'reminders89()',summary89())])
+ +group89('Coach',[row89('search',t43('Trouver un coach','Find a coach'),'#coachs'),row89('send',t43('Mes demandes de suivi','My coaching requests'),'#demandes'),canCoach52?row89('shield',t43('Passer en mode Coach','Switch to Coach'),'#mycoach-coach'):window.STORE84?row89('shield',t43('Devenir coach sur REPUSH','Become a REPUSH coach'),'./offres.html#coach'):row89('shield','Connexion Coach','logout751(this,true)')])
+ +group89(t43('Applis et données','Apps and data'),[row89(music89,t43('Mes playlists','My playlists'),'musicToggle64()','','music65'),row89('activity',t43('Applis connectées','Connected apps'),'#applis'),row89('download',t43('Importer un historique','Import history'),'#import')])
+ +group89(t43('Compte et réglages','Account and settings'),[row89('user',t43('Compte et sauvegarde','Account and backup'),'cloudMenu74()'),row89('medal',t43('Abonnement','Subscription'),'./offres.html#premium'),row89('eye',t43('Profils et apparence','Profiles and look'),'profileSwitch()'),row89('settings',t43('Paramètres','Settings'),'#reglages'),row89('help',t43('Aide et confidentialité','Help and privacy'),'help89()')])
+}
+/* « Modifier » ouvre le formulaire sur place. */
+document.addEventListener('click',e=>{const b=e.target.closest('.edit89');if(!b)return;e.preventDefault();e.stopImmediatePropagation()
+ const f=document.getElementById('form89'),open=f.hidden;f.hidden=!open;document.getElementById('grid89').hidden=open;b.setAttribute('aria-expanded',open);b.textContent=open?t43('Annuler','Cancel'):t43('Modifier','Edit');if(open)document.getElementById('pfName').focus({preventScroll:true})},true)
+window.help89=()=>openModal(`<div class="sh62 mn62"><h3>${t43('Aide et confidentialité','Help and privacy')}</h3>
+ <button type="button" class="mn62b" onclick="feedback44()">${ic('chat',18)}<span>${t43('Aide et suggestions','Help and feedback')}</span></button>
+ <button type="button" class="mn62b" onclick="privacy44()">${ic('shield',18)}<span>${t43('Confidentialité et données','Privacy and data')}</span></button>
+ <a class="mn62b" href="./legal/cgu.html">${ic('list',18)}<span>${t43('Conditions d’utilisation','Terms of use')}</span></a>
+ <button type="button" class="mn62b cx" onclick="closeModal()">${t43('Fermer','Close')}</button></div>`)
+
+/* ---- Rappels réunis : séance, hydratation, coucher ---- */
+window.slots89=d=>{if(!d?.water)return [];const mn=t=>{const [h,m]=t.split(':').map(Number);return h*60+m},from=mn(d.water),step=Number(d.every87)*60||0,to=step&&d.until87?mn(d.until87):from,out=[]
+ for(let m=from;m<=Math.max(from,to)&&out.length<15;m+=step||1440)out.push(String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));return out}
+window.reminders89=()=>{
+ const t=t43,s=S.settings,a=s.alarm47,d=s.daily77||{},days=[...(a?.days||(s.client47?.days||[]).flatMap((x,i)=>x.work?[i]:[]))]
+ const block=(id,icon,title,on,body)=>`<section class="rem89 ${on?'on':''}"><label class="cp62sw in"><span class="ico89">${ic(icon,19)}</span><span><b>${title}</b></span><input type="checkbox" id="${id}" ${on?'checked':''}><i></i></label><div class="body89">${body}</div></section>`
+ panel47(t('Rappels','Reminders'),
+ block('on89work','dumbbell',t('Séance','Workout'),!!a,`${week47(empty47(),days)}<div class="two89"><label>${t('Heure','Time')}<input type="time" id="time47" value="${esc(a?.time||'18:00')}"></label><label>${t('Programme','Program')}<select id="target47"><option value="">${t('Tous','Any')}</option>${S.routines.map(r=>`<option value="${esc(r.id)}" ${String(a?.id)===String(r.id)?'selected':''}>${esc(r.name)}</option>`).join('')}</select></label></div>`)
+ +block('on77water','drop',t('Hydratation','Water'),!!d.water,`<div class="two89"><label>${t('À partir de','From')}<input type="time" id="time77water" value="${esc(d.water||'09:00')}"></label><label>${t('Répéter','Repeat')}<select id="every87">${[['0',t('1 fois par jour','Once a day')],['1',t('Chaque heure','Every hour')],['2',t('Toutes les 2 h','Every 2 h')],['3',t('Toutes les 3 h','Every 3 h')]].map(x=>`<option value="${x[0]}" ${String(d.every87||0)===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></label></div><label class="end89" ${d.every87?'':'hidden'}>${t('Jusqu’à','Until')}<input type="time" id="until87" value="${esc(d.until87||'20:00')}"></label>`)
+ +block('on77bed','moon',t('Coucher','Bedtime'),!!d.bed,`<label>${t('Heure','Time')}<input type="time" id="time77bed" value="${esc(d.bed||'22:30')}"></label>`)
+ +`<p class="note89">${window.STORE84?t('Les rappels arrivent même quand REPUSH est fermé, à quelques minutes près.','Reminders arrive even when REPUSH is closed, within a few minutes.'):t('Sur le web, les rappels s’affichent quand REPUSH est ouvert. Ajoute-les à ton agenda pour les recevoir aussi appli fermée.','On the web, reminders show while REPUSH is open. Add them to your calendar to get them when it is closed.')}</p>
+ <button type="button" class="btn pri block" id="dailySave77">${t('Enregistrer','Save')}</button>${window.STORE84?'':`<button type="button" class="btn block" id="ics89" style="margin-top:10px">${ic('calendar',18)} ${t('Ajouter à mon agenda','Add to calendar')}</button>`}`,sh=>{
+  const q=id=>sh.querySelector('#'+id)
+  sh.querySelectorAll('.rem89 input[type=checkbox]').forEach(x=>x.onchange=()=>x.closest('.rem89').classList.toggle('on',x.checked))
+  q('every87').onchange=e=>{sh.querySelector('.end89').hidden=e.target.value==='0'}
+  sh.querySelectorAll('[data-day47]').forEach(b=>b.onclick=()=>{const n=+b.dataset.day47,i=days.indexOf(n);i<0?days.push(n):days.splice(i,1);b.classList.toggle('on47',i<0)})
+  const read=()=>{const out={alarm:null,daily:{}}
+   if(q('on89work').checked){if(!days.length||!q('time47').value){toast(t('Choisis au moins un jour et une heure pour la séance','Pick a day and time for the workout'));return}out.alarm={days:[...days].sort(),time:q('time47').value,id:q('target47').value}}
+   if(q('on77water').checked){if(!q('time77water').value){toast(t('Choisis une heure','Pick a time'));return}out.daily.water=q('time77water').value;const e=Number(q('every87').value);if(e){if(!q('until87').value||q('until87').value<out.daily.water){toast(t('L’heure de fin doit suivre l’heure de début','End time must be after start time'));return}Object.assign(out.daily,{every87:e,until87:q('until87').value})}}
+   if(q('on77bed').checked){if(!q('time77bed').value){toast(t('Choisis une heure','Pick a time'));return}out.daily.bed=q('time77bed').value}
+   return out}
+  q('dailySave77').onclick=async()=>{const v=read();if(!v)return
+   if(v.alarm)s.alarm47=v.alarm;else delete s.alarm47
+   s.daily77=v.daily;const any=v.alarm||Object.keys(v.daily).length
+   if(!cacheLocal())return
+   closeModal();toast(any?t('Rappels enregistrés','Reminders saved'):t('Rappels désactivés','Reminders off'));if(view==='profil'){render.force=true;render()}
+   if(any&&window.Notification&&Notification.permission==='default')try{await Notification.requestPermission()}catch{}
+   cacheLocal()}
+  if(q('ics89'))q('ics89').onclick=()=>{const v=read();if(!v)return;const ev=[]
+   if(v.alarm)ev.push(['REPUSH · '+title47(v.alarm),v.alarm.time,v.alarm.days,60]);for(const x of slots89(v.daily))ev.push(['REPUSH · '+t('Hydratation','Water'),x,null,5]);if(v.daily.bed)ev.push(['REPUSH · '+t('Coucher','Bedtime'),v.daily.bed,null,15])
+   if(!ev.length)return toast(t('Active au moins un rappel','Turn on at least one reminder'))
+   const p=n=>String(n).padStart(2,'0'),dt=x=>x.getFullYear()+p(x.getMonth()+1)+p(x.getDate())+'T'+p(x.getHours())+p(x.getMinutes())+'00',L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//REPUSH//Rappels//FR']
+   for(const [name,time,dd,min] of ev){const b=new Date();b.setHours(...time.split(':').map(Number),0,0);while(b<=new Date()||dd&&!dd.includes((b.getDay()+6)%7))b.setDate(b.getDate()+1)
+    const sm=name.replace(/[\r\n]/g,' ').replace(/[\\,;]/g,'\\$&');L.push('BEGIN:VEVENT','UID:'+uid()+'@repush','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART:'+dt(b),'DURATION:PT'+min+'M','RRULE:'+(dd?'FREQ=WEEKLY;BYDAY='+dd.map(i=>['MO','TU','WE','TH','FR','SA','SU'][i]).join(','):'FREQ=DAILY'),'SUMMARY:'+sm,'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT0S','DESCRIPTION:'+sm,'END:VALARM','END:VEVENT')}
+   L.push('END:VCALENDAR','');saveFile47(new File([L.map(x=>x.replace(/(.{17})(?=.)/gu,'$1\r\n ')).join('\r\n')],'REPUSH-rappels.ics',{type:'text/calendar'}))}
+ })
+}
+alarm47=function(){reminders89()};window.routines77=()=>reminders89()
+if(!window.STORE84)tick77=function(){if(document.hidden)return;const now=new Date().toTimeString().slice(0,5),d=S.settings.daily77||{}
+ for(const [k,times] of[['water',slots89(d)],['bed',d.bed?[d.bed]:[]]])if(times.includes(now)){const key='daily77.'+PROF+'.'+k,mark=day76()+' '+now;if(storage52.getItem(key)!==mark){storage52.setItem(key,mark);toast(k==='water'?t43('Pense à boire un verre d’eau','Time for a glass of water'):t43('C’est l’heure de préparer ton coucher','Time to get ready for bed'))}}}
+}
 </script></body></html>
