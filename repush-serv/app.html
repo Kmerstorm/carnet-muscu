@@ -2817,7 +2817,7 @@ html[data-skin] #workout .exb .hero .ex-title{font:700 clamp(23px,6.6vw,32px)/1.
 #workout .adjust,#workout .unit,#workout .setlabel{display:none}
 html[data-skin] #workout .sets .srow.focusSet{display:grid!important;grid-template-columns:1fr 1fr!important;grid-template-areas:"label type" "kg reps" "a b" "c d" "ok ok";background:var(--tile)!important;padding:13px 15px 15px!important;border-radius:23px;box-shadow:inset 0 0 0 1px var(--rim)!important;gap:6px 12px!important;margin-block:8px}
 html[data-skin] #workout .sets .srow.focusSet.rpe{grid-template-areas:"label type" "kg reps" "a b" "c d" "rate rate" "ok ok"}
-.focusSet [data-x=kg]{grid-area:a}.focusSet [data-x=reps]{grid-area:b}.focusSet [data-x=rpe]{grid-area:rate}
+.focusSet [data-x=kg]{grid-area:a}.focusSet :is([data-x=reps],[data-x=t]){grid-area:b}.focusSet [data-x=rpe]{grid-area:rate}
 #workout .focusSet .setlabel{display:block;grid-area:label;font-size:16px;font-weight:650;letter-spacing:-.5px}
 #workout .focusSet .sn{grid-area:type;justify-self:end}
 #workout .focusSet .unit{display:block;font-size:13px;text-align:center;color:var(--muted)}
@@ -3063,7 +3063,7 @@ html[data-skin] #workout #wkSlider .sets .srow.focusSet{background:var(--thin32)
 html[data-skin] #workout #wkSlider .sets .srow .sn{grid-area:1/1!important;text-align:center;place-self:center;font-size:15px!important;line-height:1;width:100%!important;height:41px!important;padding:0!important;background:none!important;color:var(--type32)!important}
 html[data-skin] #workout #wkSlider .sets .srow input{grid-area:auto;min-width:0!important;height:42px!important;min-height:0!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;border:none!important;box-shadow:none!important;border-radius:10px!important;text-align:center!important;font:600 19px/1.2 Inter,sans-serif!important;letter-spacing:-.6px!important;font-variant-numeric:tabular-nums!important;background:var(--field32)!important;color:var(--type32)!important;-webkit-text-fill-color:var(--type32)!important}
 #workout #wkSlider .sets .srow input[data-x=kg]{grid-area:1/2!important}
-#workout #wkSlider .sets .srow input[data-x=reps]{grid-area:1/3!important}
+#workout #wkSlider .sets .srow input:is([data-x=reps],[data-x=t]){grid-area:1/3!important}
 #workout #wkSlider .sets .srow input[data-x=rpe]{grid-area:1/4!important;font-size:16px!important}
 #workout #wkSlider .sets .srow input:focus{outline:2px solid var(--active)!important;background:var(--base32)!important}
 #workout #wkSlider .sets .srow input::placeholder{color:inherit!important;opacity:.76!important}
@@ -8864,7 +8864,7 @@ function exBlock(e,label){
     else if(!s.warm){const t=target95(e,i,r);phK=t.kg!=null?fmt(t.kg):'';phR=t.reps??(e.max||'')}
     if(s.tr!=null){phR=s.tr}
     let phT='';if(s.timed)phT=target95(e,i,r).t
-    const lab=s.done?(s.pr?IC.trophy:CHECK):(tag96(s)||pi+1);
+    const lab=s.done?(s.pr?IC.trophy:tag96(s)&&!s.warm&&!s.drop?`<span class="t96">${tag96(s)}</span>`:CHECK):(tag96(s)||pi+1);
     const pop=JUST===e.uid+'|'+i;if(pop)setTimeout(()=>{JUST=null},50);
     return `<div class="srow ${!s.done&&e.sets.findIndex(q=>!q.done)===i?'focusSet':''} ${pop?'pop':''} ${rpe?'rpe':''} ${s.done?'done':''} ${s.warm?'warm':''} ${s.drop?'drop':''} ${s.fail?'fail96':s.rp?'rp96':s.timed?'time96':''}" data-s="${i}">
       <button class="sn" data-x="type" aria-label="${eng29?'Set':'Série'} ${i+1}">${lab}</button>
@@ -11964,8 +11964,10 @@ html:root[data-skin] body #app#app .bar79.only91 .top79{display:block}html:root[
 .line91 svg g,.line91 svg g *{fill:none!important;stroke:var(--c91)!important;stroke-width:var(--w91)!important;stroke-linecap:round!important;stroke-linejoin:round!important}
 </style><style id="css96">
 .opt96{display:flex!important;align-items:center;gap:12px}.opt96 span{flex:1;text-align:left}.opt96 small{display:block;font-size:12.5px;opacity:.75;font-weight:400;margin-top:1px}.opt96 i{flex:none}
-#workout .srow:not(.done).fail96 .sn{color:#fff!important;background:#c8434d!important}#workout .srow:not(.done).rp96 .sn{color:#fff!important;background:#2f6fe0!important;font-size:12px}#workout .srow:not(.done).time96 .sn{color:#fff!important;background:#1f8f56!important}
-#workout .srow.time96{position:relative}#workout .sec96{position:absolute;right:calc(var(--sec96,21%) + 0px);top:50%;transform:translateY(-50%);font-style:normal;font-size:12px;opacity:.7;pointer-events:none}#workout .srow.time96.focusSet .sec96{display:none}
+#workout .srow .sn .t96{font-size:12.5px;font-weight:700;color:var(--tx)!important}
+html #workout .calc95 small{color:inherit!important;opacity:.82!important}
+#workout .srow.time96{position:relative}#workout .sec96{position:absolute;right:calc(var(--sec96,21%) + 0px);top:50%;transform:translateY(-50%);font-style:normal;font-size:12px;opacity:.7;pointer-events:none}
+.time96b{margin-bottom:10px}
 .set96{width:100%;background:none;border:0;color:inherit;font:inherit;text-align:left}.set96 div{flex:1}.set96>b{font-size:13px;margin-right:4px}
 .more96{margin-top:10px;width:100%}.more96 span{flex:1;text-align:left}.more96 small{display:block;font-size:12px;opacity:.75}
 </style><style id="css95">
