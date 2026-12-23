@@ -11,11 +11,12 @@ Sorties : rapport.json, resume.txt et une image par écran dans le dossier de so
 """
 import functools,http.server,json,os,sys,threading,time
 from playwright.sync_api import sync_playwright
-ICI=os.path.dirname(os.path.abspath(__file__));RACINE=os.path.abspath(os.path.join(ICI,'..','..'))
 def opt(n,d):return sys.argv[sys.argv.index(n)+1] if n in sys.argv else d
+ICI=os.path.dirname(os.path.abspath(__file__));RACINE=os.path.abspath(opt('--racine',os.path.join(ICI,'..','..'))) # --racine : contrôler une autre version (git archive) avec ce banc
 SORTIE=opt('--sortie','/tmp/controle');MODE=next((a for a in sys.argv[1:] if a in('design','vitesse','parcours')),'tout')
-ATHLETE=['seance','exercices','progres','stats','records','historique','profil','corps','charges','reglages','objectifs','applis','import','coachs','demandes','mycoach']
-COACH=['','library','studio','cprofile','agenda68','meals','diet82']
+ATHLETE=['seance','exercices','progres','stats','records','historique','profil','corps','charges','reglages','objectifs','applis','import','coachs','demandes','mycoach','muscles','cycle','croiser','bilan','photos','my:training','my:food','my:feedback','my:chat','my:form','my:privacy','my:metrics']
+COACH=['','library','studio','cprofile','agenda68','meals','diet82','people','reviews','@','@metrics','@training','@food','@feedback','@chat','@form','@invite']
+ORDI=['','people','library','studio','meals','agenda68','reviews','cprofile','@','@metrics','@training','@food','@feedback','@chat']
 if '--vues' in sys.argv:ATHLETE=[v for v in opt('--vues','').split(',') if not v.startswith('coach:')];COACH=[v[6:] for v in opt('--vues','').split(',') if v.startswith('coach:')]
 os.makedirs(SORTIE,exist_ok=True)
 CARNET=open(os.path.join(RACINE,'android/essais/carnet-fictif.json'),encoding='utf8').read()
@@ -25,9 +26,28 @@ class Muet(http.server.SimpleHTTPRequestHandler):
 def servir():
     s=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Muet,directory=RACINE));threading.Thread(target=s.serve_forever,daemon=True).start();return s.server_port
 
+def progression():
+    d=json.loads(CARNET);T={'drop':'drop'}
+    return {'sessions':[{'t':x['date'],'name':x['name'],'free':i%9==0,'d':{'dur':x.get('duration',0),'ex':[{'id':e['exId'],'n':e['exId'],'note':'','sets':[{'k':q.get('kg') or 0,'r':q['reps'],'rpe':q.get('rpe'),**({'y':'drop'} if q.get('drop') else {})} for q in e['sets'] if not q.get('warm') and q.get('reps')]} for e in x['exercises']]}} for i,x in enumerate(sorted((x for x in d['sessions'] if x.get('exercises')),key=lambda x:-x['date']))],'body':sorted(d['body'],key=lambda x:x['t']),'goals':{'week':4,'sleep':8,'kcal':2300,'lifts':[{'id':'bench','n':'Développé couché barre','sets':4,'reps':6,'kg':80}]}}
+def equipe():
+    "Espace coach réaliste : un athlète à jour, un en retard, un bilan à lire, une invitation."
+    n=int(time.time()*1000);j=864e5
+    base=lambda i,nom,**k:{**FICHE,'id':'a%d'%i,'name':nom,'shares':{},'trend':{'n':8,'up':6},'last':n-j,'week':'','form':['Prise de muscle','Intermédiaire','4 jours','Salle complète','Aucune','Épaule droite à ménager','1 h'],'assignment':{'key':'k1','name':'Push Pull Legs','accepted':n-40*j,'routines':json.loads(CARNET)['routines']},**k}
+    return [base(1,'Alex',pay={'state':'paid','label':'Suivi mensuel','until':time.strftime('%Y-%m-%d',time.localtime(time.time()+20*86400))},chat=[{'by':'premium','msg':'Séance validée, la dernière série était dure.','time':n-2*j},{'by':'coach','msg':'Parfait, on garde la même charge.','time':n-j}],feedback=[{'by':'premium','msg':'Semaine du 14/12\nSéances réalisées · 4\nFatigue /10 · 5','time':n-j}]),
+            base(2,'Inès Marchand-Delacroix',last=n-12*j,trend={'n':5,'up':0},pay={'state':'late','label':'','until':''}),base(3,'Hugo',assignment=None,form=None,training=None,food=None),{**base(4,'Léa'),'linked':False,'share':False,'invite':'essai-invitation','until':n+5*j,'assignment':None}]
+def annuaire():
+    "Annonces de coachs avec de vraies formes de photo de profil : portrait, paysage, sans photo."
+    import base64,glob,io
+    from PIL import Image
+    F=[glob.glob(os.path.join(RACINE,'repush-serv/as/'+n+'*.webp'))[0] for n in ('3e3f38a1','a8d44810')]
+    def photo(f,portrait):
+        i=Image.open(f).convert('RGB');w,h=i.size;r=3/4 if portrait else 4/3;W=min(w,h*r);H=W/r;i=i.crop((int((w-W)/2),0,int((w+W)/2),int(H)));i.thumbnail((320,320));b=io.BytesIO();i.save(b,'JPEG',quality=80);return 'data:image/jpeg;base64,'+base64.b64encode(b.getvalue()).decode()
+    n=int(time.time()*1000);b={'details':'Coach depuis dix ans, en salle et en ligne.\nBilan toutes les semaines.','langs':['Français'],'lead':None,'reviews':[],'count':0,'stars':None,'verified':False,'online':True,'price':60}
+    return [{**b,'coach':'c1','title':'Camille Durand','city':'Lyon 3e','specs':['Prise de masse','Force'],'photo':photo(F[0],True),'verified':True,'count':12,'stars':4.7,'reviews':[{'id':'r1','stars':5,'body':'Suivi sérieux, réponses rapides.','t':n-9e8,'mine':False}]},
+            {**b,'coach':'c2','title':'Yanis Benali','city':'Paris 11e','specs':['Perte de poids'],'photo':photo(F[1],False),'price':90},{**b,'coach':'c3','title':'Inès Marchand-Delacroix','city':'','specs':['Remise en forme','Prépa compétition','Performance'],'photo':None,'lead':{'reply':''}}]
 FICHE={'id':'sample','name':'Alex','coach':'Camille','owner':'essai','member':'autre','linked':True,'share':True,'training':{'msg':'Haut du corps'},'food':{'msg':'Déjeuner'},'chat':[],'feedback':[]}
 def ouvrir(nav,port,role='athlete',peau='core',l=390,h=844,frein=1,echelle=1,fige=False):
-    ctx=nav.new_context(viewport={'width':l,'height':h},device_scale_factor=echelle,is_mobile=True,has_touch=True,service_workers='block',locale='fr-FR',timezone_id='Europe/Paris')
+    ordi=l>=1024;ctx=nav.new_context(viewport={'width':l,'height':h},device_scale_factor=echelle,is_mobile=not ordi,has_touch=not ordi,service_workers='block',locale='fr-FR',timezone_id='Europe/Paris')
     p=ctx.new_page();p.erreurs=[]
     if fige: # même heure de départ (16 h) à chaque passage : sinon la photo de fond tourne (et le grain change) et tout paraît modifié
         p.add_init_script("{const V=Date,t0=new V();t0.setHours(16,0,0,0);const d=t0-performance.timeOrigin,n=()=>V.now()+d;window.Date=class extends V{constructor(...a){a.length?super(...a):super(n())}static now(){return n()}};let g=7;Math.random=()=>{g=(g*16807)%2147483647;return g/2147483647}}")
@@ -37,12 +57,15 @@ def ouvrir(nav,port,role='athlete',peau='core',l=390,h=844,frein=1,echelle=1,fig
     def route(r):
         u=r.request.url
         if '127.0.0.1' in u or u.startswith(('data:','blob:')):return r.continue_()
-        if '/functions/v1/repush' in u:return r.fulfill(status=200,content_type='application/json',headers={'access-control-allow-origin':'*','access-control-allow-headers':'*'},body=json.dumps({'account':'essai','role':'coach' if role=='coach' else 'premium','rows':[FICHE],'agenda':[]}))
+        if '/functions/v1/repush' in u and '"op":"progress"' in (r.request.post_data or '').replace(' ',''):return r.fulfill(status=200,content_type='application/json',headers={'access-control-allow-origin':'*','access-control-allow-headers':'*'},body=json.dumps({'account':'essai','progress':progression()}))
+        if '/functions/v1/repush' in u and '"op":"directory"' in (r.request.post_data or '').replace(' ',''):return r.fulfill(status=200,content_type='application/json',headers={'access-control-allow-origin':'*','access-control-allow-headers':'*'},body=json.dumps({'account':'essai','directory':annuaire()}))
+        if '/functions/v1/repush' in u:return r.fulfill(status=200,content_type='application/json',headers={'access-control-allow-origin':'*','access-control-allow-headers':'*'},body=json.dumps({'account':'essai','role':'coach' if role=='coach' else 'premium','rows':equipe() if role=='coach' else [{**equipe()[0],'id':'a1','name':'Alex','coach':'Camille','shares':{'body':True},'report':{'questions':[{'q':'Séances réalisées','k':'number'},{'q':'Fatigue /10','k':'note'},{'q':'Poids (kg)','k':'number'},{'q':'Douleur inhabituelle','k':'yes'},{'q':'Ressenti, stress et alimentation','k':'text'}],'day':6,'remind':True}}],'limit':10 if role=='coach' else None,'leads':[],'past':[],'agenda':[]}))
         if '/auth/v1/user' in u:return r.fulfill(status=200,content_type='application/json',headers={'access-control-allow-origin':'*','access-control-allow-headers':'*'},body=json.dumps({'id':'essai','email':'essai@example.invalid','app_metadata':{'serv_role':role},'user_metadata':{}}))
         if 'supabase.co' in u:return r.fulfill(status=200,content_type='application/json',headers={'access-control-allow-origin':'*','access-control-allow-headers':'*'},body='[]')
         return r.abort()
     ctx.route('**/*',route)
     c=json.loads(CARNET);c['settings']['skin']=peau
+    if fige:lundi=int(time.time()//86400*86400-time.localtime().tm_wday*86400-3600)*1000;c['settings'].update(cycles97=[{'id':'c1','name':'Force hiver','start':lundi-28*86400000,'weeks':8,'ses':4,'sets':68,'light':True}],mus97={'chest':12,'lats':14,'quads':10})
     p.goto(f'http://127.0.0.1:{port}/repush-serv/manifest.webmanifest')
     p.evaluate("""([d,role])=>{const s=(k,v)=>localStorage.setItem(k,typeof v=='string'?v:JSON.stringify(v))
      s('serv70.auth',{access_token:'x',refresh_token:'x',until:Date.now()+9e8});s('serv83.who',{id:'essai',role,personal:true,subscribed:true,email:'essai@example.invalid'})
@@ -96,13 +119,14 @@ AUDIT=r"""()=>{
  return out}"""
 
 def aller(p,v,role):
-    if role=='coach':p.evaluate("v=>{if(view!=='mycoach-coach')location.hash='mycoach-coach';goto50(v,v?id50:'')}",v)
+    if role=='coach':p.evaluate("v=>{if(view!=='mycoach-coach')location.hash='mycoach-coach';const a=v[0]=='@';goto50(a?v.slice(1):v,a?(v=='@invite'?'a4':'a1'):null)}",v)
+    elif v[:3]=='my:':p.evaluate("v=>{if(view!=='mycoach')location.hash='mycoach';goto50(v,'a1')}",v[3:])
     else:p.evaluate("v=>{location.hash=v}",v)
 def design(nav,port,R):
-    configs=[('athlete','core',390,844),('athlete','gympt',390,844),('coach','core',390,844),('athlete','core',320,640),('athlete','gympt',430,932)]
+    configs=[('athlete','core',390,844),('athlete','gympt',390,844),('coach','core',390,844),('coach','core',1280,800),('athlete','core',320,640),('athlete','gympt',430,932)]
     for role,peau,l,h in configs:
         p=ouvrir(nav,port,role,peau,l,h,fige=True);p.wait_for_timeout(1500);nom0=f'{role}-{peau}-{l}'
-        for v in (COACH if role=='coach' else ATHLETE):
+        for v in ((ORDI if l>1000 and '--vues' not in sys.argv else COACH) if role=='coach' else ATHLETE):
             p.erreurs.clear();cle=f'{nom0}-{v or "accueil"}'
             try:
                 aller(p,v,role);p.wait_for_timeout(900);p.evaluate("scrollTo(0,0)")
@@ -147,7 +171,7 @@ def vitesse(nav,port,R):
             if i<2:p.context.close()
         p.wait_for_timeout(4000);V={'ouverture_ms':sorted(ouv)[1],'ecrans':{}}
         c=p.context.new_cdp_session(p);c.send('Performance.enable');m=lambda:{x['name']:x['value'] for x in c.send('Performance.getMetrics')['metrics']}
-        for v in ATHLETE[1:]+ATHLETE[:1]:
+        for v in [x for x in ATHLETE[1:] if x[:3]!='my:']+ATHLETE[:1]:
             a=[p.evaluate(VITESSE,v)]
             p.evaluate("location.hash='seance'" if v!='seance' else "location.hash='profil'");p.wait_for_timeout(500);a.append(p.evaluate(VITESSE,v))
             V['ecrans'][v]=min(a,key=lambda x:x['affichage'])
