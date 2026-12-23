@@ -9570,9 +9570,9 @@ function ovPush(k){const top=OV.st[OV.st.length-1];if(top&&top.k===k)return;cons
 function ovDone(k){let i=-1;for(let j=OV.st.length-1;j>=0;j--)if(OV.st[j].k===k){i=j;break}if(i<0)return;const id=OV.st[i].id;OV.st.splice(i,1);if(OV.popping)return;
   setTimeout(()=>{try{if(history.state&&history.state.id===id){OV.ign++;history.back()}}catch(e){}},0)}
 window.addEventListener('popstate',()=>{
-  if(OV.ign>0){OV.ign--;return}
+  if(OV.ign>0){OV.ign--;const h=history.state;if(h&&h.ov&&!OV.st.some(x=>x.id===h.id)){OV.ign++;try{history.back()}catch(e){OV.ign--}}return}
   const top=OV.st[OV.st.length-1];
-  if(top){OV.popping=true;try{const k=top.k;if(k==='modal')closeModal();else if(k==='drawer')closeDrawer();else if(k==='workout')closeWorkout();else if(k==='wrapped')closeWrapped()}finally{OV.popping=false}
+  if(top){OV.popping=true;try{const k=top.k;if(k==='modal')closeModal();else if(k==='drawer')closeDrawer();else if(k==='workout')closeWorkout();else if(k==='wrapped')closeWrapped();else if(k==='music')$('#music64').hidden=true}finally{OV.popping=false}
     const j=OV.st.indexOf(top);if(j>=0)OV.st.splice(j,1);return}
   if(history.state&&history.state.ov){OV.ign++;try{history.back()}catch(e){OV.ign--}}});
 (()=>{const om=openModal,cm=closeModal,od=openDrawer,cd=closeDrawer,ow=openWorkout,cw=closeWorkout,owr=openWrapped,cwr=closeWrapped;
@@ -11196,7 +11196,7 @@ html[data-skin=gympt] #music64{background:#f7fbfff7;color:#092443;border-color:w
 #music64 .line64 b{flex:1}
 #music64 input{width:100%;margin:8px 0;border:1px solid #829abc55;box-sizing:border-box;font-size:16px}
 #music64 button[aria-pressed=true],#music64 .ok64{background:var(--a62);color:var(--aTx62)}
-#music64 small{display:block;font-size:12px;line-height:1.4;margin:8px 0}
+#music64 small{display:block;font-size:13px;line-height:1.4;margin:8px 0}
 #music64 iframe{width:100%;border:0;display:block;margin:6px auto;border-radius:13px}
 #music64 audio{display:block;width:100%;margin:8px 0}
 #music64 [hidden]{display:none!important}
@@ -11351,6 +11351,8 @@ window.musicToggle64=()=>{
  if(profile!==PROF||!p.children.length){profile=PROF;items=read();list()}
  p.hidden=false
 }
+/* Bouton retour du téléphone : referme les playlists au lieu de quitter la page. */
+new MutationObserver(()=>p.hidden?ovDone('music'):ovPush('music')).observe(p,{attributes:true,attributeFilter:['hidden']})
 document.addEventListener('keydown',e=>{if(e.key==='Escape')p.hidden=true})
 document.addEventListener('click',e=>{if(!p.hidden&&!e.target.closest('#music64,#note64,.music65'))p.hidden=true},true)
 new MutationObserver(()=>{if(profile!==null&&profile!==PROF){p.hidden=true;clear();items=[];profile=null}}).observe(document.getElementById('app'),{childList:true})
