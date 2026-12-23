@@ -36,7 +36,7 @@ const headers={apikey,'Content-Type':'application/json'}
 if(token)headers.Authorization='Bearer '+token
 if(path.startsWith('/rest/')&&body)headers.Prefer='resolution=merge-duplicates,return=representation'
 const r=await fetch(base+path,{method,headers,cache:'no-store',body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(16000)})
-if(!r.ok){const info=await r.json().catch(()=>({}));throw Object.assign(Error(),{status:r.status,code:info.code})}
+if(!r.ok){const info=await r.json().catch(()=>({}));throw Object.assign(Error(),{status:r.status,code:info.error_code||info.code,wait:Number(/after (\d+) sec/.exec(info.msg||info.message||'')?.[1])||0})}
 return r.status===204?null:r.json()
 }
 async function access(){return navigator.locks?navigator.locks.request('repush-serv-token',accessUnlocked):accessUnlocked()}
@@ -51,7 +51,7 @@ async function run(fn){
 msg('Connexion au serveur…')
 document.querySelectorAll('button').forEach(b=>b.disabled=true)
 try{await fn()}catch(e){
- msg(e.notice|| (e.code==='email_not_confirmed'?'Confirme ton adresse par mail avant la connexion.':e.code==='signup_disabled'?'Inscription fermée sur le serveur.':e.code==='email_address_not_authorized'||e.status===500?'Le serveur ne peut pas envoyer le mail de confirmation. Ton carnet reste sur cet appareil.':e.status===429?'Trop de tentatives. Réessaie plus tard.':e.status===409?'Compte déjà activé ou mot de passe refusé. Essaie de te connecter.':e.status===403?'Code invalide, expiré ou déjà utilisé.':e.status===400||e.status===401?'Vérifie ton compte et ton mot de passe ou reconnecte-toi.':e.status?'Opération refusée par le serveur ('+e.status+').':'Connexion impossible. Vérifie ton réseau puis réessaie.'))
+ msg(e.notice|| (e.code==='email_not_confirmed'?'Confirme ton adresse par mail avant la connexion.':e.code==='invalid_credentials'?'Adresse ou mot de passe incorrect. Sinon, touche « Mot de passe oublié ».':e.code==='over_email_send_rate_limit'?(e.wait?'Un mail vient déjà de partir. Attends '+e.wait+' secondes avant d’en redemander un.':'Trop de mails demandés pour l’instant. Réessaie dans une heure.'):e.code==='signup_disabled'?'Inscription fermée sur le serveur.':e.code==='email_address_not_authorized'||e.status===500?'Le serveur ne peut pas envoyer le mail de confirmation. Ton carnet reste sur cet appareil.':e.status===429?'Trop de tentatives. Réessaie plus tard.':e.status===409?'Compte déjà activé ou mot de passe refusé. Essaie de te connecter.':e.status===403?'Code invalide, expiré ou déjà utilisé.':e.status===400||e.status===401?'Vérifie ton compte et ton mot de passe ou reconnecte-toi.':e.status?'Opération refusée par le serveur ('+e.status+').':'Connexion impossible. Vérifie ton réseau puis réessaie.'))
 }finally{document.querySelectorAll('button').forEach(b=>b.disabled=false)}
 }
 $('switch70').onclick=()=>{
@@ -140,7 +140,11 @@ form.onsubmit=e=>{e.preventDefault();run(async()=>{
  const credentials={email:email.trim(),password}
  if(register){
  const data=await api('/auth/v1/signup?redirect_to='+encodeURIComponent(WEB84),{...credentials,data:{accord:new Date().toISOString()}})
- if(!data.access_token){$('signup75').click();msg('Consulte tes mails et confirme ton adresse, puis reviens ici te connecter. Si le compte existe déjà, connecte-toi.');return}
+ if(!data.access_token){
+  /* Le serveur garde toujours le mot de passe de la première inscription. */
+  const u=data.user||data,known=Array.isArray(u.identities)&&!u.identities.length,again=!known&&Date.parse(u.confirmation_sent_at)-Date.parse(u.created_at)>15000
+  /* pas .click() : les boutons sont bloqués pendant l'envoi */$('signup75').onclick();if(!known&&!again)form.elements.password.value=password
+  msg(known?'Cette adresse a déjà un compte confirmé. Connecte-toi avec ton mot de passe, ou touche « Mot de passe oublié ».':again?'Un nouveau mail est parti. Ouvre le plus récent, puis connecte-toi avec le mot de passe choisi la première fois.':'Ouvre le mail reçu et confirme ton adresse, puis reviens ici et touche « Se connecter ».');return}
  remember(data)
  }else remember(await api('/auth/v1/token?grant_type=password',credentials))
  await start();return
@@ -174,6 +178,9 @@ if(fast83){
  form.hidden=true;leaving78=true;sessionStorage.setItem('serv70.user',JSON.stringify(fast83))
  wait81().then(()=>location.replace(fast83.role==='coach'?'./app.html#mycoach-coach':'./app.html#seance'))
 }else if(mail84?.type==='recovery'&&read()){queueMicrotask(()=>{recover84();done78()})
+}else if(mail84?.token&&mail84.type==='signup'){
+ /* Lien ouvert dans le navigateur : l'inscription a pu être faite dans l'appli Android. */
+ form.hidden=true;$('done103').hidden=false;$('go103').onclick=()=>{$('done103').hidden=true;run(start).finally(()=>{if(!leaving78)done78()})};done78()
 }else if(read()){
  form.hidden=true
  run(async()=>{try{await start()}catch(e){if($('connected').hidden)form.hidden=false;throw e}}).finally(()=>{if(!leaving78)done78()})
