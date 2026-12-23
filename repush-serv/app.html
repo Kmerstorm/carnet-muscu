@@ -4413,7 +4413,8 @@ function wrapStats(Y){
 const WR_DAYS=['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'],WR_MO='JFMAMJJASOND'.split('');
 function wrapCompare(kg){const t=kg/1000;
   const L=[[190000,'baleines bleues'],[6000,'éléphants'],[1500,'voitures'],[600,'pianos à queue'],[80,'toi']];
-  for(const [w,n] of L){const k=kg/w;if(k>=3)return {k:Math.round(k),n,ic:{'baleines bleues':'🐋','éléphants':'🐘','voitures':'🚗','pianos à queue':'🎹','toi':'🧍'}[n]}}return null}
+  for(const [w,n] of L){const k=kg/w;if(k>=3)return {k:Math.round(k),n,ic:wrIcon({'baleines bleues':'M3 13.5C3 9.5 6.5 7 11 7c4 0 6 2.3 7.6 4.4M3 13.5C3 17 6.2 19 10.500 19c5 0 8-2.500 8.700-7.300M3 13.500c2.300 1.300 5 1.500 7.500.500M19.200 11.700c-.4-2.200-1.700-3.200-3.400-3.700 2 0 3.400-.5 4.200-2 .7 1.500 1.300 2 2.500 2.300-.5 1.800-1.500 3-3.300 3.400ZM7 11h.01M9.500 4.500C9 3.300 8 3 7 3.300M9.500 4.500c.5-1.200 1.500-1.500 2.500-1.200M9.500 4.500V7','éléphants':'M8.500 6H15a6 6 0 0 1 6 6v7h-3.600v-3.500h-5V19H8.800v-4.500c-1.300.2-2.500-.1-3.300-.8v3.100a1.700 1.700 0 0 1-3.400 0M8.500 6C5.500 6 3.300 7.800 2.900 10.800c-.3 2-.4 4-.4 5.700M13 6.500c1.200 3.300.2 6-2.700 6.500-1.300-1-1.900-2.400-1.800-4M6 9.800h.01M21 11.500c.8.5 1.100 1.300 1 2.500','voitures':'M3 16.500v-4l2-1 2-4.500h9l2.500 4.500 2.500 1v4h-2.500M3 16.500h1.500M9.500 16.500h5M5 11.500h13.500M11.500 7v4.500M7 18.500a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM17 18.500a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z','pianos à queue':'M3 15.500V8.500C3 5.500 5 4 7.500 4S11.500 5.500 12.500 7.500 15.500 10 18 10s3 1.500 3 3v2.500ZM3 12.500h18M7 12.500v3M11 12.500v3M15 12.500v3M5 15.500V20M19 15.500V20','toi':'M12 7.500a2.300 2.300 0 1 0 0-4.600 2.300 2.300 0 0 0 0 4.600ZM8 20v-9.500h8V20M12 15v5'}[n])}}return null}
+const wrIcon=d=>`<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
 let WR=null;
 function openWrapped(){
   const W=wrapStats(wrapYear());if(W.n<3){toast('Pas encore assez de séances cette année');return}
@@ -4425,7 +4426,7 @@ function openWrapped(){
   S_.push(`<div class="wr-s" style="--g1:#24243C;--g2:#8757F5"><div class="wr-yr">${W.Y}</div><div class="wr-t">${nm?esc(nm)+', voici':'Voici'} ton année à la salle</div><div class="wr-tap">Touche pour commencer</div></div>`);
   S_.push(`<div class="wr-s" style="--g1:#8757F5;--g2:#66C5F5"><div class="wr-k">Tu es venu</div>${big(W.n)}<div class="wr-u">séances</div>
     <div class="wr-bars">${W.months.map((v,i)=>`<div class="${i===bm?'hi':''}"><i style="--h:${Math.round(v/mx*100)}%"></i><span>${WR_MO[i]}</span></div>`).join('')}</div>
-    <div class="wr-pills"><span>${IC.clock||'⏱'} ${W.h} h</span>${W.cls?`<span>${W.cls} cours</span>`:''}</div></div>`);
+    <div class="wr-pills"><span>${IC.clock||''} ${W.h} h</span>${W.cls?`<span>${W.cls} cours</span>`:''}</div></div>`);
   S_.push(`<div class="wr-s" style="--g1:#3A2F7A;--g2:#8757F5"><div class="wr-k">Tu as soulevé</div>${big(Math.round(W.ton/100)/10,1)}<div class="wr-u">tonnes</div>
     ${cmp?`<div class="wr-cmp"><div class="wr-ems">${Array.from({length:Math.min(cmp.k,24)},(_,i)=>`<em style="--i:${i}">${cmp.ic}</em>`).join('')}</div><div class="wr-c">soit <b>${cmp.k}</b> ${cmp.n}</div></div>`:''}
     <div class="wr-pills"><span>${W.sets.toLocaleString(locale29)} séries</span><span>${W.reps.toLocaleString(locale29)} reps</span></div></div>`);
@@ -4457,17 +4458,18 @@ document.addEventListener('click',e=>{const el=e.target.closest('#wr');if(!el||!
 document.addEventListener('keydown',e=>{if(!WR)return;if(e.key==='Escape')closeWrapped();if(e.key==='ArrowRight')wrGo(WR.i+1);if(e.key==='ArrowLeft')wrGo(WR.i-1)});
 async function wrShare(){const W=WR&&WR.W;if(!W)return;
   const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');
-  const ac=getComputedStyle(document.documentElement).getPropertyValue('--ac').trim()||'#6210F9';
-  const g=x.createLinearGradient(0,0,1080,1920);g.addColorStop(0,'#24243C');g.addColorStop(1,'#8757F5');x.fillStyle=g;x.fillRect(0,0,1080,1920);
-  x.fillStyle='rgba(23,11,44,.22)';x.fillRect(0,0,1080,1920);x.fillStyle='#fff';x.textAlign='left';
-  const F=(w,s)=>`${w>600?700:w} ${s}px "Space Grotesk",system-ui,sans-serif`;
-  x.font=F(800,64);x.fillText('ironlog',90,150);x.font=F(900,260);x.fillText(String(W.Y),80,440);
-  x.font=F(600,56);x.globalAlpha=.85;x.fillText('Mon année à la salle',90,530);x.globalAlpha=1;
+  x.fillStyle='#080a10';x.fillRect(0,0,1080,1920);
+  try{const img=new Image();img.src=photo36('end36');await img.decode();const z=Math.max(1080/img.width,1100/img.height);x.drawImage(img,(1080-img.width*z)/2,(1100-img.height*z)/2,img.width*z,img.height*z)}catch(e){}
+  const g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#080a10aa');g.addColorStop(.2,'#080a1066');g.addColorStop(.52,'#080a10');g.addColorStop(1,'#080a10');x.fillStyle=g;x.fillRect(0,0,1080,1920);x.fillStyle='#fff';x.textAlign='left';
+  try{await Promise.all(['500','600','800'].map(w=>document.fonts.load(w+' 40px Glacier36')))}catch(e){}
+  const F=(w,s)=>`${w} ${s}px Glacier36, sans-serif`;
+  x.font=F(800,50);x.fillText('REPUSH',90,156);x.font=F(800,250);x.fillText(String(W.Y),78,440,920);
+  x.font=F(500,56);x.globalAlpha=.85;x.fillText('Mon année à la salle',90,530);x.globalAlpha=1;
   const it=[[W.n,'séances'],[W.h+' h','à la salle'],[lb97()?vol97(W.ton):fmt(Math.round(W.ton/100)/10)+' t','soulevées'],[W.prs,'records battus'],[W.streak,'semaines d’affilée'],[W.pkg?'+'+w97(W.pkg):W.reps.toLocaleString(locale29),W.pkg?'traction lestée':'répétitions']];
   it.forEach(([v,l],k)=>{const cx=90+(k%2)*470,cy=700+Math.floor(k/2)*330;x.fillStyle='rgba(255,255,255,.14)';x.beginPath();x.roundRect(cx,cy,430,290,44);x.fill();
-    x.fillStyle='#fff';x.font=F(800,108);x.fillText(String(v),cx+40,cy+150);x.font=F(600,42);x.globalAlpha=.8;x.fillText(l,cx+40,cy+225);x.globalAlpha=1});
-  if(W.top[0]){x.font=F(600,42);x.globalAlpha=.8;x.fillText('Exercice n°1',90,1760);x.globalAlpha=1;x.font=F(800,54);x.fillText(W.top[0].ex.n.slice(0,34),90,1830)}
-  const blob=await new Promise(r=>c.toBlob(r,'image/png'));const f=new File([blob],`ironlog-${W.Y}.png`,{type:'image/png'});
+    x.fillStyle='#fff';x.font=F(800,96);x.fillText(String(v),cx+40,cy+150,350);x.font=F(500,42);x.globalAlpha=.8;x.fillText(l,cx+40,cy+225,350);x.globalAlpha=1});
+  if(W.top[0]){x.font=F(600,42);x.globalAlpha=.8;x.fillText('Exercice n°1',90,1760);x.globalAlpha=1;x.font=F(800,54);x.fillText(W.top[0].ex.n,90,1830,900)}
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));const f=new File([blob],`REPUSH-${W.Y}.png`,{type:'image/png'});
   try{if(window.claude&&claude.use){const dl=await claude.use('downloads');if(dl){try{await dl.save({filename:f.name,data:blob});toast('Image enregistrée')}catch(e){if(!e||e.code!=='declined')toast('Partage indisponible ici')}return}}}catch(e){}
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Mon année '+W.Y});return}}catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f.name;document.body.appendChild(a);a.click();a.remove();toast('Image enregistrée')}
@@ -12025,6 +12027,12 @@ html[data-skin=gympt] #app #market77>p:only-child{background:#eef5fde0;color:#33
 #app #market77+.link40{display:flex;justify-content:center;width:auto;margin:0 auto;padding:10px 22px;min-height:44px;border:1px solid var(--rim,#8b9bb04d);border-radius:22px;background:#0c0d10a0}
 html[data-skin=gympt] #app #market77+.link40{background:#eef5fdd0;color:#135dc6}html[data-coach58] body #app #market77+.link40{background:#143258;color:#fff;border-color:#9fc8f552}
 #app .loads40>p{color:#c9ced6!important}html[data-skin=gympt] #app .loads40>p{color:#33455e!important}
+/* Bilan de l'année, thème sombre : barres, points, cartes et bouton étaient noirs sur noir */
+html[data-skin=core] #wr .wr-bar i{background:#ffffff4d!important}html[data-skin=core] #wr .wr-bar i b{background:#fff!important}
+html[data-skin=core] #wr .wr-bars i{background:#ffffff59!important}html[data-skin=core] #wr :is(.wr-bars .hi i,.wr-dots i.on,.wr-ab i){background:#fff!important}
+html[data-skin=core] #wr .wr-ab i:after{border-left-color:#fff!important}
+html[data-skin=core] #wr :is(.wr-pills span,.wr-top>div,.wr-grid>div,.wr-dots i){background:#ffffff26!important}
+html[data-skin=core] #wr .wr-share{background:#fff!important;color:#0b0d11!important}
 </style><style id="css91">
 /* Onglets : toute la largeur, plus hauts, plus espacés */
 html:root[data-skin] body #app#app .mq-tabs.tabs91{display:grid!important;grid-template-columns:repeat(var(--n91,3),minmax(0,1fr));gap:6px!important;width:100%!important;max-width:none!important;box-sizing:border-box;padding:6px!important;margin:4px 0 20px!important;border-radius:22px!important;overflow:visible}
