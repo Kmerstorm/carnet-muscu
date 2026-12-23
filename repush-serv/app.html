@@ -7703,7 +7703,10 @@ function repushHome(old,nextR,pwk,done){
  return h+strip+rest;
 }
 
-function render(){try{const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=((S&&S.settings&&S.settings.skin)||'core')==='core'?'#050505':'#F6F6FB'}catch(e){}try{if(S&&S.settings&&!S.settings._rpeMig){S.settings.rpe=false;S.settings._rpeMig=1;try{Store.saveMeta()}catch(e){}}}catch(e){}try{const _k=(S&&S.settings&&S.settings.skin)||'core';const coach58=pro50()&&document.getElementById('gate51').hidden
+function render(){
+ /* Position et focus lus et relâchés avant tout changement : après, le navigateur recalculerait l'ancien écran pour rien. */
+ const y29=window.scrollY,focus33=document.activeElement;if(focus33?.matches?.('#app a,#app button'))focus33.blur()
+ try{const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=((S&&S.settings&&S.settings.skin)||'core')==='core'?'#050505':'#F6F6FB'}catch(e){}try{if(S&&S.settings&&!S.settings._rpeMig){S.settings.rpe=false;S.settings._rpeMig=1;try{Store.saveMeta()}catch(e){}}}catch(e){}try{const _k=(S&&S.settings&&S.settings.skin)||'core';const coach58=pro50()&&document.getElementById('gate51').hidden
  document.documentElement.dataset.skin=coach58?'core':_k
  document.documentElement.toggleAttribute('data-coach58',coach58)
  if(coach58)document.querySelector('meta[name=theme-color]')?.setAttribute('content','#06182c')
@@ -7717,7 +7720,7 @@ function render(){try{const tc=document.querySelector('meta[name=theme-color]');
   const ORD=order33,pi=ORD.indexOf(view),pj=ORD.indexOf(render.last);
   const changed=render.last!==view||render.force||view==='progres'&&render.tab!==progTab;
   const tabsOnly=render.last===view&&view==='progres'&&app.querySelector('.mq-tabs')&&h.includes('class="mq-tabs"')
-  const y29=window.scrollY,tabOrder33=['global','analyse','ex','records'],dir33=Math.sign(tabOrder33.indexOf(progTab)-tabOrder33.indexOf(render.tab));
+  const tabOrder33=['global','analyse','ex','records'],dir33=Math.sign(tabOrder33.indexOf(progTab)-tabOrder33.indexOf(render.tab));
   render.tab=progTab;render.force=false;render.last=view;
   render.anim?.cancel()
   if(tabsOnly){
