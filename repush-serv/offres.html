@@ -16,6 +16,7 @@ h1{font-size:clamp(29px,9vw,40px);margin:8px 0}small,strong{color:var(--a)}secti
 <script>
 /* Fermer ramène à la page quittée, dans le navigateur comme dans l'appli Android. */
 const from91=(()=>{try{return JSON.parse(sessionStorage.getItem('from91')||'null')}catch{return null}})(),inside91=!!(history.state?.inside||from91||document.referrer.startsWith(new URL('./',location.href).href))
+addEventListener('pagehide',()=>{try{if(from91)sessionStorage.setItem('back101','1')}catch{}})
 function leave91(){if(inside91&&history.length>1)history.back();else location.href=from91?'./app.html'+from91.h:'./'}
 let pro98=location.hash==='#coachpro'
 function show76(c,big=false){

@@ -134,7 +134,7 @@ html[data-skin=gympt] #ilLoad .il-prof i{background:linear-gradient(135deg,#7064
 </style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>REPUSH · V98</title>
+<title>REPUSH · V99</title>
 <meta name="theme-color" content="#050505">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -5835,9 +5835,9 @@ function openDrawer(modes=false){
  const dr=$('#drawer'),trigger=modes?$('.glassIcon53'):$('#hub');if(!trigger)return;dr.classList.toggle('mode54',modes)
  if(dr.classList.contains('open'))return;
  const links=[['profil','profile','Mon profil'],['historique','history','Historique'],['corps','body','Mensurations'],...(account52?.role==='free'||canCoach52||window.solo91?.()?[]:[['mycoach','profile','My Coach']]),['plans','bookmark','Mes programmes'],['charges','dumbbell',l40('Programmes de charge','Load plans')],['wrapped','medal','Bilan '+wrapYear()],['plates','plates','Disques'],['plus','plus','Ajouter une séance'],['reglages','settings','Réglages']];
- if(canCoach52)links.unshift(['mycoach-coach','dumbbell','Mode Coach'],['seance','home','Mode Athlète'])
+ if(canCoach52){links.unshift(['mycoach-coach','dumbbell','Mode Coach'],['seance','home','Mode Athlète']);links.push(['pc101','wall',l40('Version ordinateur','Desktop version')])}
  links.unshift(['offers76','medal','Abonnements']);links.unshift(['account','profile','Mon compte']);if(S.active)links.unshift(['resume','play','Reprendre']);
- if(modes)links.splice(0,links.length,['seance','dumbbell','Mode Athlète'],['mycoach-coach','profile','Mode Coach'],['account','profile','Mon compte'],['offers76','medal','Abonnements'])
+ if(modes)links.splice(0,links.length,['seance','dumbbell','Mode Athlète'],['mycoach-coach','profile','Mode Coach'],['account','profile','Mon compte'],['offers76','medal','Abonnements'],['pc101','wall',l40('Version ordinateur','Desktop version')])
  dr.innerHTML=`<div class="dr-back" data-dr="close"></div><aside role="dialog" aria-modal="true" aria-label="Menu" tabindex="-1">
  <div class="wall-header"><div class="menu-title"><small>REPUSH</small><h3>${modes?'Mon espace':'Menu'}</h3></div><button class="icon-btn" aria-label="Fermer" data-dr="close">${ic('close',26)}</button></div>
  <div class="orbit"><svg class="rail33" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" stroke-width="1"/></svg><div class="wheel" tabindex="0" role="listbox" aria-label="Pages">${links.map(([v,i,l],k)=>`<button role="option" tabindex="-1" id="option${k}"><span>${l}</span><i>${ic(i,26)}</i></button>`).join('')}</div></div>
@@ -5937,6 +5937,7 @@ for(const key of ['drawer','modal']){
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-a=menu]')){openDrawer();return}
   const d=e.target.closest('#drawer [data-dr]');if(!d)return;const v=d.dataset.dr;
+  if(v==='pc101'){e.preventDefault();closeDrawer();setTimeout(pc101,250);return}
   if(v==='offers76'){e.preventDefault();location.href='./offres.html#'+(pro50()?'coach':'premium');return}if(v==='account'){e.preventDefault();closeDrawer();setTimeout(cloudMenu74,200);return}if(v==='mycoach-coach'||v==='seance'){e.preventDefault();closeDrawer();location.hash=v;route33();return}if(v==='close'){closeDrawer();return}
   if(v==='progres')exFrom=false;
   if(v==='resume'){e.preventDefault();closeDrawer();openWorkout();return}
@@ -7305,7 +7306,7 @@ function member56(a){
 function mcPage49(){
  const pro=pro50(),E=esc,I=ic
  if(mcPage49.last!==view||mcPage49.prof!==PROF){
- mcPage49.last=view;mcPage49.prof=PROF;page50='';id50=null;data50=null;error50=''
+ mcPage49.last=view;mcPage49.prof=PROF;{const r=window.pos101;window.pos101=null;page50=r?.p||'';id50=r?.i||null;if(r?.s!=null)selected51=r.s}data50=null;error50=''
  setTimeout(()=>run50(),0)
  }
  const rows=data50?.rows||[],a=pro?rows.find(x=>x.id===id50):rows[0],p=page50
@@ -9938,8 +9939,10 @@ window.enter51=(target,el)=>{
  }
 }
 /* Abonnement Coach tout juste payé : pas d'écran de choix, l'espace Coach s'ouvre. */
+/* Retour depuis les abonnements ou une page légale : on reprend l'espace et la page quittés, sans repasser par l'écran de choix. */
+window.back101=(()=>{try{const o=JSON.parse(sessionStorage.getItem('from91')),b=sessionStorage.getItem('back101');sessionStorage.removeItem('back101');if(!o||Date.now()-o.t>18e5||o.h!==location.hash||!b&&performance.getEntriesByType('navigation')[0]?.type!=='back_forward')return false;if(canCoach52&&!o.c)return false;window.pos101=o.c;return true}catch{return false}})()
 const direct96=sessionStorage.getItem('direct96');sessionStorage.removeItem('direct96')
-rotate55();if(canCoach52&&!direct96&&!location.search.includes('join=')&&!location.hash.startsWith('#plan47=')){
+rotate55();if(canCoach52&&!direct96&&!back101&&!location.search.includes('join=')&&!location.hash.startsWith('#plan47=')){
  const gate=document.getElementById('gate51');gate.classList.add('single54');gate.hidden=false;document.documentElement.removeAttribute('data-coach58');document.documentElement.dataset.skin=skin32()
  q('#app').inert=true;q('#nav').inert=true;gate.setAttribute('tabindex','-1');gate.focus({preventScroll:true})
 }else if(document.readyState!=='loading')done78()
@@ -10943,7 +10946,7 @@ studio51=function(p,rows,go,box,hero){
   return `<div class="st62h"><button class="bk62" onclick="goto50('library',null)">${ic('arrow-left',18)} Programmes</button><button class="mo62 lg" aria-label="Options du programme" onclick="menu62(${more})">${ic('more',20)}</button></div><h1 class="st62t">${esc(plan.name)}</h1><p class="cp62n">${plan.archive?'Archivé · ':''}${R.length} séance${R.length>1?'s':''}</p>`
   +`<div class="mq-card hw-list cl62">${rowsH}<button class="hw-add62" onclick="editRoutine(null,null,true)">${ic('plus',18)}Ajouter une séance</button></div>`
   +(!plan.archive&&R.length?`<h2>Envoyer à</h2>`+(linked.length?`<div class="snd62">${linked.map(r=>`<button onclick="send51(selected51,'${r.id}')"><span class="cp62a">${esc((r.name||'?')[0].toUpperCase())}</span><span class="grow"><b>${esc(r.name)}</b><small>${esc(r.assignment?.name||'Aucun programme')}</small></span>${ic('send',16)}</button>`).join('')}</div>`:`<p class="cp62n">Associe un athlète pour lui envoyer ce programme.</p>`):'')}
- if(p==='cprofile'){const c=CP();return `<div id="cp62">`+coachProfile62(box)+`</div>`}
+ if(p==='cprofile'){const c=CP();return pcRow101()+`<div id="cp62">`+coachProfile62(box)+`</div>`}
  const h=_st51b.apply(this,arguments);if(p)return h;
  let H=h.replace(/<button class="action49" onclick="exerciseCatalog52\(\)">[^<]*<\/button>/,'').replace(/<button class="action49" onclick="localCoach52\(\)">[^<]*<\/button>/,'');
  const k=H.indexOf('</section>');const card=`<button class="line51 coachdir62" onclick="goto50('cprofile',null)"><span><b>Mon annonce REPUSH</b><small><span id="ad94">${adState94()}</span> · ${(n=>n+' demande'+(n>1?'s':''))(REQ().filter(r=>r.st=='new').length)}</small></span>${ic('chevron-right',18)}</button>`;
@@ -10953,12 +10956,12 @@ studio51=function(p,rows,go,box,hero){
 /* profil coach : photo, onglets sans rechargement, demandes réelles */
 window.cpTab62=v=>{cpTab.v=v;cpDraw62()};
 window.cpDraw62=()=>{const el=document.getElementById('cp62');if(!el)return rr();const y=window.scrollY;el.innerHTML=coachProfile62(x=>`<section class="glass49">${x}</section>`);window.scrollTo(0,y)};
-window.cpPhoto62=async inp=>{const f=inp.files&&inp.files[0];if(!f)return;try{const d=await fileToPhoto(f,320);CP().photo=typeof d==='string'?d:(d&&d.d)||'';save62();window.profile74();cpDraw62()}catch(e){toast('Photo illisible')}};
+window.cpPhoto62=async inp=>{const f=inp.files&&inp.files[0];if(!f)return;try{const d=await fileToPhoto(f,640);CP().photo=typeof d==='string'?d:(d&&d.d)||'';save62();window.profile74();cpDraw62()}catch(e){toast('Photo illisible')}};
 const _cpSet=window.cpSet62;window.cpSet62=(k,v)=>{CP()[k]=v;save62();if(k==='name'){clearTimeout(timer74);window.localProfile74=true;timer74=setTimeout(window.profile74,450);try{pref52({name:String(v).slice(0,60)})}catch(e){}}if(k==='visible')cpDraw62()};
 window.cpTog62=(k,v)=>{const a=CP()[k];const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);save62();cpDraw62()};
 window.cpAdd62=(k)=>{const c=CP();if(k==='offers')c.offers.push({t:'',p:''});else{const n=prompt('Intitulé du diplôme ou de la certification');if(n)c.dipl.push(n)}save62();cpDraw62()};
 window.cpDel62=(k,i)=>{CP()[k].splice(i,1);save62();cpDraw62()};
-const _cprev=window.cpPreview62;window.cpPreview62=()=>{_cprev();const c=CP();if(c.photo){const sh=document.querySelector('#sheet .sh62');if(sh)sh.insertAdjacentHTML('afterbegin',`<img class="cp62pv" src="${c.photo}" alt="">`)}};
+const _cprev=window.cpPreview62;window.cpPreview62=()=>{_cprev();const c=CP();if(c.photo){const sh=document.querySelector('#sheet .sh62');if(sh)sh.insertAdjacentHTML('afterbegin',pic102(esc(c.photo),esc(c.name||'')))}};
 function coachProfile62(box){const c=CP(),R=REQ(),nw=R.filter(r=>r.st=='new'),done=R.filter(r=>r.st!='new');
  const fld=(l,k,ph,type='text')=>`<label class="cp62f"><span>${l}</span><input type="${type}" value="${esc(c[k]||'')}" placeholder="${ph}" onchange="cpSet62('${k}',this.value)"></label>`;
  const chip=(k,v)=>`<button class="cp62c ${c[k].includes(v)?'on':''}" onclick="cpTog62('${k}','${v.replace(/'/g,"\\'")}')">${v}</button>`;
@@ -11390,12 +11393,12 @@ html:root[data-coach58] body #app .weekDays58 button[aria-pressed=true] .count68
 #app .nav68 strong:first-letter{text-transform:uppercase}
 </style><script>/* Retour depuis les abonnements ou une page légale : on retrouve la page quittée, au même endroit. */
 (()=>{const at='from91',id=()=>{try{return JSON.parse(localStorage.getItem('serv83.who')||'{}').id||''}catch{return ''}},rights=()=>Object.keys(localStorage).filter(k=>k.endsWith('.rights84')).map(k=>k+localStorage.getItem(k)).join();let was,had
-window.addEventListener('pagehide',()=>{was=id();had=rights();try{sessionStorage.setItem(at,JSON.stringify({h:location.hash,y:Math.round(scrollY),t:Date.now()}))}catch{}})
+window.addEventListener('pagehide',()=>{was=id();had=rights();try{sessionStorage.setItem(at,JSON.stringify({h:location.hash,y:Math.round(scrollY),t:Date.now(),...(canCoach52&&document.getElementById('gate51')?.hidden?{c:{p:page50,i:id50,s:selected51}}:{})}))}catch{}})
 window.addEventListener('pageshow',e=>{
  if(e.persisted){if(!localStorage.getItem('serv70.auth')||id()!==was)location.replace('./');else if(rights()!==had)location.reload();return}
  let o;try{o=JSON.parse(sessionStorage.getItem(at));sessionStorage.removeItem(at)}catch{}
- if(!o||Date.now()-o.t>18e5||o.h!==location.hash||performance.getEntriesByType('navigation')[0]?.type!=='back_forward')return
- let n=0;const go=()=>{if(window.S||document.querySelector('#app .page33')){if(Math.abs(scrollY-o.y)>2)scrollTo(0,o.y);if(++n>6)return}setTimeout(go,120)};go()})})();window.addEventListener('storage',e=>{if(e.key==='serv70.auth'&&!e.newValue)location.replace('./')})</script><style>
+ if(!o||Date.now()-o.t>18e5||o.h!==location.hash||!window.back101)return
+ let n=0,moved=false;for(const k of['pointerdown','wheel'])addEventListener(k,()=>moved=true,{once:true,passive:true});const go=()=>{if(window.S||document.querySelector('#app .page33')){if(Math.abs(scrollY-o.y)>2)scrollTo(0,o.y);if(++n>(o.c?25:6))return}if(!moved)setTimeout(go,120)};go()})})();window.addEventListener('storage',e=>{if(e.key==='serv70.auth'&&!e.newValue)location.replace('./')})</script><style>
 html:root body #app#app .studio53 :is(.cl62 .hw-add62,.lk62r.top button,.short53 button){background:linear-gradient(125deg,#92c6ff32,#7299c321)!important;color:white!important;border:1px solid #b5ddff55!important;box-shadow:none!important;overflow:hidden!important;border-radius:17px!important}
 html:root body #app#app .studio53 :is(.hw-add62,.lk62r.top button,.short53 button):is(:before,:after){display:none!important}
 html:root body #app#app .studio53 .end74{background:#a6293c!important;color:white!important;border:1px solid #ff96a8!important}
@@ -11901,6 +11904,15 @@ window.setLogo101=light=>{if(light===isLight101())return
  soft91()}
 const creator101=box=>window.creator101ok?.()?box(t43('Accès créateur','Creator access'),`<label class="set-row"><div>${ic('eye',18,'ri')}<span>${t43('Voir l’appli comme','View the app as')}<small class="sub62">${t43('Tes droits ne changent pas.','Your access does not change.')}</small></span></div><select class="mq-sel" onchange="setView101(this.value)">${[['',t43('Tout débloqué','Everything unlocked')],['free',t43('Compte gratuit','Free account')],['premium',t43('Abonné Premium','Premium member')]].map(([v,n])=>`<option value="${v}" ${as101()===v?'selected':''}>${n}</option>`).join('')}</select></label>`):''
 window.setView101=v=>{v?localStorage.setItem(scope52+'view101',v):localStorage.removeItem(scope52+'view101');recCache={};render.force=true;soft91()}
+/* Espace coach sur ordinateur : le lien du site, à copier ou à s'envoyer. */
+const SITE101=window.STORE84||location.protocol==='file:'?window.WEB84:new URL('./',location.href).href
+window.pcRow101=()=>matchMedia('(min-width:1024px)').matches&&!window.STORE84?'':`<button class="line51 pc101" onclick="pc101()"><span><b>${t43('Version ordinateur','Desktop version')}</b><small>${t43('Écran large, tableau des athlètes, éditeur de programme','Wide layout, athlete table, programme editor')}</small></span>${ic('chevron-right',18)}</button>`
+window.pc101=()=>{const share=!!navigator.share
+ openModal(`<div class="sh62"><h2>${t43('REPUSH sur ordinateur','REPUSH on your computer')}</h2><p class="faint">${t43('Ouvre ce lien sur ton ordinateur et connecte-toi avec le même compte. Tes programmes et tes athlètes te suivent.','Open this link on your computer and sign in with the same account. Your programmes and athletes follow you.')}</p><input class="url101" readonly value="${esc(SITE101)}" aria-label="${t43('Lien du site','Website link')}" onfocus="this.select()"><button class="btn pri block" id="cp101">${ic('list',18)}${t43('Copier le lien','Copy the link')}</button>${share?`<button class="btn block" id="sh101" style="margin-top:10px">${ic('upload',18)}${t43('Me l’envoyer','Send it to myself')}</button>`:''}</div>`,sh=>{
+  sh.querySelector('#cp101').onclick=async()=>{const i=sh.querySelector('.url101');let ok=false;try{await navigator.clipboard.writeText(SITE101);ok=true}catch{i.focus();i.select();try{ok=document.execCommand('copy')}catch{}}toast(ok?t43('✓ Lien copié','✓ Link copied'):t43('Appuie longuement sur le lien pour le copier','Long-press the link to copy it'))}
+  const b=sh.querySelector('#sh101');if(b)b.onclick=()=>navigator.share({title:'REPUSH',text:t43('REPUSH sur ordinateur','REPUSH on your computer'),url:SITE101}).catch(()=>{})})}
+/* Photo d'une annonce de coach : toujours entière ; le vide autour est rempli par la même photo, floutée. */
+window.pic102=(src,name='')=>`<div class="pic102"><img class="bk102" src="${src}" alt="" aria-hidden="true"><img src="${src}" alt="${name?t43('Photo de ','Photo of ')+name:''}"></div>`
 window.openInfo94=()=>{location.hash='profil';setTimeout(()=>{const f=document.getElementById('profForm');if(!f)return;f.scrollIntoView({block:'start'});if(document.getElementById('form89')?.hidden)f.querySelector('.edit89')?.click()},350)}
 /* « Modifier » ouvre le formulaire sur place. */
 document.addEventListener('click',e=>{const b=e.target.closest('.edit89');if(!b)return;e.preventDefault();e.stopImmediatePropagation()
@@ -12365,8 +12377,9 @@ function dir98(el,mode){
  el.onclick=e=>{const b=e.target.closest('[data-on98]');if(b){F98.online=!F98.online;b.setAttribute('aria-pressed',F98.online);draw()}}
 }
 const cid=v=>String(v).replace(/[^a-f0-9-]/gi,'')
+window.card98x=a=>card98(a)
 function card98(a){const r=a.lead,id=cid(a.coach),where=[a.city,a.online?'En ligne':''].filter(Boolean).join(' · ')
- return `<section class="card40 mk77 ad98"><div class="top98">${a.photo&&/^data:image\//.test(a.photo)?`<img src="${esc(a.photo)}" alt="">`:`<i>${esc(a.title[0]||'?').toUpperCase()}</i>`}<div><h2>${esc(a.title)}</h2>${where?`<small>${esc(where)}</small>`:''}</div></div>
+ return `<section class="card40 mk77 ad98">${a.photo&&/^data:image\//.test(a.photo)?pic102(esc(a.photo),esc(a.title))+'<div class="top98">':`<div class="top98"><i>${esc(a.title[0]||'?').toUpperCase()}</i>`}<div><h2>${esc(a.title)}</h2>${where?`<small>${esc(where)}</small>`:''}</div></div>
  <div class="tags98">${a.verified?`<b class="ok98">${ic('shield',14)}Diplôme vérifié</b>`:''}${a.count?`<b>${stars(a.stars)} ${nb(a.stars,1)} · ${a.count} avis</b>`:'<b>Pas encore d’avis</b>'}${a.price!=null?`<b>Dès ${nb(a.price)} €</b>`:''}</div>
  ${a.specs.length?`<p class="spec98">${esc(a.specs.join(' · '))}</p>`:''}<details><summary>Voir l’annonce</summary><p style="white-space:pre-line">${adHtml94(a.details)}</p></details>
  ${a.reviews.length?`<details><summary>Lire les avis</summary>${a.reviews.map(v=>`<div class="rev98">${stars(v.stars)}<small>${dm(v.t)}${v.mine?' · mon avis':''}</small>${v.body?`<p>${esc(v.body)}</p>`:''}${v.mine?'':`<button type="button" class="lnk62" onclick="flag98('${cid(v.id)}')">Signaler</button>`}</div>`).join('')}<p class="cx-help">Avis d’athlètes suivis au moins 7 jours dans REPUSH.</p></details>`:''}
@@ -12776,4 +12789,4 @@ html:root[data-skin=gympt] body #app svg text[fill="var(--tx3)"],html:root[data-
 html:root[data-skin=gympt] body :is(#app,#sheet) :is(input,textarea)::placeholder{color:#4a556d!important;opacity:1!important}
 html:root[data-skin=core] body :is(#app,#sheet) :is(input,textarea)::placeholder{color:#b4b8bf!important;opacity:1!important}
 html:root[data-skin] body #app :is(.modes,.mode49,.home49) button small{opacity:1}
-</style><style id="css101">.logo101>div[role=group]{display:flex;gap:8px;flex:none}#app .logo101 button{display:grid;justify-items:center;gap:4px;padding:6px 8px;border-radius:15px;border:1.5px solid transparent;background:none;color:inherit;cursor:pointer}#app .logo101 button[aria-pressed=true]{border-color:currentColor}.logo101 img{border-radius:12px;box-shadow:0 0 0 1px #8b98ab73;display:block}#app#app .logo101 button small{margin:0;font-size:12px;opacity:1}</style></body></html>
+</style><style id="css101">.logo101>div[role=group]{display:flex;gap:8px;flex:none}#app .logo101 button{display:grid;justify-items:center;gap:4px;padding:6px 8px;border-radius:15px;border:1.5px solid transparent;background:none;color:inherit;cursor:pointer}#app .logo101 button[aria-pressed=true]{border-color:currentColor}.logo101 img{border-radius:12px;box-shadow:0 0 0 1px #8b98ab73;display:block}#app#app .logo101 button small{margin:0;font-size:12px;opacity:1}.url101{width:100%;box-sizing:border-box;margin:4px 0 14px;font-size:14px!important;text-overflow:ellipsis}#app .pc101{width:100%;margin:0 0 16px}/* photo du coach : toujours rognée dans son cadre, quel que soit le format d'origine */html:root body #app .cp62ph{grid-template:minmax(0,1fr)/minmax(0,1fr);width:88px!important;height:88px!important;min-height:0;box-sizing:border-box}html:root body #app .cp62ph>img{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none;object-fit:cover!important;border-radius:27px}html:root body #app .cp62ph .cp62pe{z-index:1}html:root body .pic102{position:relative;height:clamp(240px,84vw,340px);margin:0 0 14px;border-radius:18px;overflow:hidden;isolation:isolate;background:#0b1220}html:root body .pic102 img{position:absolute!important;inset:0;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;object-fit:contain!important}html:root body .pic102 .bk102{object-fit:cover!important;filter:blur(22px) brightness(.7);transform:scale(1.15);z-index:-1}</style></body></html>

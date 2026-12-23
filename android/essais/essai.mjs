@@ -55,7 +55,7 @@ await step('santé, échanges',async()=>{for(const x of['READ_WEIGHT','READ_EXER
 await step('abonnements',async()=>{const r=await p.evaluate(()=>new Promise(d=>{on84('billing',d);app84('products');setTimeout(()=>d('silence'),15000)}));t('facturation : réponse propre sans produit',r!=='silence',JSON.stringify(r))})
 await step('invitation',async()=>{sh(`am start -a android.intent.action.VIEW -d "repush://join?code=10000000-0000-4000-8000-000000000001" ${P}`);await wait(6000);t('lien d’invitation reconnu',await p.evaluate(()=>location.href.includes('join=')));shot('14-invitation')})
 await step('logo',async()=>{const who=()=>sh(`cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER ${P}`)
- sh('am force-stop '+P);p=listen(await open());await ready(p);t('logo sombre par défaut',/\/\.Main\s*$/.test(who().trim()),who().trim().split('\n').pop())
+ sh('am force-stop '+P);await wait(3000);p=listen(await open());await p.evaluate(()=>{if(!location.pathname.endsWith('app.html'))location.href='./app.html'}).catch(()=>{});await wait(1500);await ready(p);t('logo sombre par défaut',/\/\.Main\s*$/.test(who().trim()),who().trim().split('\n').pop())
  await p.evaluate(()=>{window.__logo=1;location.hash='reglages'});await wait(1500);shot('18-reglages');await p.evaluate(()=>setLogo101(true));await wait(1500);t('rien ne change pendant l’usage',/\/\.Main\s*$/.test(who().trim()))
  sh('input keyevent 3');await wait(5000);t('logo clair actif après la sortie',/\.MainLight/.test(who()),who().trim().split('\n').pop());shot('19-accueil-telephone')
  sh(`am start -n ${P}/.MainLight`);await wait(3000);t('l’appli reprend où elle était',(await p.evaluate(()=>window.__logo+view))==='1reglages')
