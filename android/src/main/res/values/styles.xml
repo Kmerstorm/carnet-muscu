@@ -1,2 +1,2 @@
-<resources><color name="night">#08090C</color>
+<resources><color name="night">#08090C</color><color name="day">#F4FCFF</color>
  <style name="Repush" parent="@android:style/Theme.Material.NoActionBar"><item name="android:windowBackground">@color/night</item><item name="android:statusBarColor">@android:color/transparent</item><item name="android:navigationBarColor">@android:color/transparent</item></style></resources>

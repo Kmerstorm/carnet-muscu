@@ -3,7 +3,7 @@
 Branche `agent-controle`. Rien ici n'est en ligne tant que Francois n'a pas donné son accord pour fusionner dans `main`.
 
 ## État
-- Dernière version de `main` contrôlée : 0a88598 (lots 1 à 7, espace coach sur ordinateur). Toutes les corrections du 22/12 y sont arrivées : la liste ci-dessous repart de zéro.
+- Dernière version de `main` contrôlée : 7e2e3dc (V99, Android 1.0.17), fusionnée pendant le passage ; mesures faites sur 0a88598. Toutes les corrections du 22/12 y sont arrivées : la liste ci-dessous repart de zéro.
 - Mesures du 23/12 11 h 38 (processeur ralenti 4×, main → branche) : déplier une séance passée 92 → 57 ms (sombre), 130 → 55 ms (clair) · travail de style sur 8 changements d'écran 633 → 429 ms (sombre), 686 → 462 ms (clair) · temps jusqu'à l'image, même parcours, 1 387 → 1 166 ms et 1 730 → 1 363 ms (somme des 8, bruit important d'un écran à l'autre).
 - Ouverture : 3 026 → 2 853 ms (duel.py, 9 passages), dispersion trop large pour conclure à un gain ; rien n'a été changé dans l'ouverture.
 
@@ -12,7 +12,7 @@ Branche `agent-controle`. Rien ici n'est en ligne tant que Francois n'a pas donn
 - 23/12 11 h 38 · Historique : déplier une séance ne redessine que cette séance, la flèche tourne vraiment.
 - 23/12 11 h 38 · Ordinateur, athlète (≥ 1 024 px) : fond sur toute la fenêtre, deux colonnes (accueil, progression, profil, paramètres, corps), calendrier fixe à gauche de l'historique, 4 groupes par ligne, fenêtres arrondies et centrées. Le fond couvre aussi les tablettes (≥ 560 px).
 - 23/12 11 h 38 · Ordinateur, coach : logo, cloche remise sur le tableau des athlètes, lignes du tableau continues et noms longs terminés par « … », boutons à leur taille, 1 024 px sans débordement.
-- 23/12 11 h 38 · Annonces (demande de Francois) : photo du coach en entier, jamais recadrée, dans l'annuaire et dans l'aperçu ; deux annonces par ligne sur ordinateur.
+- 23/12 11 h 38 · Annuaire sur ordinateur : deux annonces par ligne, filtres sur une ligne. (La photo entière du coach est déjà dans main depuis la V99 : ma version a été retirée.)
 - 23/12 11 h 38 · Message « Nouveau record » illisible en sombre (blanc sur blanc) → lisible ; texte foncé aussi en clair.
 - 23/12 11 h 38 · Programmes de charge : même en-tête que les autres pages (retour, titre, +) au lieu d'un onglet seul.
 - 23/12 11 h 38 · Pastille « Mode seul » : « Avec coach » quand un suivi existe (affichage seulement).
@@ -64,4 +64,4 @@ Branche `agent-controle`. Rien ici n'est en ligne tant que Francois n'a pas donn
 - 22/12 : mise en place, 91 écrans, 25 → 16 types de défauts. Séance complète vérifiée dans les deux thèmes.
 - 22/12 16 h : V92, 131 écrans, 58 défauts sur `main` → 20 sur la branche. Séance terminée et enregistrée vérifiée dans les deux thèmes, aucune erreur. 7 corrections, dont 4 de vitesse.
 - 22/12 18 h (demande de Francois) : reste de la liste traité, 4 corrections de plus. Défauts repérés : 20 → 4 types environ. Séance complète revérifiée dans les deux thèmes.
-- 23/12 11 h 38 : main 0a88598, 203 écrans (131 avant), 8 types de défauts → 7. Deux gains de vitesse, version ordinateur reprise, annonces. Séance complète vérifiée dans les deux thèmes, aucune erreur.
+- 23/12 11 h 38 : main 0a88598 puis 7e2e3dc, 203 écrans (131 avant), 8 types de défauts → 7. Deux gains de vitesse, version ordinateur reprise, annonces. Séance complète vérifiée dans les deux thèmes, aucune erreur.

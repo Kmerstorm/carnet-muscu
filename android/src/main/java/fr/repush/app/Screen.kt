@@ -3,7 +3,9 @@ package fr.repush.app
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.AlertDialog
+import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.net.Uri
 import android.os.Build
@@ -28,7 +30,7 @@ import java.io.ByteArrayInputStream
 import java.lang.ref.WeakReference
 
 /** REPUSH : l'interface est embarquée dans l'appli et servie depuis une adresse locale sécurisée. */
-class Main : ComponentActivity() {
+class Screen : ComponentActivity() {
     private lateinit var frame: FrameLayout
     private var page: WebView? = null
     private lateinit var health: Health
@@ -89,6 +91,18 @@ class Main : ComponentActivity() {
 
     override fun onResume() { super.onResume(); visible = true; page?.onResume(); health.resume() }
     override fun onPause() { visible = false; super.onPause() }
+    override fun onStop() { super.onStop(); if (!isChangingConfigurations) logo() }
+
+    /** Logo choisi dans les réglages. Il change quand l'appli passe en arrière-plan, pour ne jamais la fermer pendant l'usage. */
+    private fun logo() {
+        val light = getSharedPreferences("logo", MODE_PRIVATE).getBoolean("light", false)
+        /* Android referme l'appli en changeant de logo : jamais pendant un repos, ce sera à la sortie suivante. */
+        if (light == lightLogo() || RestService.running) return
+        val names = listOf("$PACK.Main" to !light, "$PACK.MainLight" to light).sortedByDescending { it.second }
+        for ((name, on) in names) packageManager.setComponentEnabledSetting(ComponentName(packageName, name),
+            if (on) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
+    }
+    private fun lightLogo() = packageManager.getComponentEnabledSetting(ComponentName(packageName, "$PACK.MainLight")) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
     override fun onDestroy() {
         if (current?.get() === this) current = null
         billing.close(); page?.destroy(); page = null
@@ -154,7 +168,7 @@ class Main : ComponentActivity() {
             }
             override fun onJsConfirm(v: WebView, url: String?, message: String?, r: JsResult): Boolean {
                 if (isFinishing) { r.cancel(); return true }
-                AlertDialog.Builder(this@Main).setTitle("REPUSH").setMessage(message).setPositiveButton("Confirmer") { _, _ -> r.confirm() }.setNegativeButton("Annuler") { _, _ -> r.cancel() }.setOnCancelListener { r.cancel() }.show()
+                AlertDialog.Builder(this@Screen).setTitle("REPUSH").setMessage(message).setPositiveButton("Confirmer") { _, _ -> r.confirm() }.setNegativeButton("Annuler") { _, _ -> r.cancel() }.setOnCancelListener { r.cancel() }.show()
                 return true
             }
             override fun onJsPrompt(v: WebView, url: String?, message: String?, value: String?, r: JsPromptResult): Boolean {
@@ -199,6 +213,7 @@ class Main : ComponentActivity() {
             "restStop" -> { RestService.stop(this); "ok" }
             "remind" -> { Reminders.save(this, q.getJSONArray("list")); "ok" }
             "notif" -> notifState()
+            "logo" -> { val p = getSharedPreferences("logo", MODE_PRIVATE); if (q.has("light")) p.edit().putBoolean("light", q.getBoolean("light")).apply(); if (p.getBoolean("light", false)) "light" else "dark" }
             "askNotif" -> { ask(); "ok" }
             "theme" -> { theme(q.getBoolean("dark")); "ok" }
             "awake" -> { if (q.getBoolean("on")) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); "ok" }
@@ -230,6 +245,7 @@ class Main : ComponentActivity() {
     private fun js(code: String) = runOnUiThread { page?.let { if (inside(it.url)) it.evaluateJavascript(code, null) } }
 
     companion object {
+        private const val PACK = "fr.repush.app"
         const val HOME = "https://appassets.androidplatform.net/assets/repush-serv/"
         const val WEB = "https://kmerstorm.github.io/carnet-muscu/repush-serv/"
         /* Applis connues qui échangent avec Health Connect : liste identique dans le manifeste (queries). */
@@ -239,7 +255,7 @@ class Main : ComponentActivity() {
         private val TYPES = mapOf("html" to "text/html", "js" to "text/javascript", "css" to "text/css", "json" to "application/json", "webmanifest" to "application/manifest+json", "svg" to "image/svg+xml",
             "png" to "image/png", "jpg" to "image/jpeg", "jpeg" to "image/jpeg", "webp" to "image/webp", "gif" to "image/gif", "ttf" to "font/ttf", "woff2" to "font/woff2", "woff" to "font/woff", "mp4" to "video/mp4")
         @Volatile var visible = false
-        private var current: WeakReference<Main>? = null
+        private var current: WeakReference<Screen>? = null
 
         /** Message vers la page : window.native84(canal, donnée). */
         fun tell(channel: String, json: String) { current?.get()?.js("window.native84&&window.native84(${JSONObject.quote(channel)},$json)") }

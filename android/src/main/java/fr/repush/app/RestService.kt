@@ -46,8 +46,8 @@ class RestService : Service() {
 
     override fun onStartCommand(i: Intent?, flags: Int, id: Int): Int {
         when (i?.action) {
-            ADD -> { end = maxOf(end, System.currentTimeMillis()) + 30_000; Main.tell("rest", "{\"add\":30}") }
-            SKIP -> { Main.tell("rest", "{\"skip\":true}"); quit(); return START_NOT_STICKY }
+            ADD -> { end = maxOf(end, System.currentTimeMillis()) + 30_000; Screen.tell("rest", "{\"add\":30}") }
+            SKIP -> { Screen.tell("rest", "{\"skip\":true}"); quit(); return START_NOT_STICKY }
             else -> {
                 val now = System.currentTimeMillis(); val asked = i?.getLongExtra("end", 0) ?: 0
                 /* +30 s demandé dans l'appli : la barre garde son point de départ. Sinon, nouveau repos. */
@@ -115,7 +115,7 @@ class RestService : Service() {
 
     private fun done() {
         /* Dans l'appli ouverte, l'écran, le son et la vibration du carnet suffisent. */
-        if (!Main.visible && allowed(this)) try {
+        if (!Screen.visible && allowed(this)) try {
             NotificationManagerCompat.from(this).notify(ID + 1, NotificationCompat.Builder(this, App.END).setSmallIcon(R.drawable.ic_stat)
                 .setContentTitle("C’est reparti").setContentText(label.ifBlank { "Repos terminé" }).setAutoCancel(true).setTimeoutAfter(5 * 60_000L)
                 .setPriority(NotificationCompat.PRIORITY_HIGH).setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setContentIntent(open(this)).build())
@@ -132,7 +132,9 @@ class RestService : Service() {
         stopSelf()
     }
 
+    override fun onCreate() { super.onCreate(); running = true }
     override fun onDestroy() {
+        running = false
         clock.removeCallbacks(finish)
         clock.removeCallbacks(tick)
         wake?.let { if (it.isHeld) it.release() }
@@ -140,12 +142,15 @@ class RestService : Service() {
     }
 
     companion object {
+        /** Un repos est en cours : l'appli ne doit pas être refermée. */
+        @Volatile var running = false
+            private set
         const val ID = 41
         private val ACCENT = 0xFF2F7BF6.toInt()
         const val ADD = "fr.repush.app.ADD"
         const val SKIP = "fr.repush.app.SKIP"
 
-        fun open(c: Context): PendingIntent = PendingIntent.getActivity(c, 1, Intent(c, Main::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE)
+        fun open(c: Context): PendingIntent = PendingIntent.getActivity(c, 1, Intent(c, Screen::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE)
 
         fun allowed(c: Context) = NotificationManagerCompat.from(c).areNotificationsEnabled() &&
             (Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(c, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)

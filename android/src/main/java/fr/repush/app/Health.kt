@@ -15,7 +15,7 @@ import org.json.JSONObject
 import org.json.JSONArray
 import java.time.*
 
-class Health(private val a:Main){
+class Health(private val a:Screen){
  private val steps=HealthPermission.getReadPermission(StepsRecord::class)
  private val sleep=HealthPermission.getReadPermission(SleepSessionRecord::class)
  private val food=HealthPermission.getReadPermission(NutritionRecord::class)
