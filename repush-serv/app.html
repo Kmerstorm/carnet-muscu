@@ -134,7 +134,7 @@ html[data-skin=gympt] #ilLoad .il-prof i{background:linear-gradient(135deg,#7064
 </style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>REPUSH · V100</title>
+<title>REPUSH · V101</title>
 <meta name="theme-color" content="#050505">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -5835,9 +5835,9 @@ function openDrawer(modes=false){
  const dr=$('#drawer'),trigger=modes?$('.glassIcon53'):$('#hub');if(!trigger)return;dr.classList.toggle('mode54',modes)
  if(dr.classList.contains('open'))return;
  const links=[['profil','profile','Mon profil'],['historique','history','Historique'],['corps','body','Mensurations'],...(account52?.role==='free'||canCoach52||window.solo91?.()?[]:[['mycoach','profile','My Coach']]),['plans','bookmark','Mes programmes'],['charges','dumbbell',l40('Programmes de charge','Load plans')],['wrapped','medal','Bilan '+wrapYear()],['plates','plates','Disques'],['plus','plus','Ajouter une séance'],['reglages','settings','Réglages']];
- if(canCoach52){links.unshift(['mycoach-coach','dumbbell','Mode Coach'],['seance','home','Mode Athlète']);links.push(['pc101','wall',l40('Version ordinateur','Desktop version')])}
+ if(canCoach52){links.unshift(['mycoach-coach','dumbbell','Mode Coach'],['seance','home','Mode Athlète']);if(creator101ok())links.push(['maker101','eye',l40('Accès créateur','Creator access')]);links.push(['pc101','wall',l40('Version ordinateur','Desktop version')])}
  links.unshift(['offers76','medal','Abonnements']);links.unshift(['account','profile','Mon compte']);if(S.active)links.unshift(['resume','play','Reprendre']);
- if(modes)links.splice(0,links.length,['seance','dumbbell','Mode Athlète'],['mycoach-coach','profile','Mode Coach'],['account','profile','Mon compte'],['offers76','medal','Abonnements'],['pc101','wall',l40('Version ordinateur','Desktop version')])
+ if(modes)links.splice(0,links.length,['seance','dumbbell','Mode Athlète'],['mycoach-coach','profile','Mode Coach'],['account','profile','Mon compte'],['offers76','medal','Abonnements'],...(creator101ok()?[['maker101','eye',l40('Accès créateur','Creator access')]]:[]),['pc101','wall',l40('Version ordinateur','Desktop version')])
  dr.innerHTML=`<div class="dr-back" data-dr="close"></div><aside role="dialog" aria-modal="true" aria-label="Menu" tabindex="-1">
  <div class="wall-header"><div class="menu-title"><small>REPUSH</small><h3>${modes?'Mon espace':'Menu'}</h3></div><button class="icon-btn" aria-label="Fermer" data-dr="close">${ic('close',26)}</button></div>
  <div class="orbit"><svg class="rail33" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" stroke-width="1"/></svg><div class="wheel" tabindex="0" role="listbox" aria-label="Pages">${links.map(([v,i,l],k)=>`<button role="option" tabindex="-1" id="option${k}"><span>${l}</span><i>${ic(i,26)}</i></button>`).join('')}</div></div>
@@ -5937,6 +5937,7 @@ for(const key of ['drawer','modal']){
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-a=menu]')){openDrawer();return}
   const d=e.target.closest('#drawer [data-dr]');if(!d)return;const v=d.dataset.dr;
+  if(v==='maker101'){e.preventDefault();closeDrawer();setTimeout(maker101,250);return}
   if(v==='pc101'){e.preventDefault();closeDrawer();setTimeout(pc101,250);return}
   if(v==='offers76'){e.preventDefault();location.href='./offres.html#'+(pro50()?'coach':'premium');return}if(v==='account'){e.preventDefault();closeDrawer();setTimeout(cloudMenu74,200);return}if(v==='mycoach-coach'||v==='seance'){e.preventDefault();closeDrawer();location.hash=v;route33();return}if(v==='close'){closeDrawer();return}
   if(v==='progres')exFrom=false;
@@ -10959,7 +10960,7 @@ studio51=function(p,rows,go,box,hero){
   return `<div class="st62h"><button class="bk62" onclick="goto50('library',null)">${ic('arrow-left',18)} Programmes</button><button class="mo62 lg" aria-label="Options du programme" onclick="menu62(${more})">${ic('more',20)}</button></div><h1 class="st62t">${esc(plan.name)}</h1><p class="cp62n">${plan.archive?'Archivé · ':''}${R.length} séance${R.length>1?'s':''}</p>`
   +`<div class="mq-card hw-list cl62">${rowsH}<button class="hw-add62" onclick="editRoutine(null,null,true)">${ic('plus',18)}Ajouter une séance</button></div>`
   +(!plan.archive&&R.length?`<h2>Envoyer à</h2>`+(linked.length?`<div class="snd62">${linked.map(r=>`<button onclick="send51(selected51,'${r.id}')"><span class="cp62a">${esc((r.name||'?')[0].toUpperCase())}</span><span class="grow"><b>${esc(r.name)}</b><small>${esc(r.assignment?.name||'Aucun programme')}</small></span>${ic('send',16)}</button>`).join('')}</div>`:`<p class="cp62n">Associe un athlète pour lui envoyer ce programme.</p>`):'')}
- if(p==='cprofile'){const c=CP();return pcRow101()+`<div id="cp62">`+coachProfile62(box)+`</div>`}
+ if(p==='cprofile'){const c=CP();return creatorRow101()+pcRow101()+`<div id="cp62">`+coachProfile62(box)+`</div>`}
  const h=_st51b.apply(this,arguments);if(p)return h;
  let H=h.replace(/<button class="action49" onclick="exerciseCatalog52\(\)">[^<]*<\/button>/,'').replace(/<button class="action49" onclick="localCoach52\(\)">[^<]*<\/button>/,'');
  const k=H.indexOf('</section>');const card=`<button class="line51 coachdir62" onclick="goto50('cprofile',null)"><span><b>Mon annonce REPUSH</b><small><span id="ad94">${adState94()}</span> · ${(n=>n+' demande'+(n>1?'s':''))(REQ().filter(r=>r.st=='new').length)}</small></span>${ic('chevron-right',18)}</button>`;
@@ -11727,14 +11728,14 @@ function openCoach96(){try{const k='coach96.'+serv70.id;if(sessionStorage.getIte
 window.rightsOf84=async(q={op:'plan'})=>{
  const token=await access84(),r=await fetch(BASE84+'/functions/v1/abonnement',{method:'POST',headers:{apikey:KEY84,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(q),signal:AbortSignal.timeout(20000)}),d=await r.json()
  if(!r.ok)throw Error(d.error||'Serveur indisponible');if(d.account!==serv70.id)throw Error('Compte modifié')
- const before=has84(),was=owns96();rights84={...d.rights,at:Date.now()};localStorage.setItem(scope52+'rights84',JSON.stringify(rights84))
+ const before=has84(),was=owns96(),maker=creator101ok();rights84={...d.rights,at:Date.now()};localStorage.setItem(scope52+'rights84',JSON.stringify(rights84))
  const paid=rights84.tier&&rights84.tier!=='free';if(!!serv70.subscribed!==!!paid&&rights84.open){serv70.subscribed=!!paid;sessionStorage.setItem('serv70.user',JSON.stringify(serv70))}
  if(rights84.role==='coach'&&!canCoach52&&!S.active&&openCoach96())return rights84
- if((before!==has84()||was!==owns96())&&!S.active){render.force=true;render()}
+ if((before!==has84()||was!==owns96()||maker!==creator101ok())&&!S.active&&!document.querySelector('#modal.open')){render.force=true;render()}
  return rights84
 }
-const check84=()=>{if(navigator.onLine&&!document.hidden&&Date.now()-(rights84.at||0)>6*36e5)rightsOf84().catch(()=>{})}
-setTimeout(check84,9000);document.addEventListener('visibilitychange',()=>setTimeout(check84,3000))
+const check84=()=>{if(navigator.onLine&&!document.hidden&&Date.now()-(rights84.at||0)>5*6e4)rightsOf84().catch(()=>{})}
+setTimeout(check84,4000);document.addEventListener('visibilitychange',()=>setTimeout(check84,3000))
 /* ---- Téléphone Android : chrono de repos, rappels, retour, invitations. ---- */
 if(window.STORE84){
  let running=false
@@ -11915,7 +11916,10 @@ window.setLogo101=light=>{if(light===isLight101())return
  if(window.STORE84){app84('logo',{light});toast(t43('✓ Le logo change quand tu quittes l’appli','✓ The logo changes when you leave the app'))}
  else{localStorage.setItem('logo101',light?'light':'dark');for(const l of document.querySelectorAll('link[rel=manifest],link[rel=icon],link[rel=apple-touch-icon]')){const h=l.getAttribute('href').replace('-sombre','');l.setAttribute('href',light?h:h.replace('icon-','icon-sombre-').replace('manifest.','manifest-sombre.'))}toast(t43('✓ Logo choisi pour l’installation','✓ Logo set for installation'))}
  soft91()}
-const creator101=box=>window.creator101ok?.()?box(t43('Accès créateur','Creator access'),`<label class="set-row"><div>${ic('eye',18,'ri')}<span>${t43('Voir l’appli comme','View the app as')}<small class="sub62">${t43('Tes droits ne changent pas.','Your access does not change.')}</small></span></div><select class="mq-sel" onchange="setView101(this.value)">${[['',t43('Tout débloqué','Everything unlocked')],['free',t43('Compte gratuit','Free account')],['premium',t43('Abonné Premium','Premium member')]].map(([v,n])=>`<option value="${v}" ${as101()===v?'selected':''}>${n}</option>`).join('')}</select></label>`):''
+const pick101=()=>`<label class="set-row"><div>${ic('eye',18,'ri')}<span>${t43('Voir l’appli comme','View the app as')}<small class="sub62">${t43('Tes droits ne changent pas.','Your access does not change.')}</small></span></div><select class="mq-sel" onchange="setView101(this.value)">${[['',t43('Tout débloqué','Everything unlocked')],['free',t43('Compte gratuit','Free account')],['premium',t43('Abonné Premium','Premium member')]].map(([v,n])=>`<option value="${v}" ${as101()===v?'selected':''}>${n}</option>`).join('')}</select></label>`
+const creator101=box=>window.creator101ok?.()?box(t43('Accès créateur','Creator access'),pick101()):''
+window.creatorRow101=()=>window.creator101ok?.()?`<button class="line51 pc101" onclick="maker101()"><span><b>${t43('Accès créateur','Creator access')}</b><small>${t43('Tout est débloqué · voir comme un compte gratuit ou Premium','Everything unlocked · view as a free or Premium account')}</small></span>${ic('chevron-right',18)}</button>`:''
+window.maker101=()=>openModal(`<div class="sh62"><h2>${t43('Accès créateur','Creator access')}</h2><p class="faint">${t43('Premium, Coach et athlètes illimités sont ouverts sur ton compte. L’aperçu s’applique au mode Athlète.','Premium, Coach and unlimited athletes are open on your account. The preview applies to Athlete mode.')}</p>${pick101()}</div>`)
 window.setView101=v=>{v?localStorage.setItem(scope52+'view101',v):localStorage.removeItem(scope52+'view101');recCache={};render.force=true;soft91()}
 /* Espace coach sur ordinateur : le lien du site, à copier ou à s'envoyer. */
 const SITE101=window.STORE84||location.protocol==='file:'?window.WEB84:new URL('./',location.href).href
