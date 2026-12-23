@@ -12039,6 +12039,8 @@ html[data-skin=gympt] #workout .calc95{background:#e4f0ffd9;border-color:#cfe3ff
 #market77 a:not(.btn){color:inherit;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
 /* Pastille de record : lisible dans les deux thèmes */
 html[data-skin=core] body .toast.pr{color:#0a0a0a!important}html[data-skin=gympt] body .toast.pr{color:#231300!important}
+/* Questions du bilan : le type de réponse se lit en entier */
+#sheet .q98{grid-template-columns:minmax(0,1fr) 136px 40px}#sheet .q98 select{padding-inline:10px 4px;font-size:14px}@media(max-width:350px){#sheet .q98{grid-template-columns:minmax(0,1fr) 40px}}
 /* Repère d'ouverture des volets, le même partout */
 #app details:not(.more98)>summary:not(:has(svg)):after{content:'';float:right;flex:none;box-sizing:border-box;width:9px;height:9px;margin:4px 5px 0 auto;border:solid currentColor;border-width:0 2px 2px 0;border-radius:1px;opacity:.7;transform:rotate(45deg);transition:transform .2s}
 #app :is(.ad98 details,.se98,.past84)>summary:after{margin-top:-5px!important}
@@ -12821,8 +12823,9 @@ html:root[data-skin]:not([data-coach58]) body #nav#nav{max-width:520px}
 /* Espace coach sur ordinateur */
 @media(min-width:1024px){
 /* boutons à leur taille au lieu de traverser l'écran */
-html.desk100 body #app .main100 :is(button.action49,.glass49 .action49,.cp62n+.action49){width:auto!important;min-width:230px;max-width:100%;padding-inline:26px}
-html.desk100 body #app .main100 .glass49 form .action49,html.desk100 body #app .main100 .glass49 .action49{margin-inline:0 auto}
+html.desk100 body #app .main100 :is(.mc49>.action49,.glass49>.action49,.glass49>form>.action49,#cp62>.action49){width:auto!important;min-width:230px;max-width:100%;padding-inline:26px;margin-inline:0 auto}
+/* éditeur de programme : traits droits entre les exercices */
+#app .r100:not(.over100){border-radius:0}
 /* logo du menu : même dessin que sur téléphone */
 html.desk100 #app .nav100 .logo100{gap:4px;padding:0 6px}html.desk100 #app .logo100 .rp-arm{flex:none;width:28px;height:28px}html.desk100 #app .logo100 .rp-name{flex:none;width:86px;height:auto}html.desk100 #app .logo100 .coach61{font:bold italic 14.5px/1 sans-serif;color:#acdfff;letter-spacing:.04em}
 /* tableau : ligne continue sous chaque athlète, noms longs terminés par … */

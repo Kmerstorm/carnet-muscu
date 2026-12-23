@@ -71,6 +71,7 @@ def ouvrir(nav,port,role='athlete',peau='core',l=390,h=844,frein=1,echelle=1,fig
      s('serv70.auth',{access_token:'x',refresh_token:'x',until:Date.now()+9e8});s('serv83.who',{id:'essai',role,personal:true,subscribed:true,email:'essai@example.invalid'})
      s('serv70.essai.surcharge.v1',d);s('serv70.essai.ironlog.profiles',[{id:'main',name:'Alex'}]);s('serv70.essai.ironlog.cur','main')
      s('look76',JSON.parse(d).settings.skin=='core'?'dark':'light')}""",[json.dumps(c),role])
+    if role=='coach':p.evaluate("v=>localStorage.setItem('serv70.essai.studio51.main',v)",json.dumps([{'id':'p1','name':'Push Pull Legs','routines':c['routines']},{'id':'p2','name':'Full body','routines':[]}])) # bibliothèque du coach : un programme complet, un brouillon
     if frein>1:ctx.new_cdp_session(p).send('Emulation.setCPUThrottlingRate',{'rate':frein})
     t=time.time();p.goto(f'http://127.0.0.1:{port}/repush-serv/app.html'+('#mycoach-coach' if role=='coach' else ''))
     p.wait_for_function("typeof render=='function'&&!document.getElementById('boot78')&&document.querySelector('#app')?.innerText.length>20",timeout=60000)
