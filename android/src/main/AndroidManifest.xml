@@ -39,11 +39,17 @@
  </queries>
  <application android:name=".App" android:allowBackup="false" android:dataExtractionRules="@xml/extraction" android:fullBackupContent="false" android:usesCleartextTraffic="false"
   android:label="REPUSH" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/Repush" android:enableOnBackInvokedCallback="true" tools:targetApi="36">
-  <activity android:name=".Main" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize"
+  <activity android:name=".Screen" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize"
    android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection|colorMode">
-   <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
    <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="repush" android:host="join"/></intent-filter>
   </activity>
+  <!-- Deux logos au choix : un seul des deux est actif. « .Main » garde le nom d'origine pour que l'icône déjà posée sur l'écran d'accueil reste en place. -->
+  <activity-alias android:name=".Main" android:targetActivity=".Screen" android:exported="true" android:enabled="true" android:label="REPUSH" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher">
+   <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+  </activity-alias>
+  <activity-alias android:name=".MainLight" android:targetActivity=".Screen" android:exported="true" android:enabled="false" android:label="REPUSH" android:icon="@mipmap/ic_launcher_light" android:roundIcon="@mipmap/ic_launcher_light">
+   <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+  </activity-alias>
   <activity android:name=".Rationale" android:exported="true" android:label="@string/health_title">
    <intent-filter><action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE"/></intent-filter>
   </activity>

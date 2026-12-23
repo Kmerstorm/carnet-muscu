@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "REPUSH",
+  "short_name": "REPUSH",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#08090c",
+  "background_color": "#08090c",
+  "icons": [
+    {
+      "src": "./icon-sombre-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-sombre-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

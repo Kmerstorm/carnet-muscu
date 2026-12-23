@@ -21,7 +21,7 @@ class Rationale : ComponentActivity() {
         fun text(s: String, size: Float) = TextView(this).apply { text = s; textSize = size; setTextColor(-1); setPadding(0, 0, 0, pad) }
         box.addView(text(getString(R.string.health_title), 26f))
         box.addView(text(getString(R.string.health_text), 16f))
-        box.addView(Button(this).apply { text = getString(R.string.privacy); setOnClickListener { try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Main.WEB + "legal/confidentialite.html"))) } catch (_: Exception) {} } })
+        box.addView(Button(this).apply { text = getString(R.string.privacy); setOnClickListener { try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Screen.WEB + "legal/confidentialite.html"))) } catch (_: Exception) {} } })
         val page = ScrollView(this).apply { addView(box) }
         setContentView(page)
         ViewCompat.setOnApplyWindowInsetsListener(page) { v, i ->

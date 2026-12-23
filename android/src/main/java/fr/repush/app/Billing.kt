@@ -5,14 +5,14 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /** Google Play Billing. L'appli ne décide jamais d'un droit : chaque achat est transmis au serveur, qui le vérifie auprès de Google. */
-class Billing(private val a: Main) : PurchasesUpdatedListener {
+class Billing(private val a: Screen) : PurchasesUpdatedListener {
     private val details = mutableMapOf<String, ProductDetails>()
     private var owned = listOf<Purchase>()
     private val client = BillingClient.newBuilder(a).setListener(this)
         .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
         .enableAutoServiceReconnection().build()
 
-    private fun emit(state: String, o: JSONObject = JSONObject()) = Main.tell("billing", o.put("state", state).toString())
+    private fun emit(state: String, o: JSONObject = JSONObject()) = Screen.tell("billing", o.put("state", state).toString())
 
     private fun ready(next: () -> Unit) {
         if (client.isReady) return next()
