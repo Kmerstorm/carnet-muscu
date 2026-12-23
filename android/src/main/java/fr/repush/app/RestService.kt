@@ -132,7 +132,9 @@ class RestService : Service() {
         stopSelf()
     }
 
+    override fun onCreate() { super.onCreate(); running = true }
     override fun onDestroy() {
+        running = false
         clock.removeCallbacks(finish)
         clock.removeCallbacks(tick)
         wake?.let { if (it.isHeld) it.release() }
@@ -140,6 +142,9 @@ class RestService : Service() {
     }
 
     companion object {
+        /** Un repos est en cours : l'appli ne doit pas être refermée. */
+        @Volatile var running = false
+            private set
         const val ID = 41
         private val ACCENT = 0xFF2F7BF6.toInt()
         const val ADD = "fr.repush.app.ADD"

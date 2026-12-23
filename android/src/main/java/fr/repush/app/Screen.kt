@@ -96,7 +96,8 @@ class Screen : ComponentActivity() {
     /** Logo choisi dans les réglages. Il change quand l'appli passe en arrière-plan, pour ne jamais la fermer pendant l'usage. */
     private fun logo() {
         val light = getSharedPreferences("logo", MODE_PRIVATE).getBoolean("light", false)
-        if (light == lightLogo()) return
+        /* Android referme l'appli en changeant de logo : jamais pendant un repos, ce sera à la sortie suivante. */
+        if (light == lightLogo() || RestService.running) return
         val names = listOf("$PACK.Main" to !light, "$PACK.MainLight" to light).sortedByDescending { it.second }
         for ((name, on) in names) packageManager.setComponentEnabledSetting(ComponentName(packageName, name),
             if (on) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)

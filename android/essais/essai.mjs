@@ -11,7 +11,7 @@ const step=async(n,f)=>{try{await calm();await f()}catch(e){t(n,false,String(e.m
 process.on('unhandledRejection',()=>{});process.on('uncaughtException',e=>console.log('note',String(e.message).slice(0,120)))
 const listen=p=>{p.on('dialog',()=>{});p.on('pageerror',e=>errors.push(String(e).slice(0,200)));return p},errors=[]
 const [device]=await _android.devices();device.setDefaultTimeout(40000);console.log(device.model(),sh('getprop ro.build.version.sdk').trim(),(sh('dumpsys webviewupdate | grep "Current WebView"')).trim())
-const open=async(args='')=>{sh(`am start -W -n ${P}/.Main ${args}`);const w=await device.webView({pkg:P});const p=await w.page();return p}
+const open=async(args='')=>{sh(`am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p ${P} ${args}`);const w=await device.webView({pkg:P});const p=await w.page();return p}
 const ready=p=>p.waitForFunction(()=>location.pathname.endsWith('app.html')&&typeof render=='function'&&!document.getElementById('boot78'),null,{timeout:40000})
 const auth='serv70.auth'
 let p=listen(await open())
@@ -58,9 +58,10 @@ await step('logo',async()=>{const who=()=>sh(`cmd package resolve-activity --bri
  sh('am force-stop '+P);await wait(3000);p=listen(await open());await p.evaluate(()=>{if(!location.pathname.endsWith('app.html'))location.href='./app.html'}).catch(()=>{});await wait(1500);await ready(p);t('logo sombre par défaut',/\/\.Main\s*$/.test(who().trim()),who().trim().split('\n').pop())
  await p.evaluate(()=>{window.__logo=1;location.hash='reglages'});await wait(1500);shot('18-reglages');await p.evaluate(()=>setLogo101(true));await wait(1500);t('rien ne change pendant l’usage',/\/\.Main\s*$/.test(who().trim()))
  sh('input keyevent 3');await wait(5000);t('logo clair actif après la sortie',/\.MainLight/.test(who()),who().trim().split('\n').pop());shot('19-accueil-telephone')
- sh(`am start -n ${P}/.MainLight`);await wait(3000);t('l’appli reprend où elle était',(await p.evaluate(()=>window.__logo+view))==='1reglages')
- await p.evaluate(()=>setLogo101(false));sh('input keyevent 3');await wait(5000);t('retour au logo sombre',/\/\.Main\s*$/.test(who().trim()));sh(`am start -n ${P}/.Main`);await wait(3000)
- t('carnet intact après changement de logo',(await p.evaluate(()=>S.sessions.length))>=57)})
+ p=listen(await open());await ready(p);t('réouverture après changement, carnet intact',(await p.evaluate(()=>S.sessions.length))>=57&&(await p.evaluate(()=>app84('logo')))==='light')
+ await p.evaluate(()=>{setLogo101(false);startWorkout('Logo',[newExEntry('bench',3,8,12,90)])});await wait(2500);await p.evaluate(()=>startRest(120));await wait(1500);sh('input keyevent 3');await wait(4000)
+ t('jamais pendant un repos',/\.MainLight/.test(who())&&sh(`dumpsys activity services ${P}`).includes('isForeground=true'));sh(`am start -n ${P}/.MainLight`);await wait(2500);await p.evaluate(()=>stopRest());await wait(1500);sh('input keyevent 3');await wait(5000)
+ t('retour au logo sombre après le repos',/\/\.Main\s*$/.test(who().trim()),who().trim().split('\n').pop());p=listen(await open());await wait(2500);await ready(p);t('séance en cours retrouvée',await p.evaluate(()=>S.active?.name==='Logo'));await p.evaluate(()=>{S.active=null;Store.saveActive()})})
 await step('rotation',async()=>{sh('settings put system accelerometer_rotation 0');sh('settings put system user_rotation 1');await wait(6000);shot('15-paysage');sh('settings put system user_rotation 0');sh('cmd uimode night no');await wait(1500);t('page conservée après rotation et thème système',await p.evaluate(()=>!!document.body))})
 t('aucune erreur JavaScript',!errors.length,errors.join(' | '));t('aucun plantage',!/FATAL EXCEPTION/.test(execSync('adb logcat -d',{maxBuffer:9e7,encoding:'utf8'}).split('\n').filter(l=>l.includes(P)||l.includes('FATAL')).join('\n')))
 console.log(ok+' réussis, '+ko+' échoués');await device.close();process.exit(0)
