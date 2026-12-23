@@ -12661,7 +12661,7 @@ mcPage49=function(){
  const logo=h.match(/<div class="mark53"[^>]*>([\s\S]*?)<\/div>/)?.[1]||'REPUSH'
  if(k==='edit'&&!load())k='solo'
  if(k==='edit'){const s=h.indexOf('<div class="mq-card hw-list cl62">'),e=h.indexOf('<h2>Envoyer à</h2>',s);if(s>0)h=h.slice(0,s)+editor()+(e>0?h.slice(e):'</div>')}
- if(k==='table'){const s=h.indexOf('<div class="banner50"');if(s>0)h=h.slice(0,s)+table()+'</div>'}
+ if(k==='table'){const s=h.indexOf('<div class="banner50"');if(s>0)h=h.slice(0,s)+(h.slice(s).match(/<aside hidden id="drop63"[\s\S]*?<\/aside>/)?.[0]||'')+table()+'</div>'} /* la cloche reste disponible sur le tableau */
  if(a&&k==='split')h=h.replace(/<button class="back50"[\s\S]*?<\/button>/,'').replace(/(<div class="head49">[\s\S]*?)(?=<div class="hd98"|<h1>|<small>|<section|<div class="ch|<div class="inv98")/,(m)=>m+tabs(p,a))
  return `<div class="d100 ${k}100">${nav(p,a).replace('LOGO',logo)}${k==='split'?list():''}<div class="main100">${h}</div></div>`
 }
@@ -12776,4 +12776,57 @@ html:root[data-skin=gympt] body #app svg text[fill="var(--tx3)"],html:root[data-
 html:root[data-skin=gympt] body :is(#app,#sheet) :is(input,textarea)::placeholder{color:#4a556d!important;opacity:1!important}
 html:root[data-skin=core] body :is(#app,#sheet) :is(input,textarea)::placeholder{color:#b4b8bf!important;opacity:1!important}
 html:root[data-skin] body #app :is(.modes,.mode49,.home49) button small{opacity:1}
-</style></body></html>
+</style></body></html></style><style id="controle-pc">
+/* Écran d'ordinateur, côté athlète : le fond couvre toute la fenêtre et les pages utilisent la largeur. L'espace coach a sa propre mise en page (css100). */
+@media(min-width:560px){
+html:root[data-skin]:not([data-coach58]) body #lightbox-bg#lightbox-bg :is(i,b){width:100%!important;height:100%!important;max-width:none;mask-image:none!important;-webkit-mask-image:none!important}
+html:root[data-skin]:not([data-coach58]) body #lightbox-bg#lightbox-bg i{background-size:cover!important;background-position:center 30%!important}
+}
+@media(min-width:1024px){
+html:not([data-coach58]) body #modal{align-items:center!important}
+html:not([data-coach58]) body #modal #sheet{border-radius:24px!important}html:not([data-coach58]) body #modal #sheet:not(.full){max-height:88dvh}
+html:root[data-skin]:not([data-coach58]) body #app#app{max-width:1160px!important;padding-inline:32px!important}
+html:root[data-skin]:not([data-coach58]) body #nav#nav{max-width:520px}
+/* deux colonnes, les titres et les onglets sur toute la largeur */
+#app:is([data-screen=seance],[data-screen=progres],[data-screen=stats],[data-screen=profil],[data-screen=reglages],[data-screen=corps])>.page33{columns:2;column-gap:20px}
+#app[data-screen]>.page33>*{break-inside:avoid}
+#app[data-screen]>.page33>:is(.ph,.mq-tabs,.lang29,.progress29){column-span:all}
+#app[data-screen]>.page33>:is(.mq-sec,.hw-h){break-after:avoid}
+#app:is([data-screen=progres],[data-screen=stats],[data-screen=profil],[data-screen=reglages],[data-screen=corps])>.page33>:not(.ph,.mq-tabs,.lang29,.progress29){margin-block:0 12px!important}
+.mc49 .mini56 .tile56{gap:2px 14px;padding:15px 18px}.mini56 .tile56 i{width:24px}
+#app>.page33>.lang29{margin-bottom:14px!important}
+#app[data-screen] .page33 :is(.btn.pri.block,.loads40>.btn){max-width:420px}
+#app .groups{grid-template-columns:repeat(4,minmax(0,1fr))}
+#app .member56 .tiles56{grid-template-columns:repeat(3,minmax(0,1fr))}
+#app[data-screen=objectifs] .ob62-g{grid-template-columns:repeat(4,minmax(0,1fr))}
+/* historique : calendrier à gauche, toujours visible, séances à droite */
+#app[data-screen=historique]>.page33{display:grid;grid-template-columns:400px minmax(0,1fr);column-gap:24px;align-items:start}
+#app[data-screen=historique]>.page33>*{grid-column:2;min-width:0}
+#app[data-screen=historique]>.page33>:is(.ph,.mq-tabs){grid-column:1/-1}
+#app[data-screen=historique]>.page33>div:has(>.month40){grid-column:1;grid-row:3/span 99;position:sticky;top:18px}
+/* bilan du mois et comparaison de photos : entiers à l'écran, centrés */
+#app[data-screen=bilan]>.page33>:is(.cv97,.nav97,.two97),#app[data-screen=photos]>.page33>.cmp97{max-width:600px;margin-inline:auto}
+/* annuaire : deux annonces par ligne, filtres sur une ligne */
+#list98{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}#list98 .mk77{margin:0!important}
+#app .filt98{grid-template-columns:2fr repeat(4,1fr)}#app .filt98 input{grid-column:auto}
+}
+/* Espace coach sur ordinateur */
+@media(min-width:1024px){
+/* boutons à leur taille au lieu de traverser l'écran */
+html.desk100 body #app .main100 :is(button.action49,.glass49 .action49,.cp62n+.action49){width:auto!important;min-width:230px;max-width:100%;padding-inline:26px}
+html.desk100 body #app .main100 .glass49 form .action49,html.desk100 body #app .main100 .glass49 .action49{margin-inline:0 auto}
+/* logo du menu : même dessin que sur téléphone */
+html.desk100 #app .nav100 .logo100{gap:4px;padding:0 6px}html.desk100 #app .logo100 .rp-arm{flex:none;width:28px;height:28px}html.desk100 #app .logo100 .rp-name{flex:none;width:86px;height:auto}html.desk100 #app .logo100 .coach61{font:bold italic 14.5px/1 sans-serif;color:#acdfff;letter-spacing:.04em}
+/* tableau : ligne continue sous chaque athlète, noms longs terminés par … */
+html.desk100 #app .t100 td:first-child{display:table-cell;max-width:250px}
+html.desk100 #app .t100 td:first-child i{display:inline-grid;vertical-align:middle;margin-right:11px}
+html.desk100 #app .t100 td:first-child b{display:inline-block;vertical-align:middle;max-width:180px;overflow:hidden;text-overflow:ellipsis}
+}
+@media(min-width:1024px) and (max-width:1180px){
+html.desk100 #app .logo100 .rp-arm{width:24px;height:24px}html.desk100 #app .logo100 .rp-name{width:72px}html.desk100 #app .logo100 .coach61{font-size:12px}
+html.desk100 #app .t100 :is(td,th button){padding-inline:8px}html.desk100 #app .t100 td:first-child{min-width:176px}html.desk100 #app .t100 td:first-child b{max-width:122px}
+}
+/* Annonces : la photo du coach en entier, jamais recadrée (portrait, carrée ou paysage) */
+.ad98 .top98 img{width:auto;height:auto;max-width:min(42%,190px);max-height:210px;border-radius:20px;object-fit:contain;background:none}
+.ad98 .top98{gap:16px}.ad98 .top98>div{min-width:0;overflow-wrap:anywhere}
+.cp62pv{display:block;width:auto;max-width:100%;max-height:340px;margin:0 auto 12px;object-fit:contain}
