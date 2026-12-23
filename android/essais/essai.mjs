@@ -11,7 +11,8 @@ const step=async(n,f)=>{try{await calm();await f()}catch(e){t(n,false,String(e.m
 process.on('unhandledRejection',()=>{});process.on('uncaughtException',e=>console.log('note',String(e.message).slice(0,120)))
 const listen=p=>{p.on('dialog',()=>{});p.on('pageerror',e=>errors.push(String(e).slice(0,200)));return p},errors=[]
 const [device]=await _android.devices();device.setDefaultTimeout(40000);console.log(device.model(),sh('getprop ro.build.version.sdk').trim(),(sh('dumpsys webviewupdate | grep "Current WebView"')).trim())
-const open=async(args='')=>{sh(`am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p ${P} ${args}`);const w=await device.webView({pkg:P});const p=await w.page();return p}
+const icon=()=>sh(`cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER ${P}`).trim().split('\n').pop().trim()
+const open=async(args='')=>{sh(`am start -W -n ${icon()} ${args}`);const w=await device.webView({pkg:P});const p=await w.page();return p}
 const ready=p=>p.waitForFunction(()=>location.pathname.endsWith('app.html')&&typeof render=='function'&&!document.getElementById('boot78'),null,{timeout:40000})
 const auth='serv70.auth'
 let p=listen(await open())
