@@ -3177,7 +3177,8 @@ html[data-skin=gympt] body #drawer.drawer .dr-back{
 }
 html[data-skin] body #drawer .dr-back:after{opacity:.038}
 body #app,body #nav{transition:opacity 160ms ease-out}
-html[data-skin] body:has(> #workout.open) #app{opacity:0!important;transition:opacity 95ms ease-out!important;pointer-events:none}
+html[data-skin] body:has(> #workout.open) #app{opacity:0!important;transition:opacity 95ms ease-out!important}/* téléphone : la séance recouvre tout l'écran ; l'héritage de pointer-events recalculait toute la page à l'ouverture et à la fermeture */
+@media(min-width:531px){html[data-skin] body:has(> #workout.open) #app{pointer-events:none}}
 html[data-skin] body.inMenu33 :is(#app,#nav){opacity:0!important;transition:opacity 105ms ease-out!important}
 html[data-skin] body #drawer.drawer{transition:opacity 150ms ease,visibility 0s 155ms;visibility:hidden}
 html[data-skin] body #drawer.drawer.open{transition:opacity 200ms ease-out;visibility:visible}
@@ -7714,7 +7715,7 @@ function repushHome(old,nextR,pwk,done){
 
 function render(){
  /* Position et focus lus et relâchés avant tout changement : après, le navigateur recalculerait l'ancien écran pour rien. */
- const y29=window.scrollY,focus33=document.activeElement;if(focus33?.matches?.('#app a,#app button'))focus33.blur()
+ const y29=render.y33??window.scrollY,focus33=document.activeElement;if(focus33?.matches?.('#app a,#app button'))focus33.blur()
  try{const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=((S&&S.settings&&S.settings.skin)||'core')==='core'?'#050505':'#F6F6FB'}catch(e){}try{if(S&&S.settings&&!S.settings._rpeMig){S.settings.rpe=false;S.settings._rpeMig=1;try{Store.saveMeta()}catch(e){}}}catch(e){}try{const _k=(S&&S.settings&&S.settings.skin)||'core';const coach58=pro50()&&document.getElementById('gate51').hidden
  document.documentElement.dataset.skin=coach58?'core':_k
  document.documentElement.toggleAttribute('data-coach58',coach58)
@@ -8714,7 +8715,7 @@ function startWorkout(name,exs,routineId){
 let recCache={};
 function openWorkout(fresh=false){dismiss34?.();clearTimeout(closeWorkout.exit33);recCache={};keepAwake(true);$('#workout').classList.remove('returning');$('#workout').classList.add('open');document.body.style.overflow='hidden';drawWorkout();resumeRest();launch33(fresh===true)}
 function resumeRest(){const R=S.active&&S.active.rest;if(!R||rest.iv)return;if(Number.isFinite(R.end)){rest.alert55=R.end<Date.now();rest.paused=R.paused||0;clockButton();rest.total=R.total;rest.end=R.end;$('#rest').classList.add('open');document.body.classList.add('resting');tickRest();rest.iv=setInterval(tickRest,250);if(!rest.paused)armNotif()}else{delete S.active.rest}}
-function closeWorkout(){document.getElementById("music64").hidden=true;dismiss34?.();clearTimeout(autoNext32);reo=null;keepAwake(false);const panel=$('#workout');movement33.get(panel)?.cancel();clearTimeout(closeWorkout.exit33);if(panel.classList.contains('open')&&!reduced()){panel.classList.add('returning');closeWorkout.exit33=setTimeout(()=>panel.classList.remove('returning'),178)}panel.classList.remove('open');document.body.style.overflow='';if(!S.active)stopRest();render()}
+function closeWorkout(){const y33=window.scrollY/* lu avant tout changement, comme dans render */;document.getElementById("music64").hidden=true;dismiss34?.();clearTimeout(autoNext32);reo=null;keepAwake(false);const panel=$('#workout');movement33.get(panel)?.cancel();clearTimeout(closeWorkout.exit33);if(panel.classList.contains('open')&&!reduced()){panel.classList.add('returning');closeWorkout.exit33=setTimeout(()=>panel.classList.remove('returning'),178)}panel.classList.remove('open');document.body.style.overflow='';if(!S.active)stopRest();render.y33=y33;try{render()}finally{render.y33=null}}
 function recOf(e){const k=e.uid+':'+e.min+':'+e.max;if(!recCache[k])recCache[k]=recommend(e.exId,e.min,e.max);return recCache[k]}
 function slidesOf(A){const out=[];for(const e of A.exercises){const last=out[out.length-1];if(e.group&&last&&last[0].group===e.group)last.push(e);else out.push([e])}return out}
 const workOf=e=>e.sets.filter(s=>!s.warm);
