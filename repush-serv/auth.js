@@ -5,7 +5,10 @@ const mail84=(()=>{const h=new URLSearchParams(location.hash.slice(1));if(!h.get
 const base='https://bzmxgbelyomraywzsjfc.supabase.co',apikey='sb_publishable_6V32HnqIgWm17Qu4vFLF_A_-iz8HIRM',key='serv70.auth'
 const $=id=>document.getElementById(id),form=$('login'),msg=t=>$('status').textContent=t
 /* Venu de la page Abonnements : on y retourne dès que le compte est ouvert. */
-const offer96=['coach','premium'].includes(query84.get('offre'))?'./offres.html#'+query84.get('offre'):''
+const offer96=['coach','coachpro','premium'].includes(query84.get('offre'))?'./offres.html#'+query84.get('offre'):''
+/* Invitation d'un coach : gardée une semaine, le temps de créer le compte et de confirmer l'adresse mail. */
+const UID98=/^[a-f0-9-]{36}$/i
+const join98=(()=>{const c=query84.get('join')||'';try{if(UID98.test(c)){localStorage.setItem('invite98',JSON.stringify({c,at:Date.now()}));return c}const o=JSON.parse(localStorage.getItem('invite98')||'null');return o&&UID98.test(o.c)&&Date.now()-o.at<6048e5?o.c:''}catch{return UID98.test(c)?c:''}})()
 const accountPage=query84.has('account')||!!mail84?.error
 let leaving78=false;function enter75(){if(!accountPage){leaving78=true;const to=offer96||$('open72').href;wait81().then(()=>location.replace(to))}}
 let activate=false,user,legacy=false,register=false
@@ -126,7 +129,7 @@ async function start(){
  const who83={id:user.id,role,personal,subscribed:JSON.parse(sessionStorage.getItem('serv70.user')).subscribed,email:user.email}
  localStorage.setItem('serv83.who',JSON.stringify(who83))
  $('name70').textContent=role==='coach'?'Espace coach':user.email.startsWith('athlete1-')?'Athlète 1':'Athlète 2'
- const code72=new URLSearchParams(location.search).get('join')
+ const code72=join98;if(role!=='coach')try{localStorage.removeItem('invite98')}catch{}
 $('open72').href=role==='coach'?'./app.html#mycoach-coach':code72&&/^[a-f0-9-]{36}$/i.test(code72)?'./app.html?join='+code72+'#mycoach':'./app.html#seance'
 form.hidden=true;$('connected').hidden=!accountPage;form.reset()
  if(personal){$('probe').hidden=true;$('name70').textContent=user.email;$('explain75').textContent='Sauvegarde automatique du carnet activée par défaut. Retrouve les options dans Menu → Mon compte.';try{await setup75()}catch(e){$('connected').hidden=false;throw e}}else if(accountPage)await sync();else enter75()
@@ -195,8 +198,9 @@ function recover84(){
 }
 if(mail84?.error){localStorage.getItem(key)||(form.hidden=false);msg('Ce lien a expiré ou a déjà servi. Demande un nouveau mail.')}
 if(query84.has('deleted')){history.replaceState(null,'','./');msg('Ton compte et tes données ont été supprimés.')}
+if(join98&&!read())$('join98').hidden=false
 /* Lien d'invitation ouvert dans le navigateur d'un téléphone Android. */
-if(!STORE84&&/Android/.test(navigator.userAgent)&&/^[a-f0-9-]{36}$/i.test(query84.get('join')||'')){const l=document.createElement('a');l.className='main';l.id='app84';l.textContent='Ouvrir dans l’appli REPUSH';l.href='intent://join?code='+query84.get('join')+'#Intent;scheme=repush;package=fr.repush.app;S.browser_fallback_url='+encodeURIComponent(location.href)+';end';form.before(l)}
+if(!STORE84&&/Android/.test(navigator.userAgent)&&/^[a-f0-9-]{36}$/i.test(query84.get('join')||'')){const l=document.createElement('a');l.className='main';l.id='app84';l.textContent='J’ai déjà l’appli REPUSH';l.href='intent://join?code='+query84.get('join')+'#Intent;scheme=repush;package=fr.repush.app;S.browser_fallback_url='+encodeURIComponent(location.href)+';end';form.before(l)}
 if(STORE84){$('legacy75').hidden=true;document.querySelectorAll('.test84').forEach(x=>x.hidden=true)}
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 window.addEventListener('storage',e=>{if(e.key===key&&!e.newValue)location.reload()})

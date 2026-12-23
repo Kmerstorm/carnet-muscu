@@ -35,15 +35,16 @@ async function settle(token,uid){
  if([400,404,410].includes(got.status))fail('Achat introuvable. Vérifie ton compte Google Play.',404)
  if(!got.ok)throw Error('google '+got.status)
  const v=got.data,line=[...(v.lineItems||[])].sort((a,b)=>Date.parse(b.expiryTime)-Date.parse(a.expiryTime))[0]
- if(!line||!['premium','coach'].includes(line.productId))fail('Abonnement inconnu',400)
+ if(!line||!['premium','coach','coachpro'].includes(line.productId))fail('Abonnement inconnu',400)
  const h=await hex(token),link=v.linkedPurchaseToken?await hex(v.linkedPurchaseToken):null,mark=v.externalAccountIdentifiers?.obfuscatedExternalAccountId
  if(uid){if(mark!==await hex(uid))fail('Cet abonnement est rattaché à un autre compte REPUSH. Connecte-toi avec le compte qui l’a acheté.',403)}
  else uid=await rpc('subowner82',{h,link})
  if(!uid)return null
  const state=STATES[String(v.subscriptionState).replace('SUBSCRIPTION_STATE_','')]||'expired'
- const plan=await rpc('subsave82',{uid,q:{h,link,product:line.productId+(line.offerDetails?.basePlanId?':'+line.offerDetails.basePlanId:''),tier:line.productId,state,until:line.expiryTime||null,renew:!!line.autoRenewingPlan?.autoRenewEnabled,test:!!v.testPurchase}})
- if(line.productId==='coach'&&state!=='pending'){const open=['active','grace','canceled'].includes(state)&&line.expiryTime
-  const up=await call('/auth/v1/admin/users/'+uid,{method:'PUT',body:{app_metadata:{serv_role:'coach',coach_until:open?line.expiryTime:new Date(Math.min(Date.now(),Date.parse(line.expiryTime)||0)).toISOString()}}});if(!up.ok)throw Error('role')}
+ const plan=await rpc('subsave82',{uid,q:{h,link,product:line.productId+(line.offerDetails?.basePlanId?':'+line.offerDetails.basePlanId:''),tier:line.productId==='premium'?'premium':'coach',state,until:line.expiryTime||null,renew:!!line.autoRenewingPlan?.autoRenewEnabled,test:!!v.testPurchase}})
+ /* Le droit suit l'ensemble des abonnements : un ancien achat Coach remplacé par Coach Pro ne ferme pas l'espace. */
+ if(line.productId!=='premium'&&state!=='pending'){const end=plan?.tier==='coach'&&plan.until?plan.until:Math.min(Date.now(),Date.parse(line.expiryTime)||0)
+  const up=await call('/auth/v1/admin/users/'+uid,{method:'PUT',body:{app_metadata:{serv_role:'coach',coach_until:new Date(end).toISOString()}}});if(!up.ok)throw Error('role')}
  if(['active','grace'].includes(state)&&v.acknowledgementState==='ACKNOWLEDGEMENT_STATE_PENDING'){const a=await google('subscriptions/'+line.productId+'/tokens/'+encodeURIComponent(token)+':acknowledge','POST',{});if(!a.ok)throw Error('ack '+a.status)}
  return plan
 }

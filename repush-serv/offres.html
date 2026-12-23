@@ -7,27 +7,29 @@ nav,header,section,label{display:flex;align-items:center;gap:8px}header{justify-
 article{position:relative;overflow:hidden;background:linear-gradient(134deg,#ffffff22,#ffffff05);margin-top:16px;padding:23px}
 .art{display:grid;grid-template-columns:repeat(6,1fr);margin:20px -4px;transform:rotate(-8deg) scale(1.16);mask-image:linear-gradient(90deg,transparent,#000 20%,#000 85%,transparent)}
 i{aspect-ratio:1;border-radius:50%;background:linear-gradient(140deg,#ffffff38,#ffffff05);border:1px solid #ffffff20}i:nth-child(4),i:nth-child(9){background:radial-gradient(circle at 35% 22%,white,var(--a) 25%,var(--b) 85%);box-shadow:0 0 25px var(--a)}
-h1{font-size:clamp(29px,9vw,40px);margin:8px 0}small,strong{color:var(--a)}section{font-size:13px;margin:11px 0}strong{font-size:18px}label{border-radius:18px;border:1px solid #fff3;padding:15px 12px;margin:9px 0;background:#ffffff08;cursor:pointer}label:has(:checked){border-color:var(--a);background:#ffffff18}input{width:17px;height:17px;margin:0;accent-color:var(--a)}b{margin-left:auto;font-size:17px}p{font-size:12px;opacity:.8;margin-bottom:0}footer{text-align:center;font-size:12px;margin:18px 0;color:#d4deee}#buy84{background:#fff;color:#101320;margin:16px 0 0}#say84{text-align:center;font-size:13px;opacity:1;margin:14px 4px}#say84:empty{display:none}footer a{text-decoration:underline;font-weight:500}</style></head>
+h1{font-size:clamp(29px,9vw,40px);margin:8px 0}small,strong{color:var(--a)}section{font-size:13px;margin:11px 0}strong{font-size:18px}label{border-radius:18px;border:1px solid #fff3;padding:15px 12px;margin:9px 0;background:#ffffff08;cursor:pointer}label:has(:checked){border-color:var(--a);background:#ffffff18}input{width:17px;height:17px;margin:0;accent-color:var(--a)}b{margin-left:auto;font-size:17px}p{font-size:12px;opacity:.8;margin-bottom:0}#size98{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px}#size98[hidden]{display:none}#size98 button{margin:0;padding:12px 6px}footer{text-align:center;font-size:12px;margin:18px 0;color:#d4deee}#buy84{background:#fff;color:#101320;margin:16px 0 0}#say84{text-align:center;font-size:13px;opacity:1;margin:14px 4px}#say84:empty{display:none}footer a{text-decoration:underline;font-weight:500}</style></head>
 <body><main><header><svg xmlns="http://www.w3.org/2000/svg" class="rp-name" aria-hidden="true" viewBox="-145 -29 290 58"><g fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="round" transform="scale(1.45) translate(-95 -17) skewX(-6)"><path transform="translate(0)" d="M4 34V4H16Q24 4 24 12Q24 20 16 20H4M15 20L25 34"/><path transform="translate(33)" d="M25 4H4V30H25M4 17H22"/><path transform="translate(62)" d="M4 34V4H15Q24 4 24 13Q24 22 15 22H4"/><path transform="translate(94)" d="M4 0V20Q4 30 14 30Q24 30 24 20V0"/><path transform="translate(126)" d="M24 11Q24 4 14 4Q4 4 4 11C4 20 24 14 24 23Q24 30 14 30Q4 30 4 23"/><path transform="translate(158)" d="M4 0V34M24 0V34M4 17H24"/></g></svg><button aria-label="Fermer" onclick="leave91()">×</button></header>
 <nav><button onclick="show76(false)">Premium</button><button onclick="show76(true)">Coach</button></nav>
-<article><small id="brand"></small><h1></h1><div aria-hidden="true" class="art"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="perks"></div>
+<article><small id="brand"></small><h1></h1><div aria-hidden="true" class="art"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="size98" hidden><button onclick="show76(true)">Coach</button><button onclick="show76(true,true)">Coach Pro</button></div><div id="perks"></div>
 <label><input name="plan" type="radio" checked>Mensuel<b></b></label><label><input name="plan" type="radio">Annuel<b></b></label>
 <p id="terms84">Tarifs indicatifs · Deux mois offerts sur l’année.</p><button id="buy84" hidden>S’abonner</button></article><p id="say84" role="status"></p><div id="more84" hidden><button id="restore84">Restaurer mes achats</button><button id="manage84">Gérer mon abonnement</button></div><footer><span id="foot84">Aperçu des offres · Aucun paiement disponible</span><br><a href="./legal/cgv.html">Conditions d’abonnement</a> · <a href="./legal/confidentialite.html">Confidentialité</a></footer></main>
 <script>
 /* Fermer ramène à la page quittée, dans le navigateur comme dans l'appli Android. */
 const from91=(()=>{try{return JSON.parse(sessionStorage.getItem('from91')||'null')}catch{return null}})(),inside91=!!(history.state?.inside||from91||document.referrer.startsWith(new URL('./',location.href).href))
 function leave91(){if(inside91&&history.length>1)history.back();else location.href=from91?'./app.html'+from91.h:'./'}
-function show76(c){
- history.replaceState({inside:inside91},'',c?'#coach':'#premium');
+let pro98=location.hash==='#coachpro'
+function show76(c,big=false){
+ pro98=c&&big;history.replaceState({inside:inside91},'',c?pro98?'#coachpro':'#coach':'#premium');
+ document.querySelector('#size98').hidden=!c;document.querySelectorAll('#size98 button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(pro98))));
  document.body.classList.toggle('coach',c);
  document.querySelectorAll('nav button').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===Number(c))));
- document.querySelector('#brand').textContent=c?'REPUSH Coach':'REPUSH Premium';
+ document.querySelector('#brand').textContent=c?pro98?'REPUSH Coach Pro':'REPUSH Coach':'REPUSH Premium';
  document.querySelector('h1').innerHTML=c?'Accompagne<br>tes athlètes.':'Mesure chacun<br>de tes progrès.';
- document.querySelector('#perks').innerHTML=(c?['Planning et bilans par athlète','Programmes et plans nutritionnels','Messages et suivi des séances','REPUSH Premium inclus']:['Poids calculé, série par série','Séries par muscle, cycles, courbes sans limite','Photos avant / après et bilan du mois']).map(t=>'<section><strong>✓</strong>'+t+'</section>').join('');
- document.querySelectorAll('label b').forEach((el,i)=>el.textContent=(c?['9,99','99,90']:['1,99','19,90'])[i]+' €')
+ document.querySelector('#perks').innerHTML=(c?[pro98?'Athlètes sans limite':'Jusqu’à 15 athlètes','Courbes, records et volume de chaque athlète','Programmes détaillés et nutrition','Bilans personnalisés et messages','REPUSH Premium inclus, pour toi et tes athlètes']:['Poids calculé, série par série','Séries par muscle, cycles, courbes sans limite','Photos avant / après et bilan du mois']).map(t=>'<section><strong>✓</strong>'+t+'</section>').join('');
+ document.querySelectorAll('label b').forEach((el,i)=>el.textContent=(c?pro98?['19,99','199,90']:['9,99','99,90']:['1,99','19,90'])[i]+' €')
  window.prices84?.()
 }
-show76(location.hash==='#coach')
+show76(/^#coach/.test(location.hash),pro98)
 /* Achat Google Play, uniquement dans l'appli Android. Le droit n'est ouvert qu'après vérification par le serveur. */
 if(window.STORE84){(()=>{
  const base='https://bzmxgbelyomraywzsjfc.supabase.co',apikey='sb_publishable_6V32HnqIgWm17Qu4vFLF_A_-iz8HIRM',key='serv70.auth',$=id=>document.getElementById(id),say=t=>$('say84').textContent=t
@@ -39,7 +41,7 @@ if(window.STORE84){(()=>{
   const r=await fetch(base+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:x.refresh_token}),signal:AbortSignal.timeout(16000)});if(!r.ok)throw Error('Reconnecte-toi à ton compte REPUSH.')
   const y=await r.json();localStorage.setItem(key,JSON.stringify({access_token:y.access_token,refresh_token:y.refresh_token,until:Date.now()+y.expires_in*1000}));return y.access_token})
  const send=async q=>{const r=await fetch(base+'/functions/v1/abonnement',{method:'POST',headers:{apikey,Authorization:'Bearer '+await token(),'Content-Type':'application/json'},body:JSON.stringify(q),signal:AbortSignal.timeout(20000)}),d=await r.json();if(!r.ok)throw Error(d.error);localStorage.setItem('serv70.'+d.account+'.rights84',JSON.stringify({...d.rights,at:Date.now()}));return d.rights}
- const pick=()=>{const coach=document.body.classList.contains('coach'),plan=document.querySelectorAll('input[name=plan]')[1].checked?'yearly':'monthly';return {product:coach?'coach':'premium',plan}}
+ const pick=()=>{const coach=document.body.classList.contains('coach'),plan=document.querySelectorAll('input[name=plan]')[1].checked?'yearly':'monthly';return {product:coach?pro98?'coachpro':'coach':'premium',plan}}
  window.prices84=()=>{const p=pick().product;document.querySelectorAll('label b').forEach((el,i)=>{const x=list.find(v=>v.product===p&&v.plan===['monthly','yearly'][i]);if(x)el.textContent=x.price})
   const x=list.find(v=>v.product===p&&v.plan===pick().plan);$('buy84').hidden=!x;$('buy84').textContent=who?.id&&read()?'S’abonner':'Se connecter pour s’abonner';$('more84').hidden=false
   if(x)$('terms84').textContent=x.price+(x.plan==='yearly'?' par an':' par mois')+', renouvelé automatiquement jusqu’à résiliation. Résiliable à tout moment dans Google Play, avant la prochaine échéance. Paiement par Google Play.'

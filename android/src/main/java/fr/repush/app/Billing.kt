@@ -71,5 +71,5 @@ class Billing(private val a: Main) : PurchasesUpdatedListener {
 
     fun close() = client.endConnection()
 
-    companion object { val PRODUCTS = listOf("premium", "coach") }
+    companion object { val PRODUCTS = listOf("premium", "coach", "coachpro") }
 }

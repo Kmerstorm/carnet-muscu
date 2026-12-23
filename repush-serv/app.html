@@ -134,7 +134,7 @@ html[data-skin=gympt] #ilLoad .il-prof i{background:linear-gradient(135deg,#7064
 </style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>REPUSH · V96</title>
+<title>REPUSH · V97</title>
 <meta name="theme-color" content="#050505">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -5616,6 +5616,7 @@ function live95(e,r){
 /* Ce qui passe avant le calcul : programme de charge, consigne chiffrée du coach, « Mon objectif ». */
 function first95(e){
  if(e.load40||e.prog)return 'plan'
+ if(e.goal98?.load!=null)return 'coach'
  const it=S.routines.find(x=>x.id===S.active?.routineId)?.items.find(x=>x.exId===e.exId)
  if(it?.tip&&/\d\s*(kg|lb|%)/i.test(it.tip))return 'coach'
  return (S.settings.myObj62||{})[e.exId]?'mine':''
@@ -5626,6 +5627,7 @@ function target95(e,i,r=recOf(e)){
  const s=e.sets[i];if(s.timed){const l=timed96(e.exId)?.last.sets,n=e.sets.slice(0,i).filter(x=>x.timed&&!x.warm&&!x.drop).length,p=l&&(l[n]||l.at(-1));return {kg:p?p.kg:null,t:p?p.t:30,reps:null}}
  const k=e.sets.slice(0,i).filter(x=>!x.warm&&!x.drop&&!x.timed).length,from=first95(e)
  if(s.warm||s.drop||from==='plan')return {kg:s.kg,reps:s.reps}
+ if(from==='coach'&&e.goal98?.load!=null)return {kg:e.goal98.load,reps:e.max}
  const mine=(S.settings.myObj62||{})[e.exId];if(from==='mine')return {kg:mine.kg,reps:mine.reps}
  if(from===''&&calcOn95()&&!S.active?.past&&r.last)return live95(e,r).out[k]||{kg:r.w,reps:r.reps}
  const p=r.last?.sets[k];return p?{kg:p.kg,reps:p.reps}:{kg:null,reps:e.max}
@@ -6544,7 +6546,7 @@ function bulk52(){
  })
 }
 function guidance52(i){
- return [day52[i.day]&&i.day?day52[i.day]:'',i.tip?txt97(i.tip):''].filter(Boolean).map(esc).join(' · ')
+ return [day52[i.day]&&i.day?day52[i.day]:'',window.more98?more98(i):'',i.tip?txt97(i.tip):''].filter(Boolean).map(esc).join(' · ')
 }
 
 
@@ -6900,7 +6902,7 @@ function compare52(a){
  const lines=current.routines.flatMap(r=>{
  const before=old.routines.find(x=>x.name===r.name)
  if(!before)return ['+ '+r.name]
- const changes=r.items.filter(i=>!before.items.some(j=>JSON.stringify(i)===JSON.stringify(j))).map(i=>r.name+' · '+getEx(i.exId).n+' · '+i.sets+' × '+i.min+'–'+i.max+' · '+i.rest+' s')
+ const changes=r.items.filter(i=>!before.items.some(j=>JSON.stringify(i)===JSON.stringify(j))).map(i=>r.name+' · '+getEx(i.exId).n+' · '+i.sets+' × '+i.min+'–'+i.max+' · '+i.rest+' s'+(more98(i)?' · '+more98(i):''))
  for(const i of before.items)if(!r.items.some(j=>j.exId===i.exId))changes.push('Retiré · '+getEx(i.exId).n)
  return changes
  })
@@ -6978,7 +6980,7 @@ function import51(){
  seen.push(plan.key)
  const source52={id:data50.rows[0].id,key:plan.key}
  
- activatePlan({name,routines:clone(plan.routines).map(r=>({...r,id:uid(),source52}))})
+ activatePlan({name,routines:clone(plan.routines).map(r=>({...r,id:uid(),source52,start98:Date.now()}))})
  if(!failed43)queue52({op:'accept',...source52});toast(failed43?'Sauvegarde locale à vérifier':'Programme intégré')
 }
 
@@ -7003,14 +7005,15 @@ function studio51(p,rows,go,box,hero){
  if(p==='studio'&&plan)return '<h1>'+esc(plan.name)+'</h1>'+btn('‹ Mes modèles',"goto50('library',null)")+btn(plan.archive?'Restaurer':'Archiver','archive52(selected51)')+(plan.archive?'':plan.routines.length&&linked.length?btn('Envoi groupé','bulk52()'):'')+box(plan.routines.map((r,i)=>card(r.name,r.items.length+(r.items.length===1?' exercice':' exercices'),"editRoutine(library51()[selected51].routines["+i+"],null,true)")+dates55(r)+btn('Planifier les semaines','plan55('+i+')')+btn('Dupliquer la séance','cloneRoutine52('+i+')')).join('')+btn('+ Ajouter une séance','editRoutine(null,null,true)'))+btn('Renommer','name51(true)')+btn('Dupliquer le modèle','copy51()')+(plan.routines.length?btn('Partager ou télécharger','package52()'):'')+(!plan.archive&&plan.routines.length?'<h2>Envoyer à</h2>'+box(linked.map(r=>card(r.name,r.assignment?.name||'Aucun modèle envoyé',"send51(selected51,'"+r.id+"')")).join('')||'Associe un athlète pour commencer.'):'')+go('library','Tous les programmes','bookmark')
  if(p==='library')return hero('STUDIO','Programmes',list.length+' modèles personnels')+btn('+ Créer un programme','name51()')+btn('Utiliser le modèle de découverte','readyPlan52()')+picker52(true)+box(list.map((x,i)=>card(x.name,(x.archive?'Archivé · ':x.routines.length?'Modèle · ':'Brouillon · ')+x.routines.length+' séances','selected51='+i+";goto50('studio',null)")).join('')||'Crée ton premier modèle, puis ajoute tes séances.')
  if(p==='meals')return hero('SUIVI','Nutrition','Plans par athlète')+box(linked.map(r=>member(r,'food',r.food?'Modifier le plan':'Créer un plan')).join('')||'Aucun compte associé')
- if(p==='reviews')return hero('SUIVI','Bilans','Semaine du '+week51())+box(linked.map(r=>member(r,'feedback',r.week===week51()?'Bilan reçu':'En attente')).join('')||'Aucun compte associé')
+ if(p==='reviews')return reviews98(rows)
+ if(p==='reviews-')return hero('SUIVI','Bilans','Semaine du '+week51())+box(linked.map(r=>member(r,'feedback',r.week===week51()?'Bilan reçu':'En attente')).join('')||'Aucun compte associé')
  const todo=rows.flatMap(r=>signals52(r).map(t=>member(r,!r.linked?'invite':t.startsWith('Programme')?'training':t.startsWith('Questionnaire')?'form':'feedback',t))).join('')
 
  const stats=[['people',linked.length,linked.length===1?'Athlète':'Athlètes'],['library',list.length,'Modèles'],['reviews',linked.filter(r=>r.week===week51()).length,'Bilans reçus']]
- return `<section class="hero53"><time>${new Date().toLocaleDateString('fr',{weekday:'long',day:'numeric',month:'long'})}</time><h1>Espace coach</h1><div class="stats51">${stats.map(([k,v,t])=>`<button onclick="goto50('${k}',null)"><b>${v}</b>${t}</button>`).join('')}</div></section><div class="short53">${go('new','Athlète','plus')}${'<button class="action49" onclick="name51()">'+ic('plus',20)+'Programme</button>'}</div>`+'<h2 class="plan68">Planning</h2>'+agenda54(linked,box)+priorities54(rows,box)+btn('Bibliothèque d’exercices','exerciseCatalog52()')+(demo50?btn('Personnaliser mon nom','localCoach52()'):'')
+ return `<section class="hero53"><time>${new Date().toLocaleDateString('fr',{weekday:'long',day:'numeric',month:'long'})}</time><h1>Espace coach</h1><div class="stats51">${stats.map(([k,v,t])=>`<button onclick="goto50('${k}',null)"><b>${v}</b>${t}</button>`).join('')}</div></section><div class="short53"><button class="action49" onclick="add98()">${ic('plus',20)}Athlète</button>${'<button class="action49" onclick="name51()">'+ic('plus',20)+'Programme</button>'}</div>`+'<h2 class="plan68">Planning</h2>'+agenda54(linked,box)+priorities54(rows,box)+btn('Bibliothèque d’exercices','exerciseCatalog52()')+(demo50?btn('Personnaliser mon nom','localCoach52()'):'')
 }
 function tabs51(p,a){
- return '<div id="dock51">'+[['','Accueil','home'],['people','Athlètes','profile'],['library','Programmes','dumbbell'],['meals','Nutrition','bookmark'],['reviews','Bilans','history']].map(([k,t,i])=>`<button class="${k===(p==='studio'?'library':p==='food'||p==='diet82'?'meals':p==='feedback'?'reviews':a||p==='new'?'people':p)?'active':''}" onclick="goto50('${k}',null)">${ic(i,21)}${t}</button>`).join('')+'</div>'
+ return '<div id="dock51">'+[['','Accueil','home'],['people','Athlètes','profile'],['library','Programmes','dumbbell'],['meals','Nutrition','bookmark']].map(([k,t,i])=>`<button class="${k===(p==='studio'?'library':p==='food'||p==='diet82'?'meals':a||p==='new'||p==='feedback'?'people':p==='reviews'||p==='agenda68'?'':p)?'active':''}" onclick="goto50('${k}',null)">${ic(i,21)}${t}</button>`).join('')+'</div>'
 }
 
 let date54=new Date(),filter54='Tout'
@@ -7286,10 +7289,10 @@ function chat75(a,pro){
 function member56(a){
  const fresh=a.assignment&&!S.settings.imports51?.includes(a.assignment.key)
  const n=items75.filter(unread75).length,fs=a.feedback.filter(f=>f.week).length
- const tile=([key,name,detail])=>`<button class="tile56" onclick="${key==='alerts'?'show75()':"goto50('"+key+"')"}"><i>${icon56(key)}</i><b>${name}</b><span>${esc(detail)}</span></button>`
+ const tile=([key,name,detail])=>`<button class="tile56" onclick="${key==='alerts'?'show75()':key==='rate'?`rate98('${a.id}')`:"goto50('"+key+"')"}"><i>${icon56(key)}</i><b>${name}</b><span>${esc(detail)}</span></button>`
  const main=[['chat','Messages','Discussion'],['metrics','Progression',a.share?'Bilan mensuel':'Partage inactif'],['training','Entraînement',fresh?'À intégrer':a.assignment||a.training?'Mon programme':'À venir'],['food','Nutrition',a.food?'Plan alimentaire':'À venir'],['feedback','Bilans',fs?fs+' bilan'+(fs>1?'s':''):'Faire le point']]
  const tools=[['form','Questionnaire',a.form?'Complété':'À remplir'],['alerts','Notifications',n?n+' nouveauté'+(n>1?'s':''):S.settings.alarm47?.time||'À jour'],['privacy','Partage',a.share?'Activé':'Désactivé']]
- if(a.linked)tools.push(['contact','WhatsApp',prefs52().contacts?.[a.id]?'Mon contact':'Ajouter'])
+ if(a.canReview)tools.push(['rate','Mon avis',a.review?a.review.stars+' / 5':'Donner un avis'])
  return `<section class="member56"><div class="cover56">${face74(a)}<strong>MON COACH</strong><h1>${esc(a.coach)}</h1><span>Suivi de ${esc(a.name)}</span></div>
  <div class="tiles56">${main.map(tile).join('')}</div>
  <h2>Mon suivi</h2><div class="tiles56 mini56">${tools.map(tile).join('')}</div></section>`
@@ -7328,7 +7331,7 @@ function mcPage49(){
  if(pro&&!a&&!['people','new'].includes(p)){h+=studio51(p,rows,go,box,hero);return end()}
  if(pro&&!a){
  if(p==='new')h+='<h1>Nouvel athlète</h1>'+form('new',input('name','Prénom ou nom affiché'),'Créer la fiche et le lien')
- else h+=hero('REPUSH   /   PRO','Mes athlètes',`${rows.filter(r=>r.linked).length} en suivi   ·   ${rows.filter(r=>!r.linked).length} en attente`)+go('new','Ajouter un athlète','plus')+'<input type="search" class="filter54" style="margin-top:16px" placeholder="Rechercher un athlète" aria-label="Rechercher un athlète" oninput="document.querySelectorAll(&quot;.topic49&quot;).forEach(el=>el.hidden=!el.textContent.toLowerCase().includes(this.value.toLowerCase()))">'+box(rows.map(r=>go('',`<span class="grow49"><b>${E(r.name)}</b><small>${!r.linked?'Invitation en attente':!r.form?'Questionnaire à remplir':E(r.form[0].slice(0,45))} · ${r.feedback.length} retour${r.feedback.length>1?'s':''}</small></span>${I('chevron-right',16)}`,'profile',r.id,'topic49 row50')).join('')||'Crée ta première fiche pour inviter un athlète.')
+ else h+=hero('REPUSH   /   PRO','Mes athlètes',`${count98()}   ·   ${rows.filter(r=>!r.linked).length} en attente`)+`<button class="action49" onclick="add98()">${I('plus',20)}Ajouter un athlète</button>`+'<input type="search" class="filter54" style="margin-top:16px" placeholder="Rechercher un athlète" aria-label="Rechercher un athlète" oninput="document.querySelectorAll(&quot;.topic49&quot;).forEach(el=>el.hidden=!el.textContent.toLowerCase().includes(this.value.toLowerCase()))">'+box(rows.map(r=>go('',`<span class="grow49"><b>${E(r.name)}</b><small>${!r.linked?'Invitation en attente':!r.form?'Questionnaire à remplir':E(r.form[0].slice(0,45))} · ${r.feedback.length} retour${r.feedback.length>1?'s':''}</small></span>${I('chevron-right',16)}`,'profile',r.id,'topic49 row50')).join('')||'Crée ta première fiche pour inviter un athlète.')
  return end()
  }
  if(!a){h+=box(invitationForm752());return end()}
@@ -7336,7 +7339,7 @@ function mcPage49(){
  if(!pro&&['privacy','alerts','contact'].includes(p)){
  h+='<div class="pref56">'
  if(p==='privacy'){
- h+='<h1>Partage</h1>'+box(`<b>Résultats · ${a.share?'activés':'désactivés'}</b><p>Ton coach reçoit les résultats des séances attribuées. Si tu arrêtes le partage, les résultats partagés sont retirés de sa fiche.</p><button class="action49" onclick="${a.share?"if(confirm('Arrêter le partage et retirer les résultats de la fiche du coach ?'))":''}run50({op:'consent',id:id50,share:${!a.share}})">${a.share?'Arrêter le partage':'Autoriser le partage'}</button>${a.share?`<button class="action49" onclick="pref52({live:${prefs52().live===a.id?'null':'id50'},share:id50});render()">${prefs52().live===a.id?'Couper':'Activer'} le suivi en direct</button>`:''}`)
+ h+='<h1>'+t43('Partage','Sharing')+'</h1>'+privacy98(a)
  if(a.linked)h+=`<button class="action49 danger56" onclick="if(confirm('Mettre fin au suivi ? L’accès aux données partagées s’arrête. L’athlète garde son historique.'))run50({op:'unlink',id:id50})">Mettre fin au suivi</button>`
  }
  if(p==='alerts')h+='<h1>Rappels</h1>'+alertsPanel48()
@@ -7345,6 +7348,7 @@ function mcPage49(){
  }
  const tabs=[['metrics','Progression','history',a.share?'Assiduité et bilan mensuel':'Partage désactivé'],['training','Entraînement','dumbbell',a.assignment?.name?E(a.assignment.name):a.training?'Programme':'À venir'],['food','Nutrition','bookmark',a.food?'Plan alimentaire':'À venir'],['feedback',pro?'Bilans':'Mes bilans','history',a.feedback.length+' bilans']]
  if(a.linked)tabs.push(['chat','Messages','send','Discussion privée'])
+ if(!p&&pro){h+=sheet98(a)+form('notes',area('Notes privées',a.notes||'','msg',4000).replace('required',''),'Enregistrer les notes')+(a.linked?contactView52(a):'');return end()}
  if(!p){
  h+=hero(pro?'FICHE ATHLÈTE':'MY COACH',pro?a.name:a.coach,pro?(a.linked?'Compte associé':'Invitation en attente'):'Suivi de '+a.name)
  if(pro&&!a.linked)h+=go('invite','Lien d’invitation','plus')
@@ -7354,15 +7358,14 @@ function mcPage49(){
  if(pro)h+=box('<b>Suivi</b><p>'+E(signals52(a).join(' · ')||'À jour')+'</p>')+form('notes',area('Notes privées du coach',a.notes||'','msg',4000).replace('required',''),'Enregistrer les notes')
  if(a.linked)h+=contactView52(a)+`<button class="action49 end74" onclick="if(confirm('Mettre fin au suivi ? L’accès aux données partagées s’arrête. L’athlète garde son historique.'))run50({op:'unlink',id:id50})">Mettre fin au suivi</button>`
  }else if(p==='invite'&&pro){
- const url=(window.STORE84?WEB84:new URL('./',location.href).href)+'?join='+a.invite+'#mycoach'
- h+=`<h1>Inviter ${E(a.name)}</h1>`+box(`<p>${demo50?'Test limité à ce navigateur et au même profil REPUSH.':'Lien personnel à usage unique.'} Valable jusqu’au ${new Date(a.until).toLocaleDateString('fr')}.</p><p>Dans l’APK, ouvre My Coach et colle le lien ou le code ci-dessous.</p><p style="overflow-wrap:anywhere">${E(a.invite)}</p><button class="action49" onclick="copy50(true)">Copier le code</button><textarea id="url50" readonly>${E(url)}</textarea><button class="action49" onclick="copy50()">Copier le lien</button>${demo50?`<button class="action49" onclick="window.used50=false;window.preview50='${a.invite}';location.hash='mycoach'">Tester côté coaché</button>`:''}<button class="action49" onclick="run50({op:'renew',id:id50})">Remplacer le lien</button>`)
+ h+=invite98(a)
  }else if(p==='form'){
  h+='<h1>Questionnaire</h1>'
  const fields=['Objectif principal','Niveau et expérience','Disponibilités par semaine','Matériel disponible','Préférences alimentaires','Contraintes ou exercices à éviter (ou aucune)','Durée souhaitée des séances']
  h+=pro?box(a.form?fields.map((f,i)=>`<b>${f}</b><p>${E(a.form[i])}</p>`).join(''):'En attente des réponses de '+E(a.name)):form('form','<p>Ces réponses seront visibles par '+E(a.coach)+'.</p>'+fields.map((f,i)=>area(f,a.form?.[i],['goal','level','days','gear','diet','limits','duration'][i],500)).join(''),'Transmettre à mon coach')
  }else{
  if(p!=='chat')h+=`<small>${E(pro?a.name:a.coach)}</small><h1>${tabs.find(t=>t[0]===p)?.[1]}</h1>`
- if(p==='metrics')h+=progress74(a,pro)
+ if(p==='metrics')h+=pro?progress98(a):progress74(a,pro)
  else if(p==='food'){h+=meals61(a,pro)
  }else if(p==='training'){
  if(!pro)h+='<div class="pref56">'+picker52(false)+'</div>';const x=a.assignment
@@ -7372,8 +7375,10 @@ function mcPage49(){
  if(demo50&&pro&&a.linked)h+=go('','Tester côté athlète','profile').replace(`goto50('')`, 'previewMember51()');if(pro)h+=(a.linked?library51().map((t,i)=>t.routines.length&&!t.archive?`<button class="action49" onclick="send51(${i},id50)">Envoyer · ${E(t.name)}</button>`:'').join(''):'Compte en attente')+go('library','Bibliothèque','bookmark','','action49').replace("goto50('library')","goto50('library',null)")
  }else if(['food','training'].includes(p))h+=pro?form(p,area(p==='food'?'Repas, quantités et consignes':'Jours, exercices, séries et répétitions',a[p]?.msg),'Publier le programme'):box(`<p>${E(a[p]?.msg||'Ton coach n’a pas encore publié ce programme.')}</p>`)
  else{
- if(p==='feedback'&&!pro)h+='<button class="action49" onclick="reminder52(data50.rows[0])">Rappel agenda · dimanche 18 h</button>'
- if(p==='feedback'&&!pro)h+=a.week===week51()?box('Bilan de la semaine transmis'):box(`<form onsubmit="report51(event)"><h2>Bilan du ${week51()}</h2><label>Séances réalisées<input name="count" value="${stats75().count}" type="number" min="0" max="99" required></label><label>Fatigue /10<input type="number" min="1" max="10" name="energy" required></label><label>Motivation /10<input type="number" min="1" max="10" name="mot" required></label><small>Moyennes depuis lundi, sur les jours renseignés. Tu peux corriger les valeurs.</small><label>Sommeil moyen (h)<input name="sleep" value="${stats75().sleep}" type="number" min="0" max="24" step="0.1"></label><label>${unit97('Poids moyen (kg)')}<input name="weight" value="${n97(stats75().w)}" type="number" min="0" step="0.1"></label><label>Ressenti, stress et alimentation<textarea name="note" maxlength="800">${stats75().notes}</textarea></label><button class="action49">Transmettre le bilan</button></form>`)
+ if(p==='feedback'&&!pro&&!a.report)h+='<button class="action49" onclick="reminder52(data50.rows[0])">Rappel agenda · dimanche 18 h</button>'
+ if(p==='feedback'&&pro)h+=`<button class="action49" onclick="report98('${a.id}')">Modifier ses questions</button>`
+ if(p==='feedback'&&!pro&&a.report&&a.week!==week51())h+=form98(a)
+ else if(p==='feedback'&&!pro)h+=a.week===week51()?box('Bilan de la semaine transmis'):box(`<form onsubmit="report51(event)"><h2>Bilan du ${week51()}</h2><label>Séances réalisées<input name="count" value="${stats75().count}" type="number" min="0" max="99" required></label><label>Fatigue /10<input type="number" min="1" max="10" name="energy" required></label><label>Motivation /10<input type="number" min="1" max="10" name="mot" required></label><small>Moyennes depuis lundi, sur les jours renseignés. Tu peux corriger les valeurs.</small><label>Sommeil moyen (h)<input name="sleep" value="${stats75().sleep}" type="number" min="0" max="24" step="0.1"></label><label>${unit97('Poids moyen (kg)')}<input name="weight" value="${n97(stats75().w)}" type="number" min="0" step="0.1"></label><label>Ressenti, stress et alimentation<textarea name="note" maxlength="800">${stats75().notes}</textarea></label><button class="action49">Transmettre le bilan</button></form>`)
  else if(p==='chat'){h+=chat75(a,pro);return end()}
  else if(!pro)h+=form(p,area('Séance, ressenti et difficultés'),'Envoyer')
  h+=[...a[p]].reverse().map(m=>`<section class="glass49 ${m.by===data50.role?'mine49':'other49'}"><small>${E(m.by==='coach'?a.coach:a.name)} · ${new Date(m.time).toLocaleString('fr')}</small><p>${E(/^Semaine du /.test(m.msg)?txt97(m.msg):m.msg)}</p></section>`).join('')||box('Aucun échange pour le moment.')
@@ -7493,7 +7498,7 @@ function food47(d){
  return d.food.map((v,i)=>v.trim()?`<div class="food47"><b>${labels47()[i]}</b>${esc(v)}</div>`:'').join('')||`<p>${t43('Aucun repas renseigné','No meals added')}</p>`
 }
 function work47(w){
- return w?dates55(w)+`<details><summary>${esc(w.name)} · ${w.items.length} ex.</summary>${w.items.map(x=>`<p>${esc(dn(getEx(x.exId).n))} · ${x.sets} × ${x.min}–${x.max} · ${x.rest} s ${guidance52(x)}</p>`).join('')}</details>`:''
+ return w?dates55(w)+`<details><summary>${esc(w.name)} · ${w.items.length} ex.</summary>${w.items.map(x=>`<p>${esc(dn(getEx(x.exId).n))} · ${x.sets} × ${x.min}–${x.max} · ${x.rest} s ${guidance52(x)}${video98(x)}</p>`).join('')}</details>`:''
 }
 function coach47(tab=0,day=today47()){
  if(tab===2)return; const s=S.settings,t=t43,a=s.client47,days=a?.days||empty47(),d=days[day]
@@ -8655,7 +8660,7 @@ function editRoutine(r,wk,studio=false){
     $('#reItems',sh).innerHTML=w.items.map((it,i)=>{const nx=w.items[i+1],linked=nx&&it.group&&nx.group===it.group,inG=it.group&&((w.items[i-1]||{}).group===it.group||linked);
       return `<div class="ri" data-sort data-i="${i}" ${inG?'style="box-shadow:inset 3px 0 0 var(--violet)"':''}><div class="row">${GRIP}${thumbOf(getEx(it.exId),'thumb sm')}<b class="grow" style="font-size:14px">${esc(getEx(it.exId).n)}</b><button class="icon-btn" data-rm="${i}" aria-label="Retirer">${ic('close',18)}</button></div>
       <div class="grid3" style="margin-top:8px;grid-template-columns:repeat(4,1fr)"><div><div class="faint" style="font-size:11px">Séries</div><input inputmode="numeric" data-f="sets" value="${it.sets}"></div><div><div class="faint" style="font-size:11px">Reps min</div><input inputmode="numeric" data-f="min" value="${it.min}"></div><div><div class="faint" style="font-size:11px">Reps max</div><input inputmode="numeric" data-f="max" value="${it.max}"></div><div><div class="faint" style="font-size:11px">Repos (s)</div><input inputmode="numeric" data-f="rest" value="${it.rest}"></div></div>
-      ${studio?`<label>Consignes · charge, RIR, tempo, alternative<input maxlength="280" data-f="tip" value="${esc(it.tip)}"></label><select aria-label="Jour" data-f="day">${day52.map((d,k)=>'<option value="'+k+'" '+(it.day===k?'selected':'')+'>'+d+'</option>').join('')}</select>`:''}
+      ${studio?`${edit98(it,i)}<label>Consignes<input maxlength="280" data-f="tip" value="${esc(it.tip)}"></label><select aria-label="Jour" data-f="day">${day52.map((d,k)=>'<option value="'+k+'" '+(it.day===k?'selected':'')+'>'+d+'</option>').join('')}</select>`:''}
       ${nx?`<button class="link" data-link="${i}" style="margin-top:8px;font-size:12.5px;${linked?'color:var(--violet);font-weight:600':''}">${linked?'En biset avec le suivant — séparer':'+ Biset avec le suivant'}</button>`:''}</div>`}).join('')||'<div class="faint" style="padding:10px 0">Ajoute des exercices.</div>';
   };
   openModal(`<h3>${isNew?'Nouvelle séance':'Modifier la séance'}</h3><input id="reN" placeholder="Nom (ex. Push lourd)" value="${esc(w.name)}">
@@ -8665,7 +8670,7 @@ function editRoutine(r,wk,studio=false){
   sh=>{draw(sh);
     sortable($('#reItems',sh),(a,b)=>{moveItem(w.items,a,b);draw(sh)});
     $('#reN',sh).oninput=e=>w.name=e.target.value;
-    $('#reItems',sh).oninput=e=>{const f=e.target.dataset.f;if(!f)return;const i=+e.target.closest('[data-i]').dataset.i;if(f==='day'){w.items.forEach(x=>x.day=+e.target.value);sh.querySelectorAll('select[data-f=day]').forEach(x=>x.value=e.target.value);return}if(f==='tip'||f==='film')return w.items[i][f]=f==='tip'?e.target.value:e.target.checked;const v=parseInt(e.target.value);if(!isNaN(v))w.items[i][f]=v};
+    $('#reItems',sh).oninput=e=>{const f=e.target.dataset.f;if(!f)return void(studio&&input98(e,w,()=>draw(sh)));const i=+e.target.closest('[data-i]').dataset.i;if(f==='day'){w.items.forEach(x=>x.day=+e.target.value);sh.querySelectorAll('select[data-f=day]').forEach(x=>x.value=e.target.value);return}if(f==='tip'||f==='film')return w.items[i][f]=f==='tip'?e.target.value:e.target.checked;const v=parseInt(e.target.value);if(!isNaN(v))w.items[i][f]=v};
     $('#reItems',sh).onclick=e=>{const x=e.target.closest('[data-rm]'),lk=e.target.closest('[data-link]');
       if(lk){const i=+lk.dataset.link,a=w.items[i],b=w.items[i+1];if(a.group&&b.group===a.group){b.group=null;if(!w.items.some((q,k)=>k!==i&&q.group===a.group))a.group=null}else{const g=a.group||b.group||'g'+uid();a.group=g;b.group=g}draw(sh);return}
       if(x){w.items.splice(+x.dataset.rm,1);draw(sh)}};
@@ -8673,7 +8678,7 @@ function editRoutine(r,wk,studio=false){
     $('#reCancel',sh).onclick=closeModal;
     $('#reSave',sh).onclick=()=>{if(!w.name.trim())w.name='Séance';
       w.items.forEach(it=>{it.sets=Math.max(1,Math.min(10,it.sets||3));it.min=Math.max(1,it.min||1);it.max=Math.max(it.min,it.max||it.min);it.rest=Math.max(0,it.rest||0)});
-      if(studio){if(w.items.some(i=>!LIB.some(x=>x.id===i.exId)))return toast('Utilise les exercices de la bibliothèque commune');return update51(w,false)}const i=S.routines.findIndex(x=>x.id===w.id);if(i>=0)S.routines[i]=w;else S.routines.push(w);Store.saveMeta();closeModal();render();toast('Séance enregistrée')};
+      if(studio){if(w.items.some(i=>!LIB.some(x=>x.id===i.exId)))return toast('Utilise les exercices de la bibliothèque commune');const bad=check98(w);if(bad)return toast(bad,4500);w.items.forEach(x=>{delete x._v98});return update51(w,false)}const i=S.routines.findIndex(x=>x.id===w.id);if(i>=0)S.routines[i]=w;else S.routines.push(w);Store.saveMeta();closeModal();render();toast('Séance enregistrée')};
     const del=$('#reDel',sh);if(del)del.onclick=async()=>{if(await ask(`Supprimer « ${w.name} » ?`,'Supprimer',true)){if(studio)return update51(w,true);S.routines=S.routines.filter(x=>x.id!==w.id);Store.saveMeta();render()}};
   });
 }
@@ -8682,7 +8687,7 @@ function newExEntry(exId,sets,min,max,rest,group){const ex=getEx(exId),[a,b]=def
   return {uid:uid(),exId,group:group||null,min:min||a,max:max||b,rest:rest!=null?rest:(ex.iso?75:S.settings.rest),sets:Array.from({length:sets||3},()=>({kg:null,reps:null,rpe:null,warm:false,drop:false,done:false}))}}
 function startWorkout(name,exs,routineId){
   {const rr=routineId&&S.routines.find(x=>x.id===routineId);if(rr)exs.forEach((e,k)=>{const it=rr.items[k];if(it&&it.exId===e.exId&&it.goal)e.goal=it.goal})}
-  exs=applyPullProg(exs,routineId).map(e=>prescribe40(e,routineId));
+  exs=applyPullProg(apply98(exs,S.routines.find(x=>x.id===routineId)),routineId).map(e=>prescribe40(e,routineId));
   S.active={id:uid(),start:Date.now(),name,routineId:routineId||null,exercises:exs,cur:0};Store.saveActive();openWorkout(true);
 }
 let recCache={};
@@ -10662,11 +10667,12 @@ function lastTxt(sets){const w=(sets||[]).filter(x=>!x.warm&&!x.drop&&x.kg!=null
  if(kg.size===1&&rp.size===1)return `${w.length} × ${w[0].reps} à ${w97(w[0].kg)}`;if(kg.size===1)return `${w.map(x=>x.reps).join(' · ')} reps à ${w97(w[0].kg)}`;return w.map(x=>`${kgf97(x.kg)}×${x.reps}`).join(' · ')}
 window.hint62=(e,r)=>{
  const item=S.routines.find(x=>x.id===S.active?.routineId)?.items.find(x=>x.exId===e.exId);
- const g=item&&typeof guidance52==='function'?guidance52(item):'';
+ const g=item?guide98(item,S.routines.find(x=>x.id===S.active?.routineId)):'';
  const T=timed96(e.exId),timed=T&&(!r?.last||T.last.date>r.last.date),last=timed?T.last.sets.map(x=>secs96(x.t)).join(' · '):r&&r.last?lastTxt(r.last.sets):'',when=timed?fshort(T.last.date):r&&r.last&&r.last.date?fshort(r.last.date):'';
  const my=(S.settings.myObj62||{})[e.exId];
  let h='';
- if(g)h+=`<div class="co62 in62 wk62"><div class="t62">${tagC('Coach')}</div><b class="big62">${esc(g)}</b></div>`;
+ if(g)h+=`<div class="co62 in62 wk62"><div class="t62">${tagC('Coach')}</div><b class="big62">${g}</b></div>`;
+ if(item)h+=video98(item);
  h+=`<div class="last62 wk62l">${ic('history',16)}<span>${last?'Dernière fois'+(when?' · '+when:''):'Première fois sur cet exercice'}</span><b>${last||'—'}</b></div>`;
  if(my)h+=`<div class="me62 in62 wk62"><div class="t62">${tagM()}<button class="lk62b" onclick="event.stopPropagation();myobj62('${e.exId}')">Modifier</button></div><b class="big62">${my.sets} × ${my.reps} à ${w97(my.kg)}</b></div>`;
  else h+=`<div class="wk62p"><button class="more40 dash62" onclick="event.stopPropagation();myobj62('${e.exId}')">${ic('plus',16)}Fixer mon objectif</button></div>`;
@@ -10847,7 +10853,7 @@ async function adCheck94(){
  try{const before=ad94()?.on,on=(await rest77('coach_ads77?coach=eq.'+serv70.id+'&select=coach')).length>0;adKeep94(on);if(before!==on){const el=document.getElementById('ad94');if(el)el.textContent=adState94()}}catch{}
 }
 const adState94=()=>{const a=ad94();return a?(a.on?'En ligne':'Brouillon privé'):navigator.onLine?'Statut en cours de vérification':'Statut indisponible hors connexion'}
-const REQ=()=>[];
+const REQ=()=>(data50?.leads||[]).map(x=>({...x,st:'new'}));
 
 let expanded63=false, ids63=[],visible63=[],seen63=new Set(),key63=''
 function keys63(all,L){
@@ -10961,7 +10967,7 @@ function coachProfile62(box){const c=CP(),R=REQ(),nw=R.filter(r=>r.st=='new'),do
  +`<h2>Présentation</h2>`+box(`<textarea class="cp62x" rows="4" placeholder="Ton parcours, ta méthode, ce que tu proposes…" onchange="cpSet62('bio',this.value)">${esc(c.bio||'')}</textarea>`)
  +`<h2>Spécialités</h2><div class="cp62w">${SPEC.map(v=>chip('spec',v)).join('')}</div>`
  +`<h2>Langues</h2><div class="cp62w">${['Français','English','Español','العربية','Português'].map(v=>chip('langs',v)).join('')}</div>`
- +`<h2>Diplômes et certifications</h2>`+box((c.dipl.map((d,i)=>`<div class="cp62r"><span class="grow"><b>${esc(d)}</b><small>Justificatif à envoyer pour vérification</small></span><button class="lnk62 dg" onclick="cpDel62('dipl',${i})">Retirer</button></div>`).join('')||'<p class="cp62n">Aucun diplôme ajouté.</p>')+`<button class="lnk62" onclick="cpAdd62('dipl')">${ic('plus',15)}Ajouter un diplôme</button>`)
+ +`<h2>Diplômes et certifications</h2>`+box((c.dipl.map((d,i)=>`<div class="cp62r"><span class="grow"><b>${esc(d)}</b><small>${data50?.diploma?.state==='verified'?'Vérifié':'Déclaré'}</small></span><button class="lnk62 dg" onclick="cpDel62('dipl',${i})">Retirer</button></div>`).join('')||'<p class="cp62n">Aucun diplôme ajouté.</p>')+`<button class="lnk62" onclick="cpAdd62('dipl')">${ic('plus',15)}Ajouter un diplôme</button>`+diploma98())
  +`<h2>Formules et prix</h2>`+box(c.offers.map((o,i)=>`<div class="cp62o"><input value="${esc(o.t)}" placeholder="Formule" onchange="cpOffer62(${i},'t',this.value)"><input value="${esc(o.p)}" placeholder="Prix" onchange="cpOffer62(${i},'p',this.value)" class="pr"><button aria-label="Supprimer" onclick="cpDel62('offers',${i})">${ic('close',16)}</button></div>`).join('')+`<button class="lnk62" onclick="cpAdd62('offers')">${ic('plus',15)}Ajouter une formule</button>`)
  +`<h2>Contact et réseaux</h2>`+box(fld('Instagram','insta','@moncompte')+fld('Site web','site','https://…','url'))
  +`<button class="lnk62 big" onclick="cpPreview62()">${ic('eye',16)}Voir mon annonce</button><p class="cp62n">Enregistre tes modifications puis publie ton annonce en haut de page.</p>`}
@@ -11015,6 +11021,7 @@ const site94=v=>{v=String(v||'').trim();return v&&!/^https?:\/\//i.test(v)?'http
 const adText94=c=>[[c.city,c.city&&c.radius?'rayon '+c.radius:''].filter(Boolean).join(' · '),c.online?'Suivi en ligne':'',c.langs?.length?'Langues : '+c.langs.join(' · '):'',c.spec.join(' · '),c.bio,c.dipl?.length?'Diplômes déclarés, non vérifiés : '+c.dipl.join(' · '):'',...c.offers.filter(o=>o.t||o.p).map(o=>[o.t,o.p].filter(Boolean).join(' · ')),insta94(c.insta)?'Instagram : @'+insta94(c.insta):'',site94(c.site)?'Site web : '+site94(c.site):''].map(x=>String(x||'').trim()).filter(Boolean).join('\n')
 /* Affichage côté athlète : texte protégé, seuls Instagram et le site deviennent touchables. */
 const adHtml94=t=>esc(t).split('\n').map(l=>{let m;if(m=l.match(/^Instagram : @([\w.]{1,30})$/))return 'Instagram : <a href="https://www.instagram.com/'+m[1]+'/" target="_blank" rel="noopener nofollow">@'+m[1]+'</a>';if(m=l.match(/^Site web : (https?:\/\/[^\s"'<>]{4,200})$/))return 'Site web : <a href="'+m[1]+'" target="_blank" rel="noopener nofollow">'+m[1].replace(/^https?:\/\//,'').replace(/\/$/,'')+'</a>';return l}).join('\n')
+window.adHtml94=adHtml94;
 window.publish77=async remove=>{
  const c=CP(),title=c.name.trim(),details=adText94(c);
  if(!remove){
@@ -11025,7 +11032,7 @@ window.publish77=async remove=>{
   if(details.length>1600)return toast('Ton annonce dépasse de '+(details.length-1600)+' caractères. Raccourcis ta présentation.',5000)
  }
  if(!confirm(remove?'Retirer cette annonce et supprimer les demandes associées ?':'Publier auprès des membres REPUSH ?\n\n'+title+'\n'+details))return;
- try{await rest77('coach_ads77'+(remove?'?coach=eq.'+serv70.id:'?on_conflict=coach'),remove?null:{coach:serv70.id,title,details},remove?'DELETE':'POST');adKeep94(!remove);market77('publish')}catch{toast('Publication impossible')}
+ try{await rest77('coach_ads77'+(remove?'?coach=eq.'+serv70.id:'?on_conflict=coach'),remove?null:{coach:serv70.id,title,details},remove?'DELETE':'POST');adKeep94(!remove);if(!remove)await adfacts98();market77('publish')}catch{toast('Publication impossible')}
 };
 window.ask77=async(coach,remove)=>{
  const nickname=remove?'':prompt('Quel prénom ou pseudo transmettre au coach ?')?.trim();
@@ -11663,7 +11670,7 @@ window.erase84=()=>{
 function past84(){
  const l=data50?.past||[];if(!l.length||pro50())return ''
  const day=t=>t?new Date(t).toLocaleDateString('fr'):'—'
- return '<h2>Suivis terminés</h2>'+l.map(a=>`<details class="glass49 past84"><summary><b>${esc(a.coach)}</b><small>${day(a.joined)} – ${day(a.ended)}</small></summary>
+ return '<h2>Suivis terminés</h2>'+l.map(a=>`<details class="glass49 past84"><summary><b>${esc(a.coach)}</b><small>${day(a.joined)} – ${day(a.ended)}</small></summary>${a.canReview?`<button type="button" class="action49" onclick="rate98('${a.id}')">${a.review?'Modifier mon avis':'Donner un avis'}</button>`:''}
  ${a.assignment?'<h3>'+esc(a.assignment.name)+'</h3>'+a.assignment.routines.map(r=>'<p><b>'+esc(r.name)+'</b><br>'+r.items.map(i=>esc(getEx(i.exId).n)+' · '+i.sets+' × '+i.min+'–'+i.max).join('<br>')+'</p>').join(''):''}
  ${a.food?.msg?'<h3>Dernière diète</h3><p style="white-space:pre-line">'+esc(a.food.msg)+'</p>':''}
  ${a.feedback?.length?'<h3>Bilans</h3>'+a.feedback.map(m=>'<p><small>'+(m.by==='coach'?esc(a.coach):'Moi')+' · '+day(m.time)+'</small><br>'+esc(/^Semaine du /.test(m.msg)?txt97(m.msg):m.msg)+'</p>').join(''):''}
@@ -11713,6 +11720,7 @@ if(window.STORE84){
   if(a?.days?.length&&a.time)list.push({id:'workout',time:a.time,days:a.days,title:'REPUSH',text:title47(a)})
   slots89(d).forEach((time,n)=>list.push({id:'water'+n,time,title:'Hydratation',text:'Pense à boire un verre d’eau'}))
   if(d.bed)list.push({id:'sleep',time:d.bed,title:'Coucher',text:'C’est l’heure de préparer ton coucher'})
+  const rp=window.remind98?.();if(rp)list.push(rp)
   const key=JSON.stringify(list);if(key!==planned){planned=key;app84('remind',{list})}}
  tick47=async()=>{};tick77=()=>{}
  const _cache84=cacheLocal;cacheLocal=function(){const r=_cache84.apply(this,arguments);try{plan()}catch{}return r}
@@ -12271,4 +12279,227 @@ html[data-skin] body #app#app :is(.tools97 .row63,.ph97){display:flex;align-item
 #app#app .h2-day span,#app#app em.pr{font-size:11px!important}
 #app#app .row97>b{white-space:nowrap}#app#app .row97 span{text-align:left}
 #app#app .tools97 .btn{margin-top:14px;text-decoration:none}#app#app .tools97 p,#app#app .mus97+p{color:var(--tx)!important}
+</style><script id="js98">
+/* REPUSH V97 · Espace coach : partage choisi par l'athlète, progression lisible, programme détaillé, bilans, paiements notés, annuaire, invitations. */
+(()=>{
+const DAY98=864e5,t=t43,$q=(s,r=document)=>r.querySelector(s)
+const nb=(n,d=0)=>Number(n).toLocaleString(locale29,{maximumFractionDigits:d}),dm=x=>new Date(x).toLocaleDateString(locale29,{day:'numeric',month:'short'})
+const btn=(l,a,c='')=>`<button type="button" class="action49 ${c}" onclick="${a}">${l}</button>`
+const isPro=()=>pro50()
+/* ================= ATHLÈTE ================= */
+/* Suivi en cours, gardé sur l'appareil pour envoyer les séances même hors ligne. */
+const link98=()=>{try{return JSON.parse(storage52.getItem('link98')||'null')}catch{return null}}
+const _inbox=inbox75
+inbox75=function(a){
+ storage52.setItem('link98',JSON.stringify(a&&a.linked?{id:a.id,share:!!a.share,shares:a.shares||{},report:a.report||null,week:a.week||'',coach:a.coach}:null))
+ _inbox.apply(this,arguments)
+ const l=link98();if(l?.report&&due98(l)){items75.push({time:dueAt98(l),page:'feedback',title:t('Bilan à envoyer','Report to send'),detail:t('Ton coach attend le bilan de la semaine','Your coach expects this week’s report')});items75.sort((x,y)=>y.time-x.time);badge75()}
+ facts98()
+}
+const due98=l=>l.week!==week51()&&today47()>=(l.report?.day??6)
+const dueAt98=l=>{const d=new Date();d.setDate(d.getDate()-(today47()-(l.report?.day??6)));d.setHours(9,0,0,0);return Math.min(+d,Date.now())}
+/* Rappel Android du bilan, le jour choisi par le coach. */
+window.remind98=()=>{const l=link98();return l?.report?.remind?{id:'report',time:'18:00',days:[l.report.day],title:t('Bilan de la semaine','Weekly report'),text:t('Ton coach attend ton bilan','Your coach is waiting for your report')}:null}
+const pack98=s=>({session:s.id,name:(s.name||'Séance').slice(0,100),time:s.date,data:{dur:s.duration||0,ex:s.exercises.filter(e=>getEx(e.exId)?.k!=='cardio').map(e=>{const ex=getEx(e.exId),sets=e.sets.filter(x=>!x.warm&&x.done!==false&&(x.timed?x.t>0:x.reps>0));return {id:e.exId,n:dn(ex.n).slice(0,90),...(ex.k==='bw'?{bw:1}:{}),note:(S.notes||{})[e.exId]||'',best:Math.max(0,...sets.filter(x=>!x.drop).map(x=>e1x(x,ex))),sets:sets.map(x=>({k:x.kg||0,...(x.timed?{t:x.t}:{r:x.reps}),...(x.rpe?{rpe:x.rpe}:{}),...(x.drop?{y:'drop'}:x.fail?{y:'fail'}:x.rp?{y:'rp'}:{})}))}}).filter(e=>e.sets.length)}})
+const mine98=(s,l)=>S.routines.find(r=>r.id===s.routineId)?.source52?.id===l.id
+function send98(s){const l=link98();if(canCoach52||!l?.share||!s||isClass(s)||!s.exercises||s.date<Date.now()-90*DAY98)return
+ const own=mine98(s,l);if(!own&&!l.shares.free)return
+ const q=pack98(s);if(q.data.ex.length)queue52({op:'session',id:l.id,free:!own,...q})}
+const _save=Store.saveSession;Store.saveSession=function(s){const r=_save.apply(this,arguments);try{send98(s)}catch{}return r}
+/* Mensurations et objectifs : envoyés seulement quand ils changent. */
+function facts98(){const l=link98();if(canCoach52||!l?.share||!(l.shares.body||l.shares.goals))return
+ const o=S.settings.obj62||{},q={body:l.shares.body?[...S.body].sort((a,b)=>a.t-b.t).slice(-120):null,goals:l.shares.goals?{week:+S.settings.goal||null,sleep:o.sleep,water:o.water,steps:o.steps,kcal:o.kcal,lifts:Object.entries(S.settings.myObj62||{}).map(([id,x])=>({id,n:dn(getEx(id).n),sets:x.sets,reps:x.reps,kg:x.kg}))}:null}
+ const h=JSON.stringify(q);if(storage52.getItem('facts98')===h)return;storage52.setItem('facts98',h);queue52({op:'facts',id:l.id,...q})}
+setInterval(()=>{if(!document.hidden)facts98()},60000)
+const CAT=[['effort','RPE',t('Effort noté sur chaque série','Effort logged on each set')],['notes',t('Notes d’exercice','Exercise notes'),t('Tes réglages et remarques','Your settings and remarks')],['body',t('Mensurations','Measurements'),t('Poids et tours, sans photo','Weight and girths, no photo')],['goals',t('Objectifs','Goals'),t('Séances, sommeil, calories, charges','Workouts, sleep, calories, loads')],['free',t('Séances libres','Free workouts'),t('Celles qui ne viennent pas de ton coach','Those not from your coach')]]
+window.privacy98=a=>`<section class="glass49"><b>${t('Séances du programme','Programme workouts')} · ${a.share?t('partagées','shared'):t('non partagées','not shared')}</b><p>${t('Ton coach reçoit les séances qu’il t’a données. Si tu arrêtes, tout ce qui a été partagé est effacé de sa fiche.','Your coach receives the workouts they gave you. If you stop, everything shared is erased from their side.')}</p>${btn(a.share?t('Arrêter le partage','Stop sharing'):t('Autoriser le partage','Allow sharing'),`share98(${!a.share})`)}</section>
+ ${a.share?`<section class="glass49 cat98"><b>${t('Partager aussi','Also share')}</b>${CAT.map(([k,n,d])=>`<label><span>${n}<small>${d}</small></span><input type="checkbox" ${a.shares?.[k]?'checked':''} onchange="cat98('${k}',this.checked)"><i></i></label>`).join('')}<p>${t('Chaque choix se retire à tout moment : les données concernées sont alors effacées du serveur. Tes photos et ta sauvegarde ne sont jamais partagées.','Each choice can be withdrawn at any time: the data is then erased from the server. Your photos and backup are never shared.')}</p></section>
+ <section class="glass49"><b>${t('Suivi en direct','Live follow-up')} · ${prefs52().live===a.id?t('activé','on'):t('coupé','off')}</b><p>${t('Ton coach voit que tu es en séance.','Your coach sees you are training.')}</p>${btn(prefs52().live===a.id?t('Couper','Turn off'):t('Activer','Turn on'),`pref52({live:${prefs52().live===a.id?'null':'id50'},share:id50});render()`)}</section>`:''}`
+window.share98=async on=>{if(!on&&!await ask(t('Arrêter le partage ? Séances, mesures et notes partagées sont effacées de la fiche du coach.','Stop sharing? Shared workouts, measurements and notes are erased from the coach’s side.'),t('Arrêter','Stop'),true))return;storage52.removeItem('facts98');run50({op:'consent',id:id50,share:on})}
+window.cat98=async(k,on)=>{const a=data50.rows[0],s={...a.shares,[k]:on};storage52.removeItem('facts98');await run50({op:'shares',id:a.id,...s});if(k==='free'&&on&&data50.rows[0]?.shares?.free)past98()}
+async function past98(){const l=link98(),list=S.sessions.filter(s=>!isClass(s)&&s.exercises&&s.date>Date.now()-90*DAY98&&!mine98(s,l)).map(pack98).filter(x=>x.data.ex.length);if(!list.length)return
+ if(!await ask(t('Envoyer aussi tes '+list.length+' séances des 3 derniers mois ? Ton coach verra tes courbes tout de suite.','Also send your '+list.length+' workouts from the last 3 months? Your coach will see your charts right away.'),t('Envoyer','Send')))return
+ for(let i=0;i<list.length;i+=40)queue52({op:'sessions',id:l.id,list:list.slice(i,i+40)});toast(t('Séances en cours d’envoi','Sending workouts'))}
+/* ---------- bilan de la semaine : questions du coach ---------- */
+const DEF98=[{q:'Séances réalisées',k:'number'},{q:'Fatigue /10',k:'note'},{q:'Motivation /10',k:'note'},{q:'Sommeil moyen (h)',k:'number'},{q:'Poids (kg)',k:'number'},{q:'Ressenti, stress et alimentation',k:'text'}]
+window.form98=a=>{const Q=a.report?.questions;if(!Q)return '';const s=stats75(),pre=x=>x.k!=='number'?'':/séance/i.test(x.q)?s.count:/sommeil/i.test(x.q)?s.sleep:/poids/i.test(x.q)?n97(s.w):''
+ return `<section class="glass49"><form oninput="this.dataset.dirty=1" onsubmit="weekly98(event)"><h2>${t('Bilan du ','Report for ')}${week51()}</h2>${Q.map((x,i)=>`<label>${esc(unit97(x.q))}${x.k==='text'?`<textarea name="a${i}" maxlength="700" rows="3"></textarea>`:x.k==='yes'?`<select name="a${i}"><option value="">—</option><option>Oui</option><option>Non</option></select>`:`<input name="a${i}" type="number" inputmode="decimal" step="any" ${x.k==='note'?'min="0" max="10" placeholder="0 à 10"':'min="0"'} value="${pre(x)}">`}</label>`).join('')}<button class="action49">${t('Envoyer le bilan','Send report')}</button></form></section>`}
+window.weekly98=e=>{e.preventDefault();const a=data50.rows[0],d=new FormData(e.target),L=a.report.questions.map((x,i)=>{let v=String(d.get('a'+i)||'').trim();if(v&&/\(kg\)/.test(x.q))v=fmt(Math.round(kg97(parseFloat(v))*10)/10);return x.q+' · '+(v||'—')});if(L.every(x=>x.endsWith('· —')))return toast(t('Réponds à une question au moins','Answer at least one question'));run50({op:'weekly',id:a.id,msg:'Semaine du '+week51()+'\n'+L.join('\n')})}
+/* ---------- avis ---------- */
+const stars=n=>'<span class="star98" aria-label="'+nb(n,1)+' sur 5">'+[1,2,3,4,5].map(i=>`<i class="${n>=i-.25?'on':n>=i-.75?'half':''}">★</i>`).join('')+'</span>'
+window.rate98=id=>{const a=[...(data50?.rows||[]),...(data50?.past||[])].find(x=>x.id===id);if(!a)return;let n=a.review?.stars||0
+ openModal(`<div class="sh62"><h2>${t('Mon avis sur ','My review of ')}${esc(a.coach)}</h2><div class="pick98" role="radiogroup" aria-label="${t('Note','Rating')}">${[1,2,3,4,5].map(i=>`<button type="button" role="radio" aria-label="${i} sur 5" data-n="${i}">★</button>`).join('')}</div><textarea id="rv98" rows="4" maxlength="600" placeholder="${t('Ce qui t’a aidé, ce qui pourrait être mieux','What helped, what could be better')}">${esc(a.review?.body||'')}</textarea><p class="cx-help">${t('Publié sans ton nom dans l’annuaire. Seuls les athlètes réellement suivis au moins 7 jours peuvent donner un avis.','Published without your name. Only athletes coached for at least 7 days can review.')}</p><button class="btn pri block" id="ok98">${t('Publier','Publish')}</button>${a.review?`<button class="more40" id="no98">${t('Retirer mon avis','Remove my review')}</button>`:''}</div>`,sh=>{const draw=()=>sh.querySelectorAll('[data-n]').forEach(b=>{b.classList.toggle('on',+b.dataset.n<=n);b.setAttribute('aria-checked',+b.dataset.n===n)});draw();$q('.pick98',sh).onclick=e=>{const b=e.target.closest('[data-n]');if(b){n=+b.dataset.n;draw()}}
+  $q('#ok98',sh).onclick=()=>{if(!n)return toast(t('Choisis une note','Choose a rating'));const body=$q('#rv98',sh).value;closeModal();run50({op:'rate',id,stars:n,body})};const r=$q('#no98',sh);if(r)r.onclick=()=>{closeModal();run50({op:'unreview',id})}})}
+/* ---------- annuaire : filtres, badge, avis ---------- */
+let D98=null,F98={q:'',spec:'',lang:'',max:'',online:false}
+const _market=market77
+window.market77=async mode=>{if(mode==='publish')return _market(mode);const el=document.getElementById('market77');if(!el)return
+ if(mode==='coach'){el.innerHTML=leads98();return}
+ try{const r=await access72({op:'directory'});if(!el.isConnected)return;D98=r.directory||[];dir98(el,mode)}catch(e){if(el.isConnected)el.textContent='Chargement impossible. Vérifie ta connexion puis actualise.'}}
+function dir98(el,mode){
+ const hid=JSON.parse(localStorage.getItem(scope52+'hide87')||'[]'),L=D98.filter(a=>a.coach!==serv70.id&&!hid.includes(a.coach)&&(mode!=='mine'||a.lead)),uniq=k=>[...new Set(L.flatMap(a=>a[k]))].sort((a,b)=>a.localeCompare(b,'fr'))
+ const opt=(l,cur,all)=>`<option value="">${all}</option>`+l.map(x=>`<option ${x===cur?'selected':''}>${esc(x)}</option>`).join('')
+ el.innerHTML=(mode==='mine'||!L.length?'':`<div class="filt98"><input type="search" placeholder="Ville ou nom" aria-label="Ville ou nom" value="${esc(F98.q)}" data-f98="q"><select aria-label="Spécialité" data-f98="spec">${opt(uniq('specs'),F98.spec,'Spécialité')}</select><select aria-label="Langue" data-f98="lang">${opt(uniq('langs'),F98.lang,'Langue')}</select><select aria-label="Prix maximum" data-f98="max"><option value="">Prix</option>${[30,50,80,120,200].map(n=>`<option value="${n}" ${+F98.max===n?'selected':''}>${n} € max</option>`).join('')}</select><button type="button" data-on98 aria-pressed="${F98.online}">En ligne</button></div>`)+'<div id="list98"></div>'
+ const draw=()=>{const q=F98.q.trim().toLowerCase(),R=L.filter(a=>mode==='mine'||(!q||(a.title+' '+a.city).toLowerCase().includes(q))&&(!F98.spec||a.specs.includes(F98.spec))&&(!F98.lang||a.langs.includes(F98.lang))&&(!F98.max||a.price!=null&&a.price<=+F98.max)&&(!F98.online||a.online)).sort((a,b)=>(b.verified-a.verified)||(b.stars||0)-(a.stars||0));$q('#list98',el).innerHTML=R.map(card98).join('')||`<p class="none98">${mode==='mine'?'Aucune demande en cours.':L.length?'Aucun coach ne correspond à ces filtres.':'Aucune annonce publiée pour le moment.'}</p>`}
+ draw();el.oninput=el.onchange=e=>{const k=e.target.dataset?.f98;if(k){F98[k]=e.target.value;draw()}}
+ el.onclick=e=>{const b=e.target.closest('[data-on98]');if(b){F98.online=!F98.online;b.setAttribute('aria-pressed',F98.online);draw()}}
+}
+const cid=v=>String(v).replace(/[^a-f0-9-]/gi,'')
+function card98(a){const r=a.lead,id=cid(a.coach),where=[a.city,a.online?'En ligne':''].filter(Boolean).join(' · ')
+ return `<section class="card40 mk77 ad98"><div class="top98">${a.photo&&/^data:image\//.test(a.photo)?`<img src="${esc(a.photo)}" alt="">`:`<i>${esc(a.title[0]||'?').toUpperCase()}</i>`}<div><h2>${esc(a.title)}</h2>${where?`<small>${esc(where)}</small>`:''}</div></div>
+ <div class="tags98">${a.verified?`<b class="ok98">${ic('shield',14)}Diplôme vérifié</b>`:''}${a.count?`<b>${stars(a.stars)} ${nb(a.stars,1)} · ${a.count} avis</b>`:'<b>Pas encore d’avis</b>'}${a.price!=null?`<b>Dès ${nb(a.price)} €</b>`:''}</div>
+ ${a.specs.length?`<p class="spec98">${esc(a.specs.join(' · '))}</p>`:''}<details><summary>Voir l’annonce</summary><p style="white-space:pre-line">${adHtml94(a.details)}</p></details>
+ ${a.reviews.length?`<details><summary>Lire les avis</summary>${a.reviews.map(v=>`<div class="rev98">${stars(v.stars)}<small>${dm(v.t)}${v.mine?' · mon avis':''}</small>${v.body?`<p>${esc(v.body)}</p>`:''}${v.mine?'':`<button type="button" class="lnk62" onclick="flag98('${cid(v.id)}')">Signaler</button>`}</div>`).join('')}<p class="cx-help">Avis d’athlètes suivis au moins 7 jours dans REPUSH.</p></details>`:''}
+ ${r?`<p>${!r.reply?'Demande envoyée':r.reply==='non'?'Demande déclinée':'Invitation reçue'}</p>${r.reply&&r.reply!=='non'?`<a class="btn pri mk77" href="./app.html?join=${encodeURIComponent(r.reply)}#mycoach">Voir l’invitation</a>`:''}<button class="btn mk77" onclick="ask77('${id}',true)">Retirer la demande</button>`:`<button class="btn pri mk77" onclick="ask77('${id}',false)">Demander un suivi</button>`}
+ <div class="foot98"><button type="button" class="lnk62" onclick="report87('annonce','${id}')">Signaler</button><button type="button" class="lnk62" onclick="hide87('${id}')">Masquer</button></div></section>`}
+window.flag98=id=>openModal(`<div class="sh62"><h2>Signaler cet avis</h2><textarea id="fl98" rows="3" maxlength="300" placeholder="Explique le problème"></textarea><button class="btn pri block" id="ok98">Envoyer</button></div>`,sh=>{$q('#ok98',sh).onclick=async()=>{const reason=$q('#fl98',sh).value.trim();if(!reason)return toast('Explique le problème');try{await access72({op:'flag',review:id,reason});closeModal();toast('Signalement transmis')}catch(e){toast(e.message)}}})
+/* ---------- consignes chiffrées du programme ---------- */
+/* Semaine en cours : comptée depuis l'intégration du programme ; la dernière semaine reste ensuite. */
+window.eff98=(it,r)=>{const w=it.weeks?.length?Math.min(it.weeks.length-1,Math.max(0,Math.floor((Date.now()-(r?.start98||Date.now()))/(7*DAY98)))):-1;return {...it,...(w>=0?it.weeks[w]:{}),wk98:w}}
+const goalTxt=(x,sets=true)=>[sets?x.sets+' × '+(x.min===x.max?x.min:x.min+'–'+x.max):'',x.load!=null?w97(x.load):'',x.rpe?'RPE '+fmt(x.rpe):'',x.tempo?'tempo '+x.tempo:''].filter(Boolean).join(' · ')
+window.guide98=(it,r)=>{const x=eff98(it,r),has=it.weeks?.length||x.load!=null||x.rpe||x.tempo;return [x.wk98>=0?t('Semaine ','Week ')+(x.wk98+1)+' / '+it.weeks.length:'',has?goalTxt(x):'',it.tip?txt97(it.tip):''].filter(Boolean).map(esc).join(' · ')}
+window.video98=it=>/^[A-Za-z0-9_-]{11}$/.test(it?.video||'')?`<a class="vid98" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${it.video}" onclick="event.stopPropagation()">${ic('play',16)}${t('Voir la vidéo','Watch video')}</a>`:''
+window.more98=i=>{const o=[i.load!=null?w97(i.load):'',i.rpe?'RPE '+fmt(i.rpe):'',i.tempo?'tempo '+i.tempo:'',i.weeks?.length?i.weeks.length+' semaines':'',i.video?'vidéo':''].filter(Boolean);return o.join(' · ')}
+/* Au démarrage : séries, répétitions et charge de la semaine en cours. */
+window.apply98=(exs,r)=>{if(!r)return exs;exs.forEach((e,k)=>{const it=r.items[k];if(!it||it.exId!==e.exId||e.prog||e.load40)return;const x=eff98(it,r);if(x.wk98<0&&x.load==null&&!x.rpe&&!x.tempo)return
+ e.min=x.min;e.max=x.max;while(e.sets.length<x.sets)e.sets.push({kg:null,reps:null,rpe:null,warm:false,drop:false,done:false});if(e.sets.length>x.sets&&e.sets.every(s=>!s.done))e.sets.length=x.sets
+ e.goal98={...(x.load!=null?{load:x.load}:{}),...(x.rpe?{rpe:x.rpe}:{}),...(x.tempo?{tempo:x.tempo}:{})}});return exs}
+/* ================= COACH ================= */
+const yt98=v=>{v=String(v||'').trim();if(!v)return '';const m=v.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([A-Za-z0-9_-]{11})/)||v.match(/^([A-Za-z0-9_-]{11})$/);return m?m[1]:null}
+const open98=new Set()
+window.edit98=(it,i)=>{const W=it.weeks||[],f=(k,l,v,m='decimal')=>`<label>${l}<input data-g98="${k}" inputmode="${m}" value="${v}"></label>`
+ return `<details class="more98" data-d98="${i}" ${open98.has(i)?'open':''}><summary><span>Charge, RPE, tempo, vidéo, semaines</span><small>${esc(more98(it))}</small></summary><div class="g98">${f('load','Charge ('+U97()+')',it.load!=null?kgf97(it.load):'')}${f('rpe','RPE',it.rpe?fmt(it.rpe):'')}${f('tempo','Tempo',it.tempo||'','text').replace('<input','<input placeholder="31X1" maxlength="7"')}</div>
+ <label class="vl98">Vidéo YouTube<input data-g98="video" inputmode="url" placeholder="https://youtu.be/…" value="${it.video?'https://youtu.be/'+it.video:esc(it._v98||'')}"></label>
+ <label class="vl98">Semaines évolutives<select data-n98>${[0,2,3,4,5,6,8,10,12].concat(W.length).filter((n,k,a)=>a.indexOf(n)===k).sort((a,b)=>a-b).map(n=>`<option value="${n}" ${n===W.length?'selected':''}>${n?n+' semaines':'Non'}</option>`).join('')}</select></label>
+ ${W.length?`<div class="w98"><span></span><span>Séries</span><span>Min</span><span>Max</span><span>${U97()}</span><span>RPE</span>${W.map((w,j)=>`<b>S${j+1}</b>`+[['sets',it.sets],['min',it.min],['max',it.max],['load',it.load!=null?kgf97(it.load):''],['rpe',it.rpe?fmt(it.rpe):'']].map(([k,p])=>`<input inputmode="${k==='load'||k==='rpe'?'decimal':'numeric'}" aria-label="Semaine ${j+1}, ${k}" data-w98="${j}" data-k98="${k}" placeholder="${p??''}" value="${w[k]==null?'':k==='load'?kgf97(w[k]):fmt(w[k])}">`).join('')).join('')}</div><small>Une case vide garde la valeur de base. Après la dernière semaine, ses valeurs restent.</small>`:''}</details>`}
+window.input98=(e,w,redraw)=>{const el=e.target,box=el.closest('[data-i]');if(!box)return false;const i=+box.dataset.i,it=w.items[i],n=pnum(el.value)
+ const set=(o,k,v)=>{if(v==null)delete o[k];else o[k]=v}
+ if(el.dataset.g98){const k=el.dataset.g98;if(k==='load')set(it,k,n==null?null:kg97(n));else if(k==='rpe')set(it,k,n);else if(k==='tempo')set(it,k,el.value.trim().toUpperCase()||null);else{const v=yt98(el.value);if(v===null){delete it.video;it._v98=el.value}else{delete it._v98;set(it,'video',v||null)}}return true}
+ if(el.dataset.w98!=null){const o=it.weeks[+el.dataset.w98],k=el.dataset.k98;set(o,k,n==null?null:k==='load'?kg97(n):k==='rpe'?n:Math.round(n));return true}
+ if(el.dataset.n98!=null){const c=+el.value,W=it.weeks||[];it.weeks=Array.from({length:c},(_,j)=>W[j]||{});if(!c)delete it.weeks;open98.add(i);redraw();return true}
+ return false}
+document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset?.d98!=null)d.open?open98.add(+d.dataset.d98):open98.delete(+d.dataset.d98)},true)
+window.check98=w=>{for(const it of w.items){const n=getEx(it.exId).n;if(it._v98)return n+' : colle un lien YouTube valide';if(it.tempo&&!/^\d[\dX-]{2,6}$/.test(it.tempo))return n+' : tempo sous la forme 31X1';if(it.load!=null&&!(it.load>=0&&it.load<=999))return n+' : vérifie la charge'
+ for(const x of [it,...(it.weeks||[])])if(x.rpe!=null&&!(x.rpe>=1&&x.rpe<=10))return n+' : RPE entre 1 et 10';for(const x of it.weeks||[]){if(x.sets!=null&&!(x.sets>=1&&x.sets<=50))return n+' : vérifie les séries';if((x.max??it.max)<(x.min??it.min))return n+' : répétitions min et max inversées'}}return ''}
+/* ---------- urgences ---------- */
+const last98=a=>Math.max(a.last||0,a.logs?.[0]?.time||0)
+const read98=a=>a.feedback?.at(-1)?.by==='premium'
+window.urgent98=a=>{const o=[],add=(w,cat,txt,page)=>o.push({w,cat,txt,page})
+ if(!a.linked){const gone=a.until&&a.until<Date.now();add(20,'Suivi',gone?'Invitation expirée':'Invitation en attente','invite');return o}
+ if(a.live&&Date.now()-a.live.time<60000)add(100,'Suivi','En direct · '+a.live.msg,'metrics')
+ if(read98(a))add(95,'Bilans','Bilan à lire','feedback')
+ if(a.pay?.state==='late')add(90,'Paiements','Paiement en retard','')
+ const base=Math.max(last98(a),a.assignment?.accepted||0),idle=base?Math.floor((Date.now()-base)/DAY98):0
+ if(a.share&&base&&idle>=7)add(80+Math.min(9,idle/10),'Inactifs','Aucune séance depuis '+idle+' jours','metrics')
+ if(a.share&&a.trend?.n>=2&&!a.trend.up&&idle<14)add(70,'Inactifs','Aucun progrès depuis 4 semaines','metrics')
+ if(a.week!==week51()&&today47()>(a.report?.day??6))add(65,'Bilans','Bilan non rendu','feedback')
+ if(a.pay?.until){const d=Math.ceil((date55(a.pay.until)-Date.now())/DAY98);if(d<0)add(66,'Paiements','Forfait terminé le '+dm(date55(a.pay.until)),'');else if(d<=7)add(60,'Paiements','Forfait : fin '+(d<=0?'aujourd’hui':'dans '+d+' j'),'')}
+ if(!a.assignment)add(50,'Suivi','Programme à envoyer','training');else if(!a.assignment.accepted)add(45,'Suivi','Programme pas encore intégré','training')
+ if(!a.form)add(40,'Suivi','Questionnaire en attente','form')
+ return o.sort((x,y)=>y.w-x.w)}
+signals52=a=>urgent98(a).map(x=>x.txt)
+const tone98=w=>w>=80?'hot':w>=60?'warm':''
+priorities54=function(rows,box){const K=['Tout','Bilans','Inactifs','Paiements'];if(!K.includes(filter54))filter54='Tout'
+ const all=rows.map(a=>({a,u:urgent98(a).filter(x=>filter54==='Tout'||x.cat===filter54)})).filter(x=>x.u.length).sort((x,y)=>y.u[0].w-x.u[0].w)
+ const line=({a,u})=>`<button class="line51 row53 ur98 ${tone98(u[0].w)}" onclick="goto50('${u[0].page}','${a.id}')"><i>${esc(a.name[0].toUpperCase())}</i><span><b>${esc(a.name)}</b><small>${esc(u[0].txt)}${u.length>1?' · +'+(u.length-1):''}</small></span>${ic('chevron-right',20)}</button>`
+ return `<h2>À suivre · ${all.length}</h2><div class="filters54">${K.map(k=>`<button aria-pressed="${filter54===k}" onclick="filter54='${k}';render()">${k}</button>`).join('')}</div>`+box(all.slice(0,6).map(line).join('')+(all.length>6?`<details><summary>Voir les autres (${all.length-6})</summary>${all.slice(6).map(line).join('')}</details>`:'')||'Tout est à jour.')}
+/* ---------- demandes ---------- */
+const leads98=()=>{const L=data50?.leads||[];return L.map(x=>`<section class="card40 mk77"><b>${esc(x.name)}</b><p>Souhaite être suivi par toi.</p><div class="two97"><button class="btn pri" onclick="lead98('${cid(x.athlete)}',true)">Accepter</button><button class="btn" onclick="lead98('${cid(x.athlete)}',false)">Décliner</button></div></section>`).join('')||'<p>Aucune demande en attente.</p>'}
+window.leads98=leads98
+window.lead98=async(athlete,yes)=>{if(!yes&&!await ask('Décliner cette demande ?','Décliner'))return;try{data50=await access72({op:yes?'leadAccept':'leadRefuse',athlete});render();const el=document.getElementById('market77');if(el)el.innerHTML=leads98();toast(yes?'Invitation envoyée automatiquement':'Demande déclinée')}catch(e){/Limite/.test(e.message)?full98(e.message):toast(e.message)}}
+const full98=m=>openModal(`<div class="sh62"><h2>Limite atteinte</h2><p>${esc(m)}</p><a class="btn pri block" href="./offres.html#coachpro">Voir Coach Pro</a><button class="more40" onclick="closeModal()">Plus tard</button></div>`)
+window.full98=full98
+window.room98=()=>{const m=data50?.limit;return m==null||(data50?.rows||[]).length<m}
+window.count98=()=>{const n=(data50?.rows||[]).length;return data50?.limit?n+' / '+data50.limit+' athlètes':n+' athlète'+(n>1?'s':'')}
+window.add98=()=>room98()?goto50('new',null):full98('Ton abonnement Coach va jusqu’à '+data50.limit+' athlètes. Tes suivis en cours continuent normalement.')
+/* ---------- fiche athlète ---------- */
+const PAY={none:'Non suivi',paid:'Payé',late:'En retard'}
+window.sheet98=a=>{const u=urgent98(a),more=JSON.stringify([['Questions de son bilan',`report98('${a.id}')`,'list'],['Paiement et forfait',`pay98('${a.id}')`,'note'],...(a.linked?[]:[['Lien d’invitation',"goto50('invite')",'share62']]),['Mettre fin au suivi',`end98('${a.id}')`,'trash',true]]).replace(/"/g,'&quot;')
+ const tile=(k,i,n,s,hot)=>`<button class="glass49 ti98 ${hot?'hot98':''}" onclick="goto50('${k}')">${ic(i,20)}<b>${n}</b><small>${esc(s)}</small></button>`,up=a.trend?.n?a.trend.up+' / '+a.trend.n+' exercices en progrès':a.share?'En attente de séances':'Partage coupé'
+ return `<div class="hd98"><div><small>FICHE ATHLÈTE</small><h1>${esc(a.name)}</h1></div><button class="mo62 lg" aria-label="Options de l’athlète" onclick="menu62(${more})">${ic('more',20)}</button></div>
+ ${u.length?`<div class="sig98">${u.map(x=>`<button class="${tone98(x.w)}" onclick="${x.cat==='Paiements'?`pay98('${a.id}')`:`goto50('${x.page}')`}">${esc(x.txt)}</button>`).join('')}</div>`:'<div class="sig98"><span>À jour</span></div>'}
+ <div class="grid98">${tile('metrics','chart-line','Progression',up)}${tile('training','dumbbell','Programme',a.assignment?.name||'À envoyer')}${tile('food','food','Nutrition',a.food?'Plan en place':'À créer')}${tile('feedback','note','Bilans',read98(a)?'À lire':a.week===week51()?'Reçu cette semaine':a.feedback.length+' échange'+(a.feedback.length>1?'s':''),read98(a))}${a.linked?tile('chat','chat','Messages','Discussion privée'):tile('invite','share62','Invitation','À partager',true)}${tile('form','profile','Questionnaire',a.form?'Complété':'En attente')}</div>
+ <button class="glass49 row98" onclick="pay98('${a.id}')"><span><b>Paiement</b><small>${a.pay&&(a.pay.state!=='none'||a.pay.until||a.pay.label)?esc([PAY[a.pay.state],a.pay.label,a.pay.until?'jusqu’au '+dm(date55(a.pay.until)):''].filter(Boolean).join(' · ')):'Aucun suivi noté'}</small></span>${ic('chevron-right',18)}</button>`}
+window.end98=async id=>{const a=data50.rows.find(x=>x.id===id);if(await ask(a.linked?'Mettre fin au suivi de '+a.name+' ? Tu n’auras plus accès à ses données. L’athlète garde son historique.':'Supprimer cette fiche et son invitation ?',a.linked?'Mettre fin':'Supprimer',true))setTimeout(()=>run50({op:'unlink',id}),50)}
+window.pay98=id=>{const a=data50.rows.find(x=>x.id===id),p=a.pay||{state:'none',label:''};let st=p.state
+ openModal(`<div class="sh62"><h2>Paiement · ${esc(a.name)}</h2><div class="seg97" style="--n:3">${Object.entries(PAY).map(([k,n])=>`<button type="button" data-p="${k}" aria-pressed="${k===st}">${n}</button>`).join('')}</div><div class="card form97"><label><span>Formule</span><input id="pl98" maxlength="80" placeholder="Ex. Suivi mensuel · 120 €" value="${esc(p.label||'')}"></label><label><span>Fin du forfait</span><input id="pu98" type="date" value="${p.until||''}"></label></div><p class="cx-help">Pense-bête privé. REPUSH n’encaisse rien et l’athlète ne voit pas cette note.</p><button class="btn pri block" id="ok98">Enregistrer</button></div>`,sh=>{$q('.seg97',sh).onclick=e=>{const b=e.target.closest('[data-p]');if(b){st=b.dataset.p;sh.querySelectorAll('[data-p]').forEach(x=>x.setAttribute('aria-pressed',x===b))}};$q('#ok98',sh).onclick=()=>{const q={op:'pay',id,state:st,label:$q('#pl98',sh).value,until:$q('#pu98',sh).value||null};closeModal();run50(q)}})}
+/* ---------- questions du bilan ---------- */
+const DAYS98=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'],KIND98={text:'Texte',note:'Note sur 10',number:'Nombre',yes:'Oui / Non'}
+window.report98=(id=null)=>{const a=id&&data50.rows.find(x=>x.id===id),src=(a?a.report:data50.report)||{questions:DEF98,day:6,remind:true},w=clone(src.questions)
+ openModal(`<div class="sh62"><h2>${a?'Bilan de '+esc(a.name):'Mes questions de bilan'}</h2><p class="faint">${a?(a.report?.own?'Questions propres à cet athlète.':'Il reçoit tes questions générales. Enregistrer ici crée une version pour lui seul.'):'Envoyées à tous tes athlètes, sauf ceux qui ont leur propre version.'}</p><div id="ql98"></div><button type="button" class="lnk62" id="qa98">${ic('plus',15)}Ajouter une question</button><div class="card form97"><label><span>Jour d’envoi</span><select id="qd98">${DAYS98.map((d,i)=>`<option value="${i}" ${i===src.day?'selected':''}>${d}</option>`).join('')}</select></label><label class="chk97"><span>Rappel automatique<small>Dans la cloche, et en notification à 18 h sur Android</small></span><input id="qr98" type="checkbox" ${src.remind!==false?'checked':''}></label></div><button class="btn pri block" id="ok98">Enregistrer</button>${a?.report?.own?'<button class="more40" id="no98">Revenir à mes questions générales</button>':''}</div>`,sh=>{
+  const L=$q('#ql98',sh),draw=()=>{L.innerHTML=w.map((x,i)=>`<div class="q98" data-q="${i}"><input maxlength="120" aria-label="Question ${i+1}" placeholder="Ta question" value="${esc(x.q)}"><select aria-label="Type de réponse">${Object.entries(KIND98).map(([k,n])=>`<option value="${k}" ${k===x.k?'selected':''}>${n}</option>`).join('')}</select><button type="button" aria-label="Retirer">${ic('close',16)}</button></div>`).join('')};draw()
+  L.oninput=e=>{const i=+e.target.closest('[data-q]').dataset.q;if(e.target.tagName==='INPUT')w[i].q=e.target.value;else w[i].k=e.target.value};L.onclick=e=>{const b=e.target.closest('button');if(b){w.splice(+b.closest('[data-q]').dataset.q,1);draw()}}
+  $q('#qa98',sh).onclick=()=>{if(w.length>=12)return toast('12 questions maximum');w.push({q:'',k:'text'});draw();L.lastElementChild.querySelector('input').focus()}
+  $q('#ok98',sh).onclick=()=>{const q=w.map(x=>({q:x.q.trim(),k:x.k})).filter(x=>x.q);if(!q.length)return toast('Garde une question au moins');const day=+$q('#qd98',sh).value,remind=$q('#qr98',sh).checked;closeModal();run50({op:'reports',...(id?{id}:{}),questions:q,day,remind})}
+  const n=$q('#no98',sh);if(n)n.onclick=()=>{closeModal();run50({op:'reports',id,questions:null})}})}
+window.reviews98=rows=>{const L=rows.filter(a=>a.linked),A=L.filter(read98),B=L.filter(a=>!read98(a)&&a.week!==week51()),C=L.filter(a=>!read98(a)&&a.week===week51()),line=(a,s)=>`<button class="line51 row53" onclick="goto50('feedback','${a.id}')"><i>${esc(a.name[0].toUpperCase())}</i><span><b>${esc(a.name)}</b><small>${s(a)}</small></span>${ic('chevron-right',20)}</button>`,part=(n,l,s)=>l.length?`<h2>${n} · ${l.length}</h2><section class="glass49">${l.map(a=>line(a,s)).join('')}</section>`:''
+ return `<div class="st62h"><button class="bk62" onclick="goto50('',null)">${ic('arrow-left',18)} Accueil</button></div><h1 class="st62t">Bilans</h1><p class="cp62n">Semaine du ${week51()}</p>${btn('Modifier mes questions','report98()')}${part('À lire',A,()=>'Bilan reçu')}${part('En attente',B,a=>'Prévu '+DAYS98[a.report?.day??6].toLowerCase())}${part('Traités',C,()=>'Réponse envoyée')}${L.length?'':'<p class="cp62n">Associe un athlète pour recevoir ses bilans.</p>'}`}
+/* ---------- progression de l'athlète ---------- */
+const P98={};let ex98='',mt98='kg',all98=false
+async function load98(id){const c=P98[id]||(P98[id]={});if(c.busy)return;c.busy=true;try{c.data=(await access72({op:'progress',id})).progress;c.err=''}catch(e){c.err=e.message}c.busy=false;c.at=Date.now();if(id50===id&&page50==='metrics')soft91()}
+const rm98=(k,r)=>r===1?k:k*(1+r/30)
+const setT=s=>(s.t?(s.k?w97(s.k)+' × ':'')+secs96(s.t):(s.k?w97(s.k):'PDC')+' × '+s.r)+(s.rpe?' · RPE '+fmt(s.rpe):'')+(s.y?{drop:' (drop)',fail:' (échec)',rp:' (repos-pause)'}[s.y]:'')
+const volS=x=>x.d.ex.reduce((n,e)=>n+e.sets.reduce((m,s)=>m+(s.y==='drop'?0:(s.k||0)*(s.r||0)),0),0),nSets=x=>x.d.ex.reduce((n,e)=>n+e.sets.filter(s=>s.y!=='drop').length,0)
+const nameE=e=>{const x=LIB.find(q=>q.id===e.id);return x?dn(x.n):e.n}
+window.progress98=a=>{
+ if(!a.share)return `<section class="glass49"><h2>Partage coupé</h2><p>${esc(a.name)} n’a pas autorisé le partage de ses séances. L’autorisation se donne dans My Coach › Partage.</p></section>`
+ const c=P98[a.id];if(!c||Date.now()-c.at>60000&&!c.busy)setTimeout(()=>load98(a.id),0)
+ if(!c?.data)return `<section class="glass49"><p>${c?.err?esc(c.err):'Chargement…'}</p>${c?.err?btn('Réessayer',`delete P98x['${a.id}'];render()`):''}</section>`
+ const S0=c.data.sessions,w=(f,g)=>S0.filter(x=>x.t>=Date.now()-f*DAY98&&x.t<Date.now()-g*DAY98),A=w(28,0),B=w(56,28),sum=(l,f)=>l.reduce((n,x)=>n+f(x),0)
+ if(!S0.length)return `<section class="glass49"><h2>Pas encore de courbe</h2><p>Les prochaines séances de ${esc(a.name)} rempliront cette page.</p></section>`+(a.logs?.length?progress74(a,true):'')
+ const vol=kg=>nb(Math.round(n97(kg)))+' '+U97(),cell=(l,x,y,f=nb)=>`<div class="mq-card"><small>${l}</small><strong>${f(x)}</strong><span>avant ${f(y)}</span></div>`
+ const wk=Array.from({length:12},(_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7-7*(11-i));const s=+d,e=s+7*DAY98;return [s,sum(S0.filter(x=>x.t>=s&&x.t<e),volS)]}),mx=Math.max(1,...wk.map(x=>x[1]))
+ const M=new Map();for(const x of S0)for(const e of x.d.ex){const o=M.get(e.id)||{e,h:[]};o.h.push({t:x.t,sets:e.sets.filter(s=>s.y!=='drop'),all:e.sets,note:e.note});M.set(e.id,o)}
+ const L=[...M.values()].sort((p,q)=>q.h.length-p.h.length);if(!M.has(ex98))ex98=L[0].e.id
+ const X=M.get(ex98),loaded=X.h.some(h=>h.sets.some(s=>s.k>0)),timed=!loaded&&X.h.every(h=>h.sets.every(s=>s.t)),kind=timed?'t':!loaded?'r':mt98
+ const val=h=>kind==='t'?Math.max(...h.sets.map(s=>s.t||0)):kind==='r'?Math.max(...h.sets.map(s=>s.r||0)):kind==='rm'?Math.max(0,...h.sets.filter(s=>s.r&&s.y!=='rp').map(s=>rm98(s.k,s.r))):Math.max(...h.sets.map(s=>s.k||0))
+ const pts=X.h.map(h=>{const v=val(h),s=h.sets.find(s=>(kind==='r'?s.r:kind==='kg'?s.k:0)===v)||h.sets[0];return {t:h.t,y:v,set:{kg:s?.k,reps:s?.r}}}).reverse(),best=pts.reduce((m,p)=>p.y>m.y?p:m,pts[0]),f=v=>kind==='t'?secs96(v):kind==='r'?v+' reps':w97(Math.round(v*10)/10)
+ setTimeout(()=>{const el=document.getElementById('ch98');if(el){el.dataset.u=kind==='t'?'s':'kg';mountChart(el,pts,kind==='r'?'reps':kind==='t'?'bw':'max')}},0)
+ const rec=L.map(o=>{const all=o.h.flatMap(h=>h.sets.map(s=>({...s,at:h.t}))).filter(s=>s.k>0&&s.r);return all.length?{e:o.e,s:all.reduce((m,s)=>s.k>m.k||s.k===m.k&&s.r>m.r?s:m)}:null}).filter(Boolean).sort((p,q)=>q.s.at-p.s.at)
+ const body=(c.data.body||[]).filter(x=>x.w),g=c.data.goals
+ if(body.length>1)setTimeout(()=>{const el=document.getElementById('bw98');if(el){el.dataset.u='kg';mountChart(el,body.map(x=>({t:x.t,y:x.w,set:{}})),'bw')}},0)
+ return `<section class="glass49 pr98"><h2>28 derniers jours</h2><div class="pair63">${cell('Séances',A.length,B.length)}${cell('Séries',sum(A,nSets),sum(B,nSets))}${cell('Volume',sum(A,volS),sum(B,volS),vol)}<div class="mq-card"><small>En progrès</small><strong>${a.trend?.n?a.trend.up+' / '+a.trend.n:'—'}</strong><span>exercices comparés</span></div></div></section>
+ <section class="glass49 pr98"><h2>Volume par semaine</h2><div class="bars98">${wk.map(([s,v],i)=>`<div title="${dm(s)} · ${vol(v)}"><i style="height:${Math.max(3,86*v/mx)}px"></i><em>${i%4===0||i===11?dm(s):''}</em></div>`).join('')}</div></section>
+ <section class="glass49 pr98"><h2>Par exercice</h2><select class="sel98" aria-label="Exercice" onchange="ex98(this.value)">${L.map(o=>`<option value="${esc(o.e.id)}" ${o.e.id===ex98?'selected':''}>${esc(nameE(o.e))}</option>`).join('')}</select>${loaded?`<div class="seg97" style="--n:2"><button type="button" aria-pressed="${kind==='kg'}" onclick="mt98('kg')">Charge</button><button type="button" aria-pressed="${kind==='rm'}" onclick="mt98('rm')">1RM estimé</button></div>`:''}<div class="chart-wrap" id="ch98"></div><p>Record : <b>${f(best.y)}</b> le ${dm(best.t)}</p>${X.h[0].note?`<p>Note de l’athlète : ${esc(X.h[0].note)}</p>`:''}<div class="hist98">${X.h.slice(0,6).map(h=>`<div><small>${dm(h.t)}</small><span>${esc(h.all.map(setT).join(' / '))}</span></div>`).join('')}</div></section>
+ ${rec.length?`<section class="glass49 pr98"><h2>Records</h2><div class="hist98">${rec.slice(0,all98?99:6).map(r=>`<div><span>${esc(nameE(r.e))}</span><b>${w97(r.s.k)} × ${r.s.r}</b><small>${dm(r.s.at)}</small></div>`).join('')}</div>${rec.length>6?btn(all98?'Réduire':'Voir les '+rec.length+' records','all98()'):''}</section>`:''}
+ ${body.length?`<section class="glass49 pr98"><h2>Mensurations</h2>${body.length>1?'<div class="chart-wrap" id="bw98"></div>':''}<p>${esc([['w','Poids'],['waist','Taille'],['chest','Poitrine'],['arm','Bras'],['thigh','Cuisse']].map(([k,n])=>{const x=c.data.body.filter(q=>q[k]).at(-1);return x?n+' '+(k==='w'?w97(x[k]):fmt(x[k])+' cm'):''}).filter(Boolean).join(' · '))}</p></section>`:''}
+ ${g?`<section class="glass49 pr98"><h2>Objectifs</h2><p>${esc([g.week?g.week+' séances par semaine':'',g.sleep?'sommeil '+fmt(g.sleep)+' h':'',g.kcal?nb(g.kcal)+' kcal':'',g.steps?nb(g.steps)+' pas':'',g.water?fmt(g.water/1000)+' L d’eau':''].filter(Boolean).join(' · ')||'—')}</p>${(g.lifts||[]).length?`<div class="hist98">${g.lifts.map(x=>`<div><span>${esc(x.n)}</span><b>${x.sets} × ${x.reps} à ${w97(x.kg)}</b></div>`).join('')}</div>`:''}</section>`:''}
+ <h2>Séances</h2>${S0.slice(0,20).map(x=>`<details class="glass49 se98"><summary><span><b>${esc(x.name)}</b><small>${dm(x.t)}${x.free?' · libre':''} · ${nSets(x)} séries · ${vol(volS(x))}</small></span></summary><div class="hist98">${x.d.ex.map(e=>`<div><span>${esc(nameE(e))}</span><em>${esc(e.sets.map(setT).join(' / '))}</em></div>`).join('')}</div></details>`).join('')}
+ <p class="cp62n">Partagé : séances du programme${CAT.filter(([k])=>a.shares?.[k]).map(x=>', '+x[1].toLowerCase()).join('')}.</p>`}
+window.P98x=P98;window.ex98=v=>{ex98=v;soft91()};window.mt98=v=>{mt98=v;soft91()};window.all98=()=>{all98=!all98;soft91()}
+/* ---------- invitation ---------- */
+const url98=a=>(window.STORE84?WEB84:new URL('./',location.href).href)+'?join='+a.invite+'#mycoach'
+const say98=a=>'Salut '+a.name+' ! '+(CPname()||'Ton coach')+' t’invite sur REPUSH pour ton suivi. Ouvre ce lien :'
+const CPname=()=>{const n=readProfile74()?.name||'';return /^(Moi|Mon coach|Espace coach)?$/i.test(n.trim())?'':n.trim()}
+window.invite98=a=>{const gone=a.until<Date.now(),wide=!/Android|iPhone|iPad/i.test(navigator.userAgent);if(wide&&!gone)setTimeout(()=>qr98(a.id),0)
+ return `<h1>Inviter ${esc(a.name)}</h1><section class="glass49 inv98">${gone?`<p><b>Lien expiré.</b> Crée-en un nouveau.</p>${btn('Nouveau lien',"run50({op:'renew',id:id50})",'pri62')}`:`<p>Lien personnel, à usage unique, valable jusqu’au ${new Date(a.until).toLocaleDateString('fr')}.</p>${navigator.share?btn(ic('share62',19)+'Partager',`send98('${a.id}')`,'pri62'):''}${btn('Copier le lien','copy50()')}<textarea id="url50" readonly rows="2">${esc(url98(a))}</textarea><div id="qr98"></div>${wide?'':btn('Afficher le QR code',`qr98('${a.id}');this.remove()`)}<details><summary>Code à recopier</summary><p style="overflow-wrap:anywhere">${esc(a.invite)}</p>${btn('Copier le code','copy50(true)')}</details>${btn('Remplacer le lien',"run50({op:'renew',id:id50})")}`}</section><p class="cp62n">Si REPUSH n’est pas installé, le lien ouvre une page qui explique quoi faire.</p>`}
+window.send98=async id=>{const a=data50.rows.find(x=>x.id===id);try{await navigator.share({title:'REPUSH',text:say98(a),url:url98(a)})}catch(e){if(e.name!=='AbortError')toast('Partage indisponible. Copie le lien.')}}
+window.qr98=async id=>{const el=document.getElementById('qr98'),a=data50?.rows.find(x=>x.id===id);if(!el||!a?.invite)return;try{if(!window.qrcode)await new Promise((ok,ko)=>{const s=document.createElement('script');s.src='./as/qrcode.js';s.onload=ok;s.onerror=ko;document.head.append(s)});const q=qrcode(0,'M');q.addData(url98(a));q.make();if(el.isConnected)el.innerHTML=q.createSvgTag({cellSize:4,margin:16,scalable:true})+'<small>À scanner avec l’appareil photo de l’athlète</small>'}catch{el.textContent='QR code indisponible'}}
+/* ---------- annonce : informations filtrables et diplôme ---------- */
+window.adfacts98=()=>{const c=readProfile74(),p=(c.offers||[]).map(o=>parseFloat(String(o.p||'').replace(/\s/g,'').replace(',','.').match(/\d+(\.\d+)?/)?.[0])).filter(n=>n>0);return access72({op:'adfacts',city:c.city||'',online:!!c.online,price:p.length?Math.min(...p):null,langs:c.langs||[],specs:c.spec||[]})}
+window.diploma98=()=>{const d=data50?.diploma,s={pending:'Justificatif reçu, vérification en cours',verified:'Diplôme vérifié · badge visible sur ton annonce',refused:'Justificatif refusé. Envoie une photo lisible du diplôme.'}[d?.state]||'Envoie une photo de ton diplôme : après vérification, ton annonce affiche un badge.';return `<div class="dip98"><p>${s}</p><label class="lnk62">${ic('upload',15)}${d?'Envoyer un autre justificatif':'Envoyer un justificatif'}<input hidden type="file" accept="image/*" onchange="sendDip98(this)"></label></div>`}
+window.sendDip98=async el=>{const f=el.files[0],c=readProfile74();el.value='';if(!f)return;if(!c.dipl?.length)return toast('Ajoute d’abord l’intitulé du diplôme')
+ try{toast('Envoi…');const im=await createImageBitmap(f),k=Math.min(1,2000/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.88)),up=await access72({op:'prepareDiploma'}),r=await fetch(up.url,{method:'PUT',body:b,headers:{'Content-Type':'image/jpeg','x-upsert':'false'}});if(!r.ok)throw Error('Envoi impossible');data50=await access72({op:'diploma',label:c.dipl.join(' · ').slice(0,200),path:up.path});cpDraw62();toast('Justificatif envoyé')}catch(e){toast(e.message||'Photo illisible')}}
+/* L'invitation reçue par l'annuaire ou par lien survit à la création du compte. */
+try{localStorage.removeItem('join98')}catch{}
+})()
+</script><style id="css98">
+.cat98 label{display:flex;align-items:center;gap:12px;min-height:58px;border-top:1px solid #7f8ea433;cursor:pointer}.cat98 label span{flex:1;font-weight:600}.cat98 small{display:block;font-weight:400;font-size:13px;opacity:.85}.cat98 input{position:absolute;opacity:0;width:1px!important;height:1px}.cat98 i{flex:none;width:48px;height:28px;border-radius:20px;background:#7f8ea466;position:relative;transition:background .18s}.cat98 i:after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .18s}.cat98 input:checked+i{background:#2f7df0}.cat98 input:checked+i:after{transform:translateX(20px)}.cat98 input:focus-visible+i{outline:2px solid currentColor;outline-offset:3px}
+.star98 i{font-style:normal;color:#8c98a8}.star98 i.on{color:#e6a100}.star98 i.half{background:linear-gradient(90deg,#e6a100 50%,#8c98a8 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pick98{display:flex;gap:6px;margin:6px 0 14px}.pick98 button{flex:1;min-height:52px;border:0;background:none;font-size:34px;color:#8c98a8;padding:0}.pick98 .on{color:#e6a100}#rv98,#fl98{width:100%;box-sizing:border-box}
+.filt98{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}.filt98 input{grid-column:1/-1}.filt98>*{min-width:0;width:100%!important;box-sizing:border-box;min-height:46px;margin:0!important}.filt98 button{border-radius:14px;border:1px solid #7f8ea455;background:none;color:inherit;font:inherit;font-weight:600}.filt98 button[aria-pressed=true]{background:#2f7df0;color:#fff;border-color:#2f7df0}
+.top98{display:flex;gap:12px;align-items:center}.top98 img,.top98>i{width:54px;height:54px;border-radius:50%;object-fit:cover;flex:none;display:grid;place-items:center;background:#2f7df033;font-style:normal;font-weight:700;font-size:21px}.top98 h2{margin:0!important}.top98 small{font-size:13.5px;opacity:.88}
+.tags98{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}.tags98 b{font-size:13px;font-weight:600;padding:6px 10px;border-radius:12px;border:1px solid #7f8ea44d;display:inline-flex;align-items:center;gap:5px}.tags98 .ok98{background:#15864c;color:#fff;border-color:#15864c}.spec98{margin:4px 0 8px!important}.ad98 details{border-top:1px solid #7f8ea433;padding:4px 0}.ad98 summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}.rev98{padding:8px 0;border-top:1px solid #7f8ea422}.rev98 small{margin-left:8px;opacity:.85}.rev98 p{margin:4px 0!important}.foot98{display:flex;gap:18px;margin-top:6px}
+.vid98{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:inherit;font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px;margin:0 0 2px 14px}
+.more98{border-top:1px solid var(--line);margin-top:10px}.more98 summary{min-height:46px;display:flex;flex-direction:column;justify-content:center;cursor:pointer;font-size:14px;font-weight:600}.more98 summary small{font-weight:400;font-size:12.5px;opacity:.85}.g98{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.g98 label,.vl98{font-size:12.5px;display:block;margin-bottom:8px}.g98 input,.vl98 input,.vl98 select{width:100%;box-sizing:border-box;margin-top:3px}.w98{display:grid;grid-template-columns:30px repeat(5,minmax(0,1fr));gap:5px;align-items:center;font-size:12.5px;text-align:center}.w98 input{width:100%;box-sizing:border-box;min-width:0;padding:9px 2px!important;text-align:center}.w98 b{text-align:left}
+#app#app .ur98 i{position:relative}#app#app .ur98.hot i{background:#c8434d!important;color:#fff!important}#app#app .ur98.warm i{background:#c57a12!important;color:#fff!important}
+.hd98{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 12px}.hd98 h1{margin:0!important;overflow-wrap:anywhere}.hd98 small{font-size:12px;letter-spacing:1px;font-weight:600;opacity:.85}.hd98 .mo62{flex:none;min-width:48px;min-height:48px}
+.sig98{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px}.sig98>*{min-height:36px;padding:7px 12px;border-radius:13px;border:1px solid #ffffff3d;background:#ffffff14;color:#fff;font:600 13px/1.25 Inter,sans-serif;text-align:left}.sig98 .hot{background:#b3343f;border-color:#ff9aa3}.sig98 .warm{background:#8f5608;border-color:#ffcb7d}
+.grid98{display:grid;grid-template-columns:1fr 1fr;gap:10px}#app#app .ti98{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;margin:0!important;padding:15px 14px!important;min-height:104px;width:100%;color:#fff}.ti98 b{font-size:15.5px}.ti98 small{font-size:13px;line-height:1.3;opacity:.9;overflow-wrap:anywhere}#app#app .hot98{border-color:#ffcb7d!important}
+#app#app .row98{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;color:#fff;margin:10px 0!important;padding:14px 16px!important}.row98 small{display:block;font-size:13px;opacity:.9;margin-top:2px}
+.q98{display:grid;grid-template-columns:minmax(0,1fr) 112px 44px;gap:6px;margin-bottom:8px}.q98 input,.q98 select{min-width:0;width:100%;box-sizing:border-box}.q98 button{border:0;background:none;color:inherit;min-height:44px}@media(max-width:350px){.q98{grid-template-columns:minmax(0,1fr) 44px}.q98 input{grid-column:1/-1}}
+#app .pr98 h2{margin:0 0 10px!important;font-size:18px}#app .pr98 .pair63{margin:0}.bars98{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;align-items:end}.bars98 i{display:block;border-radius:5px 5px 0 0;background:#a9d0ff}.bars98 em{display:block;width:0;overflow:visible;white-space:nowrap;font-style:normal;font-size:11px;height:16px;margin-top:5px}.bars98>div:last-child em{width:100%;display:flex;justify-content:flex-end}.sel98{width:100%;min-height:48px}
+.hist98>div{display:flex;flex-wrap:wrap;gap:3px 10px;align-items:baseline;padding:9px 0;border-top:1px solid #7f8ea433;font-size:14px}.hist98 span{flex:1;min-width:0;overflow-wrap:anywhere}.hist98 small{font-size:12.5px;opacity:.88;min-width:52px}.hist98 em{font-style:normal;flex-basis:100%;font-size:13.5px;opacity:.92}.hist98 b{white-space:nowrap}.se98 summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.se98 summary small{display:block;font-size:13px;opacity:.88}
+#qr98 svg{display:block;width:min(72%,250px);height:auto;margin:14px auto 6px;border-radius:18px;background:#fff}#qr98 small{display:block;text-align:center;font-size:13px}.dip98{border-top:1px solid #7f8ea433;margin-top:10px;padding-top:4px}.dip98 .lnk62{display:inline-flex;min-height:44px;align-items:center;cursor:pointer}.none98{padding:18px 4px}
+#sheet .seg97 button{min-height:44px;min-width:0;padding:0 2px;border:0;border-radius:12px;background:none;color:inherit;font:600 14px/1.1 Inter,sans-serif}html[data-skin=core] #sheet .seg97 button[aria-pressed=true]{background:#f4f6f8;color:#0b0d11}html[data-skin=gympt] #sheet .seg97 button[aria-pressed=true]{background:#2268d5;color:#fff}
 </style></body></html>

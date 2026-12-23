@@ -1,4 +1,4 @@
-/* REPUSH V82 · API unique : coaching, sauvegarde, compte. Les tables ne sont lisibles que par cette fonction. */
+/* REPUSH V97 · API unique : coaching, sauvegarde, compte. Les tables ne sont lisibles que par cette fonction. */
 const URL0=Deno.env.get('SUPABASE_URL'),KEY=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'),BUCKET='serv74-private'
 const ORIGINS=['https://kmerstorm.github.io','https://appassets.androidplatform.net']
 const UUID=/^[a-f0-9]{8}-([a-f0-9]{4}-){3}[a-f0-9]{12}$/i
@@ -19,6 +19,16 @@ async function rpc(name,args){
 function week51(){const d=new Date(new Date().toLocaleString('en-US',{timeZone:'Europe/Paris'}));d.setDate(d.getDate()-(d.getDay()+6)%7);return d.toLocaleDateString('fr-FR')}
 const text=(v,n=6000,label='Champ')=>{if(typeof v!=='string'||!v.trim()||v.length>n)fail(label+' invalide');return v.trim()}
 const id=(v,label='Référence')=>{if(typeof v!=='string'||!UUID.test(v))fail(label+' invalide');return v.toLowerCase()}
+/* Charge en kg, RPE, tempo, lien YouTube et semaines : facultatifs, absents quand le coach ne les remplit pas. */
+const part=(v,l,h,step)=>{if(v===undefined||v===null||v==='')return undefined;const n=Number(v);if(!Number.isFinite(n)||n<l||n>h)fail('Valeur hors limites');return step?Math.round(n/step)*step:n}
+const YT=/^[A-Za-z0-9_-]{11}$/
+function goal98(i){const o={},load=part(i.load,0,999),rpe=part(i.rpe,1,10,.5)
+ if(load!==undefined)o.load=load;if(rpe!==undefined)o.rpe=rpe
+ if(i.tempo){if(!/^\d[\dXx-]{2,6}$/.test(i.tempo))fail('Tempo invalide');o.tempo=String(i.tempo).toUpperCase()}
+ if(i.video){if(!YT.test(i.video))fail('Lien YouTube invalide');o.video=i.video}return o}
+function weeks98(w){if(!Array.isArray(w)||!w.length)return {};if(w.length>16)fail('16 semaines maximum')
+ return {weeks:w.map(x=>{const o={},s=part(x?.sets,1,50,1),a=part(x?.min,1,999,1),b=part(x?.max,1,999,1),load=part(x?.load,0,999),rpe=part(x?.rpe,1,10,.5);if(a!==undefined&&b!==undefined&&b<a)fail('Valeur hors limites')
+  if(s!==undefined)o.sets=s;if(a!==undefined)o.min=a;if(b!==undefined)o.max=b;if(load!==undefined)o.load=load;if(rpe!==undefined)o.rpe=rpe;return o})}}
 function plan82(plan){
  const str=(s,n)=>{if(typeof s!=='string'||!s.trim()||s.length>n||/[<>]/.test(s))fail('Nom ou consigne invalide');return s.trim()}
  const num=(n,l,h)=>{if(!Number.isInteger(n)||n<l||n>h)fail('Valeur hors limites');return n}
@@ -29,7 +39,7 @@ function plan82(plan){
   if(!Array.isArray(dates)||dates.length>104||dates.some(k=>typeof k!=='string'||!/^20\d\d-\d\d-\d\d$/.test(k)||!Number.isFinite(Date.parse(k))||new Date(k).toISOString().slice(0,10)!==k))fail('Date de séance invalide')
   return {name:str(r.name,90),dates:[...new Set(dates)].sort(),items:r.items.map(i=>{
    if(typeof i?.exId!=='string'||!/^[a-zA-Z0-9_-]{1,90}$/.test(i.exId))fail('Exercice inconnu')
-   return {exId:i.exId,sets:num(i.sets,1,50),min:num(i.min,1,999),max:num(i.max,i.min,999),rest:num(i.rest,0,3600),group:typeof i.group==='string'&&/^[a-z0-9_-]{1,60}$/i.test(i.group)?i.group:null,tip:i.tip?.trim?.()?str(i.tip,280):'',film:false,day:num(i.day||0,0,7)}})}
+   return {exId:i.exId,sets:num(i.sets,1,50),min:num(i.min,1,999),max:num(i.max,i.min,999),rest:num(i.rest,0,3600),group:typeof i.group==='string'&&/^[a-z0-9_-]{1,60}$/i.test(i.group)?i.group:null,tip:i.tip?.trim?.()?str(i.tip,280):'',film:false,day:num(i.day||0,0,7),...goal98(i),...(weeks98(i.weeks))}})}
  })}
 }
 const kcal=v=>Math.round((4*Number(v[1])+4*Number(v[2])+9*Number(v[3]))*100)/100
@@ -47,6 +57,19 @@ function food82(q){
  const n=Math.min(365,Math.max(0,Math.round(Number(q.duration)||0))),from=Date.now()
  return {values,msg:labels.map((k,i)=>values[i]?k+' · '+values[i]:'').filter(Boolean).join('\n'),...(weekly?{days}:{}),period:{from,until:n?from+n*86400000:null}}
 }
+/* Séance structurée : kilos, répétitions, type de série. Rien d'autre ne passe. */
+const N=(v,l,h)=>{const n=Number(v);return v===null||v===undefined||!Number.isFinite(n)?undefined:Math.min(h,Math.max(l,n))}
+const short=(v,n)=>typeof v==='string'?v.trim().slice(0,n):''
+function session98(q){
+ const ex=q.data?.ex;if(!Array.isArray(ex)||!ex.length||ex.length>60)fail('Séance invalide')
+ const best={}
+ const list=ex.map(e=>{const eid=short(e?.id,90);if(!/^[a-zA-Z0-9_-]{1,90}$/.test(eid)||!Array.isArray(e.sets)||e.sets.length>60)fail('Séance invalide')
+  const b=N(e.best,0,5000);if(b)best[eid]=Math.max(best[eid]||0,Math.round(b*100)/100)
+  const o={id:eid,n:short(e.n,90)||eid,sets:e.sets.map(s=>{const r={k:N(s?.k,0,2000)??0},rep=N(s?.r,0,999),t=N(s?.t,0,36000),rpe=N(s?.rpe,1,10);if(rep!==undefined)r.r=rep;if(t)r.t=t;if(rpe)r.rpe=rpe;if(['drop','fail','rp'].includes(s?.y))r.y=s.y;return r})},note=short(e.note,280);if(e.bw)o.bw=1;if(note)o.note=note;return o})
+ return {session:text(q.session,100),name:text(q.name,100),time:Math.min(Date.now(),Number(q.time)||Date.now()),data:{dur:N(q.data.dur,0,86400)??0,ex:list},best}
+}
+const QK=['text','note','number','yes']
+function questions98(l){if(!Array.isArray(l)||!l.length||l.length>12)fail('Choisis 1 à 12 questions');return l.map(x=>({q:text(x?.q,120,'Question'),k:QK.includes(x?.k)?x.k:'text'}))}
 /* Contrôle et mise en forme avant la base : tout ce qui n'est pas prévu ici est refusé. */
 const CHECK={
  new:q=>({name:text(q.name,70,'Nom')}),
@@ -59,10 +82,21 @@ const CHECK={
  consent:q=>({share:!!q.share}),
  log:q=>({key:id(q.key),session:text(q.session,100),name:text(q.name,100),msg:text(q.msg,12000),volume:Math.min(1e8,Math.max(0,Number(q.volume)||0)),time:Math.min(Date.now(),Number(q.time)||Date.now())}),
  live:q=>({msg:q.msg?text(q.msg,300):null}),
+ shares:q=>Object.fromEntries(['effort','notes','body','goals','free'].map(k=>[k,q[k]===true])),
+ session:q=>({...session98(q),free:q.free===true}),
+ sessions:q=>{if(!Array.isArray(q.list)||!q.list.length||q.list.length>60)fail('Séances invalides');return {list:q.list.map(session98)}},
+ facts:q=>({body:Array.isArray(q.body)?q.body.slice(-120).map(x=>{const o={t:N(x?.t,0,4e12)||0};for(const k of ['w','waist','chest','arm','thigh']){const v=N(x?.[k],0,500);if(v)o[k]=v}return o}).filter(x=>x.t):null,
+  goals:q.goals&&typeof q.goals==='object'?{week:N(q.goals.week,0,21),sleep:N(q.goals.sleep,0,24),water:N(q.goals.water,0,20000),steps:N(q.goals.steps,0,200000),kcal:N(q.goals.kcal,0,20000),lifts:(Array.isArray(q.goals.lifts)?q.goals.lifts:[]).slice(0,40).map(x=>({id:short(x?.id,90),n:short(x?.n,90),sets:N(x?.sets,1,50),reps:N(x?.reps,1,999),kg:N(x?.kg,0,2000)}))}:null}),
+ reports:q=>({...(q.id?{id:id(q.id)}:{}),...(q.questions===null&&q.id?{questions:null}:{questions:questions98(q.questions),day:N(q.day,0,6)??0,remind:q.remind!==false})}),
+ pay:q=>({state:['none','paid','late'].includes(q.state)?q.state:'none',label:short(q.label,80),until:/^20\d\d-\d\d-\d\d$/.test(q.until||'')&&Number.isFinite(Date.parse(q.until))?q.until:null}),
+ leadAccept:q=>({athlete:id(q.athlete)}),leadRefuse:q=>({athlete:id(q.athlete)}),
+ adfacts:q=>({city:short(q.city,80),online:q.online===true,price:q.price===null||q.price===undefined||q.price===''?null:Math.round(N(q.price,0,9999)??0),langs:(Array.isArray(q.langs)?q.langs:[]).slice(0,12).map(x=>short(x,30)).filter(Boolean),specs:(Array.isArray(q.specs)?q.specs:[]).slice(0,20).map(x=>short(x,40)).filter(Boolean)}),
+ rate:q=>{const n=Number(q.stars);if(!Number.isInteger(n)||n<1||n>5)fail('Choisis une note');return {stars:n,body:short(q.body,600)}},unreview:()=>({}),
+ flag:q=>({review:id(q.review),reason:text(q.reason,300,'Motif')}),
  review:q=>({media:id(q.media),msg:text(q.msg,600),valid:!!q.valid}),
  profile:q=>{if(typeof q.photo!=='string'||q.photo.length>400000||(q.photo&&!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(q.photo)))fail('Vérifie ton nom et ta photo');return {name:text(q.name||'Mon coach',60,'Nom'),photo:q.photo}},
  agenda:q=>{if(!Array.isArray(q.events)||q.events.length>500||q.events.some(e=>!e||!/^[-a-f0-9]{36}$/.test(e.id)||!/^20\d\d-\d\d-\d\d$/.test(e.date)||!['title','hour','kind','person'].every(k=>typeof e[k]==='string'&&e[k].length<=120)))fail('Planning invalide');return {events:q.events,before:Array.isArray(q.before)?q.before:[]}}}
-const TITLES={weekly:'Bilan reçu',reply:'Réponse au bilan',assign:'Programme disponible',meals:'Plan nutritionnel mis à jour',media:'Nouvelle photo',review:'Correction disponible',chat:'Nouveau message',form:'Questionnaire reçu',join:'Invitation acceptée'}
+const TITLES={weekly:'Bilan reçu',reply:'Réponse au bilan',assign:'Programme disponible',meals:'Plan nutritionnel mis à jour',media:'Nouvelle photo',review:'Correction disponible',chat:'Nouveau message',form:'Questionnaire reçu',join:'Invitation acceptée',leadAccept:'Un coach a accepté ta demande'}
 const BACKUP=/^(surcharge\.v1(?:\.|$)|ironlog\.(profiles|cur|custom|shared|skin)$|studio51\.|coach52\.|repush\.lang$)/
 const files=paths=>paths?.length?call('/storage/v1/object/'+BUCKET,{method:'DELETE',body:{prefixes:paths}}).catch(()=>{}):null
 async function pushKeys(){
@@ -83,11 +117,12 @@ async function handle(q,user,pro){
   if(!q.data||typeof q.data!=='object'||Array.isArray(q.data)||!Object.keys(q.data).length||Object.entries(q.data).some(([k,v])=>typeof v!=='string'||!BACKUP.test(k))||!Number.isInteger(q.rev))fail('Sauvegarde invalide')
   const r=await rpc('saveback82',{uid,r:q.rev,d:q.data});if(r.conflict)fail('Conflit de sauvegarde. Recharge le cloud.',409);return {cloud:r}}
  if(op==='plan')return {plan:await rpc('tier82',{uid}),role:pro?'coach':'athlete'}
- if(op==='export')return {export:await rpc('export82',{uid}),email:user.email}
+ if(op==='export')return {export:await rpc('export98',{uid}),email:user.email}
  if(op==='deleteAccount'){
   const check=await call('/auth/v1/token?grant_type=password',{body:{email:user.email,password:text(q.password,72,'Mot de passe')}})
   if(!check.ok)fail(check.status===429?'Trop de tentatives. Réessaie plus tard.':'Mot de passe incorrect',403)
-  await files(await rpc('forget82',{uid}))
+  const dip=await call('/rest/v1/diplomas98?select=path&coach=eq.'+uid,{method:'GET'})
+  await files([...(await rpc('forget82',{uid})||[]),...(dip.data||[]).map(x=>x.path)])
   const gone=await call('/auth/v1/admin/users/'+uid,{method:'DELETE'});if(!gone.ok)throw Error('delete');return {deleted:true}}
  if(op==='pushKey')return {key:(await pushKeys()).publicKey}
  if(op==='subscribe'||op==='unsubscribe'){
@@ -106,13 +141,26 @@ async function handle(q,user,pro){
   const info=await call('/storage/v1/object/info/'+BUCKET+'/'+q.path,{method:'GET'});if(!info.ok)fail('Photo introuvable')
   const type=String(info.data.content_type||info.data.contentType||info.data.metadata?.mimetype||''),size=Number(info.data.size||info.data.metadata?.size||0)
   if(!/^image\/(jpeg|png|webp)$/.test(type)||size>5*1024*1024){await files([q.path]);fail('Photo JPEG, PNG ou WebP de 5 Mo maximum')}
-  return finish(await rpc('write82',{uid,pro,op,q:{id:link,path:q.path,msg:text(q.msg,300,'Commentaire')}}),op)
+  return finish(await rpc('write98',{uid,pro,op,q:{id:link,path:q.path,msg:text(q.msg,300,'Commentaire')}}),op)
  }
- if(op==='read')return rpc('read82',{uid,pro})
+ if(op==='prepareDiploma'||op==='diploma'){
+  if(!pro)fail('Accès refusé',403)
+  const prefix='diplomes/'+uid+'/'
+  if(op==='prepareDiploma'){const p=prefix+crypto.randomUUID(),r=await call('/storage/v1/object/upload/sign/'+BUCKET+'/'+p,{body:{}});if(!r.ok)throw Error('sign');return {url:URL0+'/storage/v1'+r.data.url,path:p}}
+  if(typeof q.path!=='string'||!q.path.startsWith(prefix)||!UUID.test(q.path.slice(prefix.length)))fail('Accès refusé',403)
+  const info=await call('/storage/v1/object/info/'+BUCKET+'/'+q.path,{method:'GET'});if(!info.ok)fail('Justificatif introuvable')
+  const type=String(info.data.content_type||info.data.contentType||info.data.metadata?.mimetype||''),size=Number(info.data.size||info.data.metadata?.size||0)
+  if(!/^image\/(jpeg|png|webp)$/.test(type)||size>5*1024*1024){await files([q.path]);fail('Photo JPEG, PNG ou WebP de 5 Mo maximum')}
+  const old=await call('/rest/v1/diplomas98?select=path&coach=eq.'+uid,{method:'GET'})
+  const r=await rpc('write98',{uid,pro,op,q:{label:text(q.label,200,'Diplôme'),path:q.path}});if(old.data?.[0]?.path&&old.data[0].path!==q.path)await files([old.data[0].path]);return finish(r,op)
+ }
+ if(op==='progress')return rpc('progress98',{uid,pro,link_id:id(q.id)})
+ if(op==='directory')return rpc('directory98',{uid})
+ if(op==='read')return rpc('read98',{uid,pro})
  if(!Object.hasOwn(CHECK,op))fail('Opération indisponible')
  if(pro&&['join','previewInvite'].includes(op))fail('Connecte-toi avec ton compte athlète pour accepter une invitation.')
- const clean=CHECK[op](q);if(!['new','join','previewInvite','profile','agenda'].includes(op))clean.id=id(q.id)
- return finish(await rpc('write82',{uid,pro,op,q:clean}),op)
+ const clean=CHECK[op](q);if(!['new','join','previewInvite','profile','agenda','reports','leadAccept','leadRefuse','adfacts','flag'].includes(op))clean.id=id(q.id)
+ return finish(await rpc('write98',{uid,pro,op,q:clean}),op)
 }
 function finish(r,op){
  if(r._remove?.length)files(r._remove)
