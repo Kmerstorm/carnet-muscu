@@ -3178,7 +3178,7 @@ html[data-skin=gympt] body #drawer.drawer .dr-back{
 html[data-skin] body #drawer .dr-back:after{opacity:.038}
 body #app,body #nav{transition:opacity 160ms ease-out}
 html[data-skin] body:has(> #workout.open) #app{opacity:0!important;transition:opacity 95ms ease-out!important;pointer-events:none}
-html[data-skin] body.inMenu33 :is(#app,#nav){opacity:0!important;transition:opacity 105ms ease-out!important;pointer-events:none}
+html[data-skin] body.inMenu33 :is(#app,#nav){opacity:0!important;transition:opacity 105ms ease-out!important}
 html[data-skin] body #drawer.drawer{transition:opacity 150ms ease,visibility 0s 155ms;visibility:hidden}
 html[data-skin] body #drawer.drawer.open{transition:opacity 200ms ease-out;visibility:visible}
 html[data-skin] body #drawer.drawer aside{transform:translate3d(0,-10px,0);transition:transform 155ms ease-in!important}
@@ -5843,7 +5843,9 @@ function openDrawer(modes=false){
  <div class="orbit"><svg class="rail33" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" stroke-width="1"/></svg><div class="wheel" tabindex="0" role="listbox" aria-label="Pages">${links.map(([v,i,l],k)=>`<button role="option" tabindex="-1" id="option${k}"><span>${l}</span><i>${ic(i,26)}</i></button>`).join('')}</div></div>
  ${modes?'<div class="hint54">Glisse pour choisir</div>':''}<a class="wheelGo" data-dr="plans">Ouvrir</a></aside>`;
  trigger.setAttribute('aria-expanded','true');dr.inert=false;
- $('#app').inert=true;$('#nav').inert=true;document.body.classList.add('inMenu33');dr.classList.add('open');window.rpMenu?.();
+ /* L'écran caché est figé une fois le menu posé : le figer tout de suite recalcule ses ≈ 380 éléments avant la première image. Le menu le recouvre déjà. */
+ clearTimeout(dr.freeze);dr.freeze=setTimeout(()=>{if(dr.classList.contains('open')){$('#app').inert=true;$('#nav').inert=true}},420);
+ document.body.classList.add('inMenu33');dr.classList.add('open');window.rpMenu?.();
  const w=dr.querySelector('.wheel'),opts=[...w.children],go=dr.querySelector('.wheelGo');
  // The SVG and all button centres share one quadratic x(t). Only the Y scroll
  // coordinate is read during a gesture. A resize remeasures the CSS pixel grid.
@@ -5906,7 +5908,7 @@ function openDrawer(modes=false){
  dr.clear33=()=>{cancelAnimationFrame(frame);dr.ro?.disconnect();window.removeEventListener('resize',reflow)};
 }
 function closeDrawer(){
- const d=$('#drawer');d.clear33?.();d.clear33=null;d.ro=null;route33.afterMenu=performance.now()+165;document.body.classList.remove('inMenu33');d.classList.remove('open');d.inert=true;
+ const d=$('#drawer');clearTimeout(d.freeze);d.clear33?.();d.clear33=null;d.ro=null;route33.afterMenu=performance.now()+165;document.body.classList.remove('inMenu33');d.classList.remove('open');d.inert=true;
  $('#app').inert=false;$('#nav').inert=false;
  const btn=d.classList.contains('mode54')?$('.glassIcon53'):$('#hub');btn?.setAttribute('aria-expanded','false');btn?.focus({preventScroll:true})
 }
