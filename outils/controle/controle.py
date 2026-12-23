@@ -140,7 +140,8 @@ def design(nav,port,R):
                ('fin-de-seance',"closeModal();stopRest();setTimeout(()=>[...document.querySelectorAll('#workout .chk')].find(e=>e.offsetWidth)?.click(),400);setTimeout(()=>[...document.querySelectorAll('#workout button')].find(e=>/Terminer/.test(e.innerText)&&e.offsetWidth)?.click(),1200);setTimeout(()=>document.querySelector('#mOk')?.click(),2200)"),
                ('liste-exercices',"document.querySelector('#okFin')?.click();closeModal();location.hash='exercices';setTimeout(()=>document.querySelector('[data-cat=Tout]')?.click(),700)"),('fiche-exercice',"document.querySelector('[data-a=openEx]')?.click()"),
                ('seance-ouverte',"closeModal();location.hash='historique';setTimeout(()=>document.querySelectorAll('.h2-r')[1].click(),700)"),('modifier-seance',"document.querySelector('[data-a=editSess]')?.click()"),('ajouter-mesure',"closeModal();location.hash='corps';setTimeout(()=>[...document.querySelectorAll('#app button')].find(e=>/Ajouter/.test(e.innerText)).click(),700)"),
-               ('programmes',"closeModal();location.hash='seance';setTimeout(()=>document.querySelector('#app .hw-add')?.click(),700)"),('analyse',"closeModal();progTab='analyse';location.hash='progres'"),('courbe',"progTab='ex';render()")]:
+               ('programmes',"closeModal();location.hash='seance';setTimeout(()=>document.querySelector('#app .hw-add')?.click(),700)"),('analyse',"closeModal();progTab='analyse';location.hash='progres'"),('courbe',"progTab='ex';render()"),
+               ('playlists',"location.hash='seance';setTimeout(()=>musicToggle64(),700)"),*[(f'annee-{i}',"document.querySelector('#music64').hidden=true;openWrapped();clearTimeout(WR.t)" if i==1 else "wrGo(WR.i+1);clearTimeout(WR.t)") for i in range(1,9)]]:
                 if '--vues' in sys.argv:break
                 p.erreurs.clear();cle=f'{nom0}-{nom}'
                 try:
@@ -198,7 +199,12 @@ def parcours(nav,port,R):
             T['retour écran par écran']=p.evaluate("async()=>{for(const v of ['exercices','progres','historique','profil','seance']){location.hash=v;await new Promise(r=>setTimeout(r,350));if(view!==v)return false}return true}")
             p.evaluate("openWorkout()");p.wait_for_timeout(900);p.evaluate("[...document.querySelectorAll('#workout button')].find(e=>/Terminer/.test(e.innerText)&&e.offsetWidth).click()");p.wait_for_timeout(700);p.evaluate("document.querySelector('#mOk').click()");p.wait_for_timeout(2000)
             T['séance terminée et enregistrée']=p.evaluate("n=>!S.active&&S.sessions.length===n+1",n0)
-            p.evaluate("document.querySelector('#okFin').click()");p.wait_for_timeout(900);p.evaluate("location.hash='historique'");p.wait_for_timeout(700);T['séance dans l’historique']=p.evaluate("document.querySelectorAll('.h2-c').length===S.sessions.length")
+            T['records de fin de séance visibles']=p.evaluate("[...document.querySelectorAll('#sheet .prc')].every(e=>getComputedStyle(e).opacity=='1')")
+            p.evaluate("document.querySelector('#okFin').click()");p.wait_for_timeout(900)
+            T['bouton retour : menu, fiche, playlists, bilan annuel']=p.evaluate("""async()=>{const W=t=>new Promise(r=>setTimeout(r,t));location.hash='historique';await W(500);location.hash='profil';await W(500)
+             for(const [ouvre,sel] of [[()=>openDrawer(),'#drawer.open'],[()=>exSheet(S.sessions[0].exercises[0].exId),'#modal.open'],[()=>musicToggle64(),'#music64:not([hidden])'],[()=>openWrapped(),'#wr.open']]){ouvre();await W(700);if(!document.querySelector(sel))return false;history.back();await W(700);if(document.querySelector(sel)||view!=='profil')return false}
+             history.back();await W(700);return view==='historique'}""")
+            p.evaluate("location.hash='historique'");p.wait_for_timeout(700);T['séance dans l’historique']=p.evaluate("document.querySelectorAll('.h2-c').length===S.sessions.length")
             p.evaluate("location.hash='exercices'");p.wait_for_timeout(700);p.evaluate("document.querySelector('[data-cat=Tout]').click()");p.wait_for_timeout(1500);T['liste d’exercices complète']=p.evaluate("(()=>{const a=[...document.querySelectorAll('.moveline [data-a=openEx]')].map(e=>e.dataset.id).join(),b=allEx().map(e=>e.id).join();return a===b})()")
         except Exception as e:T['parcours interrompu : '+str(e).split('\n')[0][:140]]=False
         T['aucune erreur']=not p.erreurs
