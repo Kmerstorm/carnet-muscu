@@ -12272,7 +12272,9 @@ async function draw97(cv,light){
 }
 function vReport(){
  if(lock())return locked97(t('Bilan du mois','Monthly report'))
- const R=report97();setTimeout(()=>{const c=document.getElementById('cv97');if(c)draw97(c,theme37()==='l').catch(()=>{})},0)
+ const R=report97()
+ /* Dessin après la première image, hors page : l'écran s'affiche d'abord, puis reçoit une image finie (moins lourde à garder pendant l'animation). */
+ requestAnimationFrame(()=>requestAnimationFrame(async()=>{const c=document.getElementById('cv97');if(!c)return;try{const o=document.createElement('canvas');await draw97(o,theme37()==='l');const b=await createImageBitmap(o);if(c.isConnected)c.getContext('bitmaprenderer').transferFromImageBitmap(b);else b.close()}catch(e){}}))
  return head97(t('Bilan du mois','Monthly report'))+nav97(R.title[0].toUpperCase()+R.title.slice(1),mo<0,'mo97')+`<canvas id="cv97" class="cv97" width="1240" height="1754" role="img" aria-label="${esc(t('Bilan de ','Report for ')+R.title+' : '+R.cells.map(x=>x[0]+' '+x[3](x[1])).join(', '))}"></canvas><div class="two97"><button class="btn pri" onclick="share97('img')">${window.STORE84?t('Enregistrer l’image','Save image'):t('Partager l’image','Share image')}</button><button class="btn" onclick="share97('pdf')">${t('Enregistrer en PDF','Save as PDF')}</button></div>`
 }
 window.mo97=n=>{mo=Math.min(0,mo+n);soft91()}
