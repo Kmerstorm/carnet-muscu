@@ -4554,7 +4554,8 @@ const MAP=[
  [/\babs?\b|ab_wheel|abdo|crunch|relev|leg raise|dragon|gainage|plank/,['abs'],[]],
 ];
 const MUS_DEF={Pectoraux:[['chest'],['triceps','delts']],Dos:[['back','lats'],['biceps']],Épaules:[['delts'],['traps']],Jambes:[['quads','glutes'],['hams']],Bras:[['biceps','triceps'],['forearms']],Abdos:[['abs'],[]],Cardio:[[],[]]};
-function musclesOf(ex){if(ex._m)return ex._m;const s=(ex.n+' '+ex.id).toLowerCase();for(const [re,p,q] of MAP)if(re.test(s))return {p,q};const d=MUS_DEF[ex.m]||[[],[]];return {p:d[0],q:d[1]}}
+const mus104=new Map(); // un exercice se lit une fois, pas à chaque séance du carnet
+function musclesOf(ex){if(ex._m)return ex._m;const s=(ex.n+' '+ex.id).toLowerCase(),key=s+'|'+ex.m;let v=mus104.get(key);if(v)return v;for(const [re,p,q] of MAP)if(re.test(s)){v={p,q};break}if(!v){const d=MUS_DEF[ex.m]||[[],[]];v={p:d[0],q:d[1]}}mus104.set(key,v);return v}
 
 
 const MUS_FR={chest:'pectoraux',back:'haut du dos',lats:'grands dorsaux',traps:'trapèzes',delts:'deltoïdes',rdelts:'arrière d’épaule',biceps:'biceps',triceps:'triceps',forearms:'avant-bras',abs:'abdos',quads:'quadriceps',hams:'ischios',glutes:'fessiers',calves:'mollets',lowback:'lombaires',adductors:'adducteurs'};
