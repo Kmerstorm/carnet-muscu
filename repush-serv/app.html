@@ -600,7 +600,7 @@ body.resting .reo-fab{bottom:calc(104px + var(--sb))}
 .wr-bar i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}
 .wr-bar i b{display:block;height:100%;width:0;background:#fff}
 .wr-bar i.d b{width:100%}.wr-bar i.c b{animation:wrp 7s linear forwards}.wr-bar i.c:first-child b{animation-duration:6s}
-#wr:has(.wr-end.on) .wr-bar i.c b{animation:none;width:100%}
+#wr:has(.wr-end.on) .wr-bar i.c .wrb{animation:none;width:100%}
 @keyframes wrp{to{width:100%}}
 .wr-x{position:absolute;top:calc(env(safe-area-inset-top) + 22px);right:14px;z-index:3;background:rgba(0,0,0,.25);color:#fff;border:0;width:34px;height:34px;border-radius:50%;font-size:16px}
 .wr-s{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:70px 28px 40px;
@@ -1998,7 +1998,7 @@ html[data-skin=core] svg circle[fill]:not([fill=none]):not([fill=currentColor]):
 html[data-skin=core] .xs-hero img,html[data-skin=core] .xs img.photo,html[data-skin=core] .sheet img.photo{filter:grayscale(1) contrast(1.05) brightness(.92)}
 html[data-skin=core] .pgi path[stroke]{stroke:currentColor}
 /* barres d'objectifs du profil */
-html[data-skin=core] .mq-pb i,html[data-skin=core] .mq-bar i,html[data-skin=core] .prog-bar i,html[data-skin=core] [class*="bar"]>i{background:#F2F2F2!important}
+html[data-skin=core] .mq-pb i,html[data-skin=core] .mq-bar i,html[data-skin=core] .prog-bar i,html[data-skin=core] :is(.bar,.bar33,.bar79,.bar89,.bar97,.bars,.bars63,.bars74,.bars97,.bars98,.hl-bars,.ob62-bars,.pbar,.pg-bars,.rest-bar,.rs-hbar,.sectionbar,.sp-bar,.tbar,.wbars,.wr-bar,.wr-bars,.xs2-bar)>i{background:#F2F2F2!important}
 
 html[data-skin=core]{--blue:#F2F2F2}
 html[data-skin=core] #workout .icon-btn{color:#F2F2F2!important;border-color:#2A2A2A!important;background:#151515!important}
@@ -3378,7 +3378,7 @@ rp-thumb:before{background-size:cover;filter:blur(5px);transform:scale(1.25);opa
 html[data-skin] body #app .groups button rp-thumb.groupimg{padding:0!important;width:100%!important;height:100%!important;aspect-ratio:auto}
 html[data-skin] body #app .groups button:has(rp-thumb){height:auto;display:flex;flex-direction:column;align-items:stretch;background:var(--tile)!important;border-radius:17px}
 html[data-skin] body #app .groups button rp-thumb.groupimg{height:auto!important;aspect-ratio:4/3}
-html[data-skin] body #app .groups button:has(rp-thumb) strong{position:static;background:none!important;color:var(--ink)!important;font-size:20px!important;padding:7px 12px}
+html[data-skin] body #app .groups button:has(rp-thumb) .gm{position:static;background:none!important;color:var(--ink)!important;font-size:20px!important;padding:7px 12px}
 html[data-skin] body #workout #wkSlider .hero .hero-pic rp-thumb.hpic,html[data-skin] body #app .hw-av rp-thumb,html[data-skin] body #app .hw-ic rp-thumb{width:100%!important;height:100%!important;border-radius:inherit!important}
 html[data-skin] body #app .hw-ic:has(rp-thumb),html[data-skin] body #app .hw-av:has(rp-thumb){padding:0!important;background:none!important;border-radius:12px!important}
 html[data-skin] body #app .hw-av:has(rp-thumb){margin-left:-3px!important}
@@ -3722,7 +3722,7 @@ html[data-skin] body #modal #sheet .models41 h1{font:650 clamp(25px,7vw,34px)/1.
 .summary43{margin:16px 0;padding:16px;border:1px solid var(--rim);border-radius:20px;background:var(--glass36);display:grid;gap:10px}
 .summary43 div{display:flex;flex-wrap:wrap;gap:6px}.summary43 span{font-size:13px;padding:7px 9px;border-radius:11px;background:var(--tile)}
 #app .mq-tabs:has([data-id=analyse]){display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:2px!important}
-html[data-skin] body #app .trk+.mq-tabs:has([data-id=analyse]) button{width:auto!important;font-size:clamp(11px,3.35vw,15px)!important}
+html[data-skin] body #app .trk+.mq-tabs:has([data-id=analyse]) .mq-tab{width:auto!important;font-size:clamp(11px,3.35vw,15px)!important}
 .insights43{--blue43:#81bcff;--shade43:#ffffff10;color:var(--ink);font:500 15px/1.35 Glacier36;font-variant-numeric:tabular-nums}
 [data-skin=gympt] .insights43{--blue43:#205cc9;--shade43:#467fe911}
 .insights43 .pane43{margin:14px 0;padding:17px;border-radius:24px;border:1px solid var(--rim);background:var(--glass36);box-shadow:inset 0 1px 1px #ffffff18,0 8px 25px #0e23410a}
@@ -4065,7 +4065,7 @@ html[data-skin=gympt] .cover56:before{filter:saturate(.65) brightness(1.17)}
 html[data-skin=gympt] .mc49 .pref56 button.danger56{color:#aa243b}
 
 
-html:root[data-skin=core] body:has(.member56) #lightbox-bg i{opacity:.34!important}
+html:root[data-skin=core] body:has(.member56) #lightbox-bg .bgi{opacity:.34!important}
 .mc49:has(.member56){padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 #gate51.single54 .portal53:focus:not(:focus-visible){outline:none}
 
@@ -4445,7 +4445,7 @@ function openWrapped(){
     <div class="wr-grid"><div><b>${W.n}</b><span>séances</span></div><div><b>${W.h} h</b><span>à la salle</span></div><div><b>${fmt(Math.round(W.ton/100)/10)} t</b><span>soulevées</span></div><div><b>${W.prs}</b><span>records</span></div>${W.top[0]?`<div class="w2"><b>${esc(W.top[0].ex.n)}</b><span>exercice n°1</span></div>`:''}</div>
     <button class="wr-share" data-wr="share">Partager</button></div>`);
   let el=$('#wr');if(!el){el=document.createElement('div');el.id='wr';document.body.appendChild(el)}
-  el.innerHTML=`<div class="wr-bar">${S_.map(()=>'<i><b></b></i>').join('')}</div><button class="wr-x" data-wr="close" aria-label="Fermer">${ic('close',22)}</button>${S_.join('')}`;
+  el.innerHTML=`<div class="wr-bar">${S_.map(()=>'<i><b class="wrb"></b></i>').join('')}</div><button class="wr-x" data-wr="close" aria-label="Fermer">${ic('close',22)}</button>${S_.join('')}`;
   el.classList.add('open');WR={i:-1,n:S_.length,W,t:null};wrGo(0)}
 function wrGo(i){const el=$('#wr');if(!el||!WR)return;if(i<0)i=0;if(i>=WR.n){closeWrapped();return}
   WR.i=i;const sl=el.querySelectorAll('.wr-s'),bars=el.querySelectorAll('.wr-bar i');
@@ -5985,7 +5985,7 @@ function moveBrowser(){
  const sections=libraryMode==='Tous'&&!filter&&!category;
  const group=sections?`<div class="sectionbar"><h3>Groupes musculaires</h3><button data-cat="Tout">Voir tout</button></div><div class="groups">${MUSCLES.map((m,i)=>{
  let list=all.filter(e=>e.m===m);let ex=list.find(e=>e.id===['bench','pullup','ohp','squat','curl','crunch'][i]&&(lookup37(e.id)||photoOf(e)))||list.find(e=>lookup37(e.id)||photoOf(e))||list[0];
- return `<button data-cat="${m}">${ex?thumbOf(ex,'groupimg'):''}<strong>${m}</strong></button>`}).join('')}</div>`:'';
+ return `<button data-cat="${m}">${ex?thumbOf(ex,'groupimg'):''}<strong class="gm">${m}</strong></button>`}).join('')}</div>`:'';
  let list=libraryMode==='Récents'?recent:libraryMode==='Favoris'?all.filter(e=>liked(e.id)):category&&category!=='Tout'?all.filter(e=>e.m===category):sections?recent.slice(0,3):all;
  const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  list=list.filter(e=>(!exMusS.size||exMusS.has(subOf(e)))&&(!exEqS.size||exEqS.has(eqOf(e))||exEqS.has(e.k))&&(!exQ||decline41(e,exQ)||norm(e.n+' '+dn(e.n)).includes(norm(exQ))));
@@ -6297,7 +6297,7 @@ function wallpaper(){
  if(root.dataset.scene!==which)root.dataset.scene=which;
  if(root.dataset.route!==view)root.dataset.route=view;
  let bg=document.getElementById('lightbox-bg');
- if(!bg){bg=document.createElement('div');bg.id='lightbox-bg';bg.setAttribute('aria-hidden','true');bg.innerHTML='<i></i><b></b>';document.body.prepend(bg)}
+ if(!bg){bg=document.createElement('div');bg.id='lightbox-bg';bg.setAttribute('aria-hidden','true');bg.innerHTML='<i class="bgi"></i><b></b>';document.body.prepend(bg)}
  const work=$('#workout'),key=pick32(true);
  if(work.dataset.wall32!==key){
   work.dataset.wall32=key;
@@ -11886,7 +11886,7 @@ vProfil=function(){
  const records=recordCount94(),goal=s.goal||4,w0=mqMonday(Date.now()),wk=ss.filter(x=>x.date>=w0).length
  const N=Math.min(20,first?Math.max(1,Math.ceil((Date.now()-mqMonday(first))/(7*DAY))):0);let act=0;for(let i=0;i<N;i++){const a=w0-i*7*DAY;if(ss.some(x=>x.date>=a&&x.date<a+7*DAY))act++}
  const reg=N?Math.round(act/N*100):0,gl=(GOALS.find(g=>g[0]===s.objective)||GOALS[0])[1],lv=(LEVELS.find(g=>g[0]===(s.level||'inter'))||LEVELS[1])[1]
- const cell=(label,value)=>`<div><small>${label}</small><b>${value}</b></div>`
+ const cell=(label,value)=>`<div><small>${label}</small><b class="g89v">${value}</b></div>`
  return `<section class="identity40 id89">
  <div class="idrow40">${avatar40({...p,name})}<div><small>${l40('MON PROFIL','MY PROFILE')}</small><h1>${esc(name)}</h1></div></div>
  <div class="numbers40"><div><b>${ss.length}</b>${t43('Séances','Workouts')}</div><div><b>${records}</b>Records</div><div><b>${reg}%</b>${l40('Régularité','Consistency')}</div></div>
@@ -12058,7 +12058,7 @@ html[data-skin=gympt] body #modal #sheet :is(input:not([type=checkbox]):not([typ
 /* Clavier ouvert dans l'appli Android : la page rétrécit, la barre du bas recouvrait le champ en cours */
 html.kb103 body #nav,html.kb103 body #dock51{visibility:hidden!important;pointer-events:none!important}
 /* Taille « Normal » : les onglets et les mots tiennent dans leur case */
-@media(max-width:430px){html:root[data-skin]:not([style*="zoom: 0.86"]) body #app#app .mq-tabs.tabs91>.mq-tab{font-size:13.8px!important;letter-spacing:-.4px!important;padding:0 2px!important}html:root[data-skin]:not([style*="zoom: 0.86"]) body #app#app .grid89 b{font-size:15.5px!important;letter-spacing:-.4px;overflow-wrap:normal}}
+@media(max-width:430px){html:root[data-skin]:not([style*="zoom: 0.86"]) body #app#app .mq-tabs.tabs91>.mq-tab{font-size:13.8px!important;letter-spacing:-.4px!important;padding:0 2px!important}html:root[data-skin]:not([style*="zoom: 0.86"]) body #app#app .grid89 .g89v{font-size:15.5px!important;letter-spacing:-.4px;overflow-wrap:normal}}
 @media(max-width:360px){html:root[data-skin]:not([style*="zoom: 0.86"]) body #app#app .mq-tabs.tabs91>.mq-tab{font-size:12.6px!important;letter-spacing:-.5px!important}html:root[data-skin]:not([style*="zoom: 0.86"]) body #app[data-screen=objectifs] .mq-tabs>.mq-tab{font-size:13.6px!important;letter-spacing:-.45px!important;padding-inline:6px!important}}
 #app #exQ::placeholder{text-overflow:ellipsis}#app #exQ:placeholder-shown{text-overflow:ellipsis}
 /* Séance : boutons − / + et numéro de série plus faciles à toucher, dessin inchangé */
