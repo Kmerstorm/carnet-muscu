@@ -6157,7 +6157,7 @@ function launch33(fresh){
  const duration=quiet?480:note?2100:1480;
  let timer;
  const keyboard=document.activeElement!==document.body&&document.activeElement?.matches(':focus-visible');
- const controls=Array.from(panel.children).filter(el=>!el.inert),reveals=[];
+ const controls=Array.from(panel.children).filter(el=>!el.inert&&!el.hasAttribute('aria-hidden')),reveals=[];
  const m=matchMedia('(prefers-reduced-motion: reduce)');m.addEventListener?.('change',end);
  function end(){
   if(dismiss34!==end)return;
@@ -6168,11 +6168,11 @@ function launch33(fresh){
   window.removeEventListener('pagehide',end);
   window.removeEventListener('resize',fit);
   const focused=stage===document.activeElement;
-  stage.remove();for(const el of controls)el.inert=false;
+  stage.remove();for(const el of controls)el.removeAttribute('aria-hidden');
   if(keyboard&&focused&&panel.classList.contains('open'))panel.querySelector('[data-w=min]')?.focus({preventScroll:true})
  }
  function onHide(){if(document.hidden)end()}
- function onKey(e){if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();end()}}
+ function onKey(e){if(e.key==='Tab')e.preventDefault();if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();end()}}
  function fit(){
   title.style.removeProperty('font-size');
   let px=parseFloat(getComputedStyle(title).fontSize);
@@ -6188,7 +6188,7 @@ function launch33(fresh){
  document.addEventListener('keydown',onKey,true);
  window.addEventListener('pagehide',end);
  window.addEventListener('resize',fit);
- panel.append(stage);for(const el of controls)el.inert=true;
+ panel.append(stage);for(const el of controls)el.setAttribute('aria-hidden','true'); // l'écran de départ les recouvre et garde Tab ; `inert` recalculait toute la séance à la fin
  timer=setTimeout(end,duration+100);
  fit();if(keyboard)stage.focus({preventScroll:true});
  if(quiet)return;
