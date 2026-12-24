@@ -26,7 +26,9 @@ with sync_playwright() as pw:
         for k in range(2):
           for v in V:
             p.evaluate("location.hash='%s'"%('seance' if v!='seance' else 'profil'));p.wait_for_timeout(1000);g(v,"location.hash='%s'"%v)
-        p.evaluate("location.hash='seance'");p.wait_for_timeout(900);p.evaluate("document.querySelector('#nav [data-a=navSeance]').click()");p.wait_for_timeout(1500);g('démarrer',"document.querySelector('.qs-go').click()",5500)
+        p.evaluate("location.hash='seance'");p.wait_for_timeout(900)
+        for k in range(4):g('ouvrir le menu',"document.querySelector('#hub').click()",1100);g('fermer le menu',"document.querySelector('#drawer button[data-dr=close]').click()")
+        p.evaluate("document.querySelector('#nav [data-a=navSeance]').click()");p.wait_for_timeout(1500);g('démarrer',"document.querySelector('.qs-go').click()",5500)
         p.evaluate("document.querySelector('#workout .chk').click()");p.wait_for_timeout(1500)
         for k in range(3):g(*G[0]);g(*G[1])
         g(*G[2]);g(*G[2]);g(*G[3])
