@@ -8823,6 +8823,11 @@ function goSlide(i,target){
 }
 let wide32=window.innerWidth;/* lu au repos : le relire pendant le dessin force un calcul complet de la page */
 window.addEventListener('resize',()=>{wide32=window.innerWidth});
+/* Clavier ouvert (appli Android : la page rétrécit) : barre du bas masquée, champ en cours gardé visible */
+{let full=innerHeight,w=innerWidth;const root=document.documentElement,typing=()=>document.activeElement?.matches?.('textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file])')
+window.addEventListener('resize',()=>{const h=innerHeight;if(innerWidth!==w){w=innerWidth;full=h}full=Math.max(full,h)
+ const on=full-h>140&&typing()&&matchMedia('(pointer:coarse)').matches;if(on===root.classList.contains('kb103'))return;root.classList.toggle('kb103',on)
+ if(on)requestAnimationFrame(()=>{const e=document.activeElement,r=e.getBoundingClientRect();if(typing()&&(r.bottom>innerHeight-12||r.top<0))e.scrollIntoView({block:'center'})})})}
 function tabs32(){
  const a=S.active,el=$('#wkTabs');if(!a||!el)return;
  const groups=slidesOf(a),count=groups.length,limit=wide32<355?5:6;
@@ -12050,6 +12055,8 @@ html[data-skin=gympt] #sheet.finish36 .fin-top:after{background:linear-gradient(
 html[data-skin=gympt] body #modal #sheet :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){border:1px solid #bfd2ea!important}
 /* Coach : pastille d'exercices vide masquée */
 #app .hw-avs:empty{display:none}
+/* Clavier ouvert dans l'appli Android : la page rétrécit, la barre du bas recouvrait le champ en cours */
+html.kb103 body #nav,html.kb103 body #dock51{visibility:hidden!important;pointer-events:none!important}
 </style><style id="css91">
 /* Onglets : toute la largeur, plus hauts, plus espacés */
 html:root[data-skin] body #app#app .mq-tabs.tabs91{display:grid!important;grid-template-columns:repeat(var(--n91,3),minmax(0,1fr));gap:6px!important;width:100%!important;max-width:none!important;box-sizing:border-box;padding:6px!important;margin:4px 0 20px!important;border-radius:22px!important;overflow:visible}
