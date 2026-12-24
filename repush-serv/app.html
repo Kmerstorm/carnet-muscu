@@ -8627,7 +8627,7 @@ function mountChart(el0,pts0,mm0){
   const d=mono(P),base=Hh-p.b,n=B.length,li=n-1;
   const area=n>1?`<path d="${d}L${P[li][0].toFixed(1)},${base}L${P[0][0].toFixed(1)},${base}Z" fill="url(#gr)"/>`:'';
   const dots=n<=30?P.map((q,i)=>i===li?'':`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="3.2" fill="#fff" stroke="${COL}" stroke-width="2"/>`).join(''):'';
-  const lx=P[li][0],ly=P[li][1],lt=fv(B[li].y),tw=lt.length*7+16,bx=Math.min(Math.max(lx-tw/2,p.l),W-p.r-tw+8),by=ly-34<2?ly+12:ly-34;
+  const lx=P[li][0],ly=P[li][1],lt=fv(B[li].y),tw=lt.length*7+16,bx=Math.min(Math.max(lx-tw/2,p.l),W-p.r-tw+8),hit=y=>P.some((q,i)=>i<li&&q[0]>bx-5&&q[1]>y-5&&q[1]<y+27),by=ly-34<2||hit(ly-34)&&ly+36<base&&!hit(ly+12)?ly+12:ly-34;/* l'étiquette passe sous la courbe quand elle cacherait des points */
   const lab=`<g><rect x="${bx}" y="${by}" width="${tw}" height="22" rx="11" fill="#24243C"/><text x="${bx+tw/2}" y="${by+15}" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">${lt}</text></g>`;
   const xlT=TR?(()=>{let o='';const d=new Date(TR[0]);d.setDate(1);d.setMonth(d.getMonth()+1);for(;d.getTime()<TR[1];d.setMonth(d.getMonth()+(TR[1]-TR[0]>120*DAY?2:1))){const x=p.l+8+(d.getTime()-TR[0])/(TR[1]-TR[0])*(W-p.l-p.r-16);o+=`<text x="${x.toFixed(1)}" y="${Hh-8}" text-anchor="middle" fill="${GT}" font-size="11">${d.toLocaleDateString(locale29,{month:'short'}).replace('.','')}</text>`}return o})():'';
   const nl=Math.min(n,W<340?3:4),idx=n===1?[0]:[...new Set([...Array(nl)].map((_,k)=>Math.round(k*(n-1)/(nl-1))))];
@@ -12071,6 +12071,9 @@ html[data-skin=gympt]:not([data-coach58]) body #app .mc49 .pref56 .action49{back
 #app .cat98>b{display:block;margin-bottom:10px}
 /* Coach : « Ajouter une séance » ne touche plus le bas du cadre */
 html:root[data-coach58] body #app .studio53 .hw-list.cl62{padding-bottom:12px}
+/* Courbes : étiquette de la dernière valeur, reste violet → couleurs du thème ; jour choisi : point lisible sur le bleu */
+html[data-skin=core] body #app .chart-wrap rect[fill="#24243C"]{fill:#2b2e34}html[data-skin=gympt] body #app .chart-wrap rect[fill="#24243C"]{fill:#12305c}
+html[data-skin=gympt] body #app .days40 button:is(.today,.on,.sel) small i{background:#fff!important}
 </style><style id="css91">
 /* Onglets : toute la largeur, plus hauts, plus espacés */
 html:root[data-skin] body #app#app .mq-tabs.tabs91{display:grid!important;grid-template-columns:repeat(var(--n91,3),minmax(0,1fr));gap:6px!important;width:100%!important;max-width:none!important;box-sizing:border-box;padding:6px!important;margin:4px 0 20px!important;border-radius:22px!important;overflow:visible}
