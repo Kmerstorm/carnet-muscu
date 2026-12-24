@@ -135,6 +135,11 @@ def design(nav,port,R):
                 p.set_viewport_size({'width':l,'height':max(h,H)});p.wait_for_timeout(350);p.screenshot(path=f'{SORTIE}/{cle}.png');p.set_viewport_size({'width':l,'height':h})
             except Exception as e:pb=[{'type':'ecran-en-panne','el':v,'detail':str(e).split('\n')[0][:200]}]
             R['design'][cle]=pb+[{'type':'erreur','el':'','detail':x} for x in dict.fromkeys(p.erreurs)]
+        if role=='athlete' and '--vues' not in sys.argv and l<430: # réglage « Taille · Normal »
+            p.evaluate("document.documentElement.style.zoom=''")
+            for v in('seance','progres','historique','profil','reglages','objectifs','exercices'):
+                cle=f'{nom0}-normal-{v}';aller(p,v,role);p.wait_for_timeout(800);p.evaluate("scrollTo(0,0)");R['design'][cle]=p.evaluate(AUDIT);p.screenshot(path=f'{SORTIE}/{cle}.png')
+            p.evaluate("applyTheme()");p.wait_for_timeout(300)
         if role=='athlete':
             for nom,js in [('menu',"document.querySelector('#hub')?.click()"),('panneau-profil',"document.querySelector('.switch40')?.click()"),('demarrer',"document.querySelector('#nav [data-a=navSeance]')?.click()"),('seance-en-cours',"document.querySelector('.qs-go')?.click();setTimeout(()=>[...document.querySelectorAll('button,a')].find(e=>/Toucher pour passer/.test(e.innerText)&&e.offsetWidth)?.click(),900)"),('repos',"startRest(90)"),('menu-exercice',"[...document.querySelectorAll('#workout button')].find(e=>e.offsetWidth&&/options/i.test(e.getAttribute('aria-label')||e.title||'')||e.offsetWidth&&e.dataset.w=='menu')?.click()"),
                ('fin-de-seance',"closeModal();stopRest();setTimeout(()=>[...document.querySelectorAll('#workout .chk')].find(e=>e.offsetWidth)?.click(),400);setTimeout(()=>[...document.querySelectorAll('#workout button')].find(e=>/Terminer/.test(e.innerText)&&e.offsetWidth)?.click(),1200);setTimeout(()=>document.querySelector('#mOk')?.click(),2200)"),
@@ -204,6 +209,10 @@ def parcours(nav,port,R):
             T['bouton retour : menu, fiche, playlists, bilan annuel']=p.evaluate("""async()=>{const W=t=>new Promise(r=>setTimeout(r,t));location.hash='historique';await W(500);location.hash='profil';await W(500)
              for(const [ouvre,sel] of [[()=>openDrawer(),'#drawer.open'],[()=>exSheet(S.sessions[0].exercises[0].exId),'#modal.open'],[()=>musicToggle64(),'#music64:not([hidden])'],[()=>openWrapped(),'#wr.open']]){ouvre();await W(700);if(!document.querySelector(sel))return false;history.back();await W(700);if(document.querySelector(sel)||view!=='profil')return false}
              history.back();await W(700);return view==='historique'}""")
+            # clavier de l'appli Android : la page rétrécit ; le champ reste visible et la barre du bas s'efface
+            p.evaluate("location.hash='mycoach';setTimeout(()=>goto50('form','a1'),500)");p.wait_for_timeout(1500);p.locator('#app textarea').nth(4).click(timeout=5000);p.set_viewport_size({'width':390,'height':500});p.wait_for_timeout(500)
+            T['clavier ouvert : champ visible']=p.evaluate("(()=>{const e=document.activeElement,r=e.getBoundingClientRect();return e.matches('textarea')&&r.top>=0&&r.bottom<=innerHeight&&getComputedStyle(document.querySelector('#nav')).visibility==='hidden'})()")
+            p.set_viewport_size({'width':390,'height':844});p.wait_for_timeout(400);T['clavier fermé : barre revenue']=p.evaluate("getComputedStyle(document.querySelector('#nav')).visibility==='visible'")
             p.evaluate("location.hash='historique'");p.wait_for_timeout(700);T['séance dans l’historique']=p.evaluate("document.querySelectorAll('.h2-c').length===S.sessions.length")
             p.evaluate("location.hash='exercices'");p.wait_for_timeout(700);p.evaluate("document.querySelector('[data-cat=Tout]').click()");p.wait_for_timeout(1500);T['liste d’exercices complète']=p.evaluate("(()=>{const a=[...document.querySelectorAll('.moveline [data-a=openEx]')].map(e=>e.dataset.id).join(),b=allEx().map(e=>e.id).join();return a===b})()")
         except Exception as e:T['parcours interrompu : '+str(e).split('\n')[0][:140]]=False
