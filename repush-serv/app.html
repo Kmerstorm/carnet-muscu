@@ -8949,9 +8949,9 @@ $('#workout').addEventListener('input',e=>{
   const exEl=e.target.closest('.exb'),ent=A.exercises.find(q=>q.uid===exEl.dataset.u),s=ent.sets[+e.target.closest('[data-s]').dataset.s];
   if(x==='kg')e.target.classList.toggle('long32',e.target.value.length>=5);const v=pnum(e.target.value);s[x]=(x==='reps'||x==='t')&&v!=null?Math.round(v):(x==='rpe'&&v!=null?Math.min(10,Math.max(1,v)):x==='kg'?kg97(v):v);Store.saveActive();
 });
-function afterValidate(ent,s){
-  if(S.active&&S.active.past){const pr=prCheck(ent,s);if(pr){s.pr=true;Store.saveActive();redrawEx(ent.uid)}window.toast(pr?`Record : ${pr}`:'✓ Série validée',1800,pr?'':'ok');return}
-  const pr=prCheck(ent,s);if(pr){s.pr=true;Store.saveActive();redrawEx(ent.uid);try{navigator.vibrate&&navigator.vibrate([60,60,60,60,160])}catch(e){}}
+function afterValidate(ent,s,known){/* known : record déjà cherché et dessiné */
+  if(S.active&&S.active.past){const pr=known===undefined?prCheck(ent,s):known;if(pr&&known===undefined){s.pr=true;Store.saveActive();redrawEx(ent.uid)}window.toast(pr?`Record : ${pr}`:'✓ Série validée',1800,pr?'':'ok');return}
+  const pr=known===undefined?prCheck(ent,s):known;if(pr){if(known===undefined){s.pr=true;Store.saveActive();redrawEx(ent.uid)}try{navigator.vibrate&&navigator.vibrate([60,60,60,60,160])}catch(e){}}
   const toast=(m,ms,c)=>window.toast(pr?`Nouveau record : ${pr}`:m,pr?4000:ms,pr?'pr':c);
   const A=S.active,ex=getEx(ent.exId),i=ent.sets.indexOf(s);
   const next=ent.sets.slice(i+1).find(x=>!x.done);
@@ -9033,7 +9033,7 @@ $('#workout').addEventListener('click',async e=>{
         if(s.kg==null)s.kg=0;
         if(s.timed&&!s.t){toast('Indique la durée en secondes');ph[1].focus();return}
         if(!s.timed&&!s.reps){toast('Indique le nombre de reps');ph[1].focus();return}
-        s.done=true;s.doneAt=Date.now();actSet=null;JUST=ent.uid+'|'+si;try{navigator.vibrate&&navigator.vibrate([20,40,20])}catch(err){}Store.saveActive();redrawEx(ent.uid);afterValidate(ent,s);
+        s.done=true;s.doneAt=Date.now();actSet=null;JUST=ent.uid+'|'+si;try{navigator.vibrate&&navigator.vibrate([20,40,20])}catch(err){}const pr=prCheck(ent,s)||null;if(pr)s.pr=true;Store.saveActive();redrawEx(ent.uid);afterValidate(ent,s,pr);
       }else{s.done=false;s.pr=false;Store.saveActive();redrawEx(ent.uid);toast('Série dé-validée')}
       break}
     case 'cgo':{const s0=ent.sets[0]||(ent.sets[0]={});s0.done=!s0.done;s0.kg=0;s0.reps=1;s0.doneAt=Date.now();if(s0.done)JUST=ent.uid+'|0';Store.saveActive();redrawEx(ent.uid);if(s0.done){try{navigator.vibrate&&navigator.vibrate([20,40,20])}catch(err){}toast('Objectif validé',1500,'ok');setTimeout(()=>JUST=null,600)}break}
