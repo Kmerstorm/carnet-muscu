@@ -4467,14 +4467,14 @@ async function wrShare(){const W=WR&&WR.W;if(!W)return;
   try{await Promise.all(['500','600','800'].map(w=>document.fonts.load(w+' 40px Glacier36')))}catch(e){}
   const F=(w,s)=>`${w} ${s}px Glacier36, sans-serif`;
   x.font=F(800,50);x.fillText('REPUSH',90,156);x.font=F(800,250);x.fillText(String(W.Y),78,440,920);
-  x.font=F(500,56);x.globalAlpha=.85;x.fillText('Mon année à la salle',90,530);x.globalAlpha=1;
-  const it=[[W.n,'séances'],[W.h+' h','à la salle'],[lb97()?vol97(W.ton):fmt(Math.round(W.ton/100)/10)+' t','soulevées'],[W.prs,'records battus'],[W.streak,'semaines d’affilée'],[W.pkg?'+'+w97(W.pkg):W.reps.toLocaleString(locale29),W.pkg?'traction lestée':'répétitions']];
+  x.font=F(500,56);x.globalAlpha=.85;x.fillText(t43('Mon année à la salle','My year at the gym'),90,530);x.globalAlpha=1;
+  const it=[[W.n,t43('séances','workouts')],[W.h+' h',t43('à la salle','at the gym')],[lb97()?vol97(W.ton):fmt(Math.round(W.ton/100)/10)+' t',t43('soulevées','lifted')],[W.prs,t43('records battus','personal bests')],[W.streak,t43('semaines d’affilée','weeks in a row')],[W.pkg?'+'+w97(W.pkg):W.reps.toLocaleString(locale29),W.pkg?t43('traction lestée','weighted pull-up'):t43('répétitions','reps')]];
   it.forEach(([v,l],k)=>{const cx=90+(k%2)*470,cy=700+Math.floor(k/2)*330;x.fillStyle='rgba(255,255,255,.14)';x.beginPath();x.roundRect(cx,cy,430,290,44);x.fill();
     x.fillStyle='#fff';x.font=F(800,96);x.fillText(String(v),cx+40,cy+150,350);x.font=F(500,42);x.globalAlpha=.8;x.fillText(l,cx+40,cy+225,350);x.globalAlpha=1});
-  if(W.top[0]){x.font=F(600,42);x.globalAlpha=.8;x.fillText('Exercice n°1',90,1760);x.globalAlpha=1;x.font=F(800,54);x.fillText(W.top[0].ex.n,90,1830,900)}
+  if(W.top[0]){x.font=F(600,42);x.globalAlpha=.8;x.fillText(t43('Exercice n°1','Top exercise'),90,1760);x.globalAlpha=1;x.font=F(800,54);x.fillText(dn(W.top[0].ex.n),90,1830,900)}
   const blob=await new Promise(r=>c.toBlob(r,'image/png'));const f=new File([blob],`REPUSH-${W.Y}.png`,{type:'image/png'});
   try{if(window.claude&&claude.use){const dl=await claude.use('downloads');if(dl){try{await dl.save({filename:f.name,data:blob});toast('Image enregistrée')}catch(e){if(!e||e.code!=='declined')toast('Partage indisponible ici')}return}}}catch(e){}
-  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Mon année '+W.Y});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:t43('Mon année ','My year ')+W.Y});return}}catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f.name;document.body.appendChild(a);a.click();a.remove();toast('Image enregistrée')}
 
 /* ============ exercise library ============ */
