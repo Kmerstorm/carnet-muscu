@@ -3,23 +3,22 @@
 Branche `agent-controle`. Rien ici n'est en ligne tant que Francois n'a pas donné son accord pour fusionner dans `main`.
 
 ## État
-- Dernière version de `main` contrôlée : c940dab (V103, Android 1.0.21). Toutes les corrections du 23/12 21 h y sont arrivées : la liste ci-dessous repart de zéro.
-- Mesures du 24/12 12 h (processeur ralenti 4×, main → branche, passages alternés, `gestes.py`, sombre / clair), image suivante : valider une série 88 → 56 / 88 → 45 ms · exercice suivant 58 → 50 / 71 → 47 ms · démarrer 242 → 187 / 231 → 198 ms · rouvrir 71 → 52 / 72 → 50 ms · réduire : pareil.
-- Chrono de séance : calcul de style 111 → 0 ms par 10 s ; pendant le repos 268 → 59 / 269 → 60 ms ; grand minuteur, travail total 3 660 → 2 080 / 3 670 → 1 970 ms par 10 s.
-- Ouverture : 2 540-2 820 ms au banc ; rien n'y a été changé.
+- Dernière version de `main` contrôlée : 6126df4 (V104, Android 1.0.22). Toutes les corrections du 24/12 12 h y sont arrivées : la liste ci-dessous repart de zéro.
+- Mesures du 24/12 20 h 38 (processeur ralenti 4×, main → branche, 3 passages alternés, `gestes.py`, sombre / clair), image suivante : ouvrir le menu 84 → 74 / 90 → 63 ms · fermer le menu 56 → 37 / 68 → 39 ms · décocher 68 → 46 / 49 → 40 ms · exercice suivant 53 → 48 / 55 → 44 ms. Calcul de style : ouvrir le menu 93 → 49 / 102 → 41 ms · démarrer 311 → 189 / 261 → 188 ms. Changement d'écran, réduire, rouvrir, repos : pareil (au bruit près).
+- Éléments recalculés : ouverture du menu 185 → 113, puis 249 → 0 une fois posé ; fermeture 375 → 103 ; fin de l'écran de départ 304 → presque rien (52 → 11 ms) ; fenêtre vidée après « Démarrer » 178 → 40.
+- Ouverture : 2 650-2 920 ms au banc ; rien n'y a été changé.
 
 ## Corrections en attente de l'accord de Francois
-- 24/12 12 h · Séance : le chrono et le minuteur ne recalculent plus toute la page à chaque seconde.
-- 24/12 12 h · Grand minuteur : seul le cadran est recalculé pendant que l'arc tourne.
-- 24/12 12 h · Séance : démarrer, rouvrir et changer d'exercice sans calculs répétés.
-- 24/12 12 h · Valider une série : un seul dessin, même en cas de record.
-- 24/12 12 h · Appli Android, clavier ouvert : la barre du bas s'efface et le champ en cours reste visible.
-- 24/12 12 h · Taille « Normal » : onglets, « Intermédiaire » et recherche tiennent dans leur case.
-- 24/12 12 h · Séance : boutons − / + et numéro de série plus faciles à toucher, dessin inchangé.
-- 24/12 12 h · My Coach en clair : champs et boutons clairs comme ailleurs ; titre « Partager aussi » décollé.
-- 24/12 12 h · Coach : « Ajouter une séance » décollé du bas du cadre.
-- 24/12 12 h · Courbes : étiquette aux couleurs du thème et qui ne cache plus les points ; calendrier clair : point visible sur le jour choisi.
-- 24/12 12 h · Clair : halo violet autour du champ en cours → bleu du thème.
+- 24/12 21 h · Toute l'appli : ouvrir ou fermer quelque chose ne recalcule plus tous les boutons et icônes de la page.
+- 24/12 21 h · Menu : ouverture et fermeture sans recalculer l'écran caché derrière.
+- 24/12 21 h · Démarrage de séance : plus de recalcul de toute la séance quand l'écran de départ s'efface.
+- 24/12 21 h · Progression : muscles de chaque exercice lus une seule fois (≈ 6 ms à la première ouverture).
+- 24/12 21 h · My Coach : titres, retour et haut de page comme les autres écrans ; les pages ne s'ouvrent plus décalées, barre REPUSH coupée.
+- 24/12 21 h · Fin de séance : le bandeau « Nouveau record » ne cache plus les records ; coupe décollée du nom.
+- 24/12 21 h · Progression et Records : traits en trop retirés.
+- 24/12 21 h · Clair : cases de l'éditeur de séance (mauves) et du programme de charge (grises) comme les autres champs.
+- 24/12 21 h · Petit écran en taille « Normal » : objectif d'eau, barre du bas et raccourcis My Coach ne se touchent plus.
+- 24/12 21 h · Bilan de l'année : image partagée en anglais quand l'appli est en anglais.
 
 ## Décisions de Francois
 - 22/12 : fiches d'exercice (onglet Technique compris) : ne pas y toucher, ses petits conseils lui conviennent.
@@ -28,15 +27,18 @@ Branche `agent-controle`. Rien ici n'est en ligne tant que Francois n'a pas donn
 - 23/12 : annonces : les photos des coachs seront des photos de profil, on doit les voir en entier.
 
 ## À traiter, par priorité
-1. Démarrer une séance : reste ≈ 155-200 ms (un calcul complet pour ajuster le titre, puis un second ≈ 40 ms quand la fenêtre est vidée 165 ms après). Piste : vider la fenêtre après l'animation.
-2. Changement d'écran : ≈ 40 ms de style pour 240-300 éléments ; seconde passe à la fin (`body.move78` retiré) et arrivée des lignes de l'historique (`content-visibility`).
-3. Progression, première ouverture : ≈ 40 ms de code (`stats43`, `musclesOf`), 10 ms ensuite ; garder les muscles en mémoire.
-4. Toute modification d'enfants dans `#workout` ou `#sheet` relance les règles `:has()` posées sur `body` (≈ 8 ms) : écrire dans le nœud texte (`say`) quand seul un chiffre change.
-5. Ordinateur, athlète : séance en cours et menu encore en colonne étroite ; fenêtres du coach noires au lieu de bleu nuit.
-6. Taille « Normal » en 320 px : « 2,5 L » sur deux lignes, « Progression » collé au bouton central de la barre.
-7. Bilan de l'année : textes de l'image partagée en français même en anglais.
-8. Flous : à mesurer sur un vrai téléphone avant d'y toucher.
-9. Ouverture : ≈ 2,6-3 s dont ≈ 2 s d'animation voulue. À reprendre avec `duel.py` et au moins 11 passages.
+1. Réduire la séance : 113-140 ms avant la première image, le geste le plus lent. Tout l'accueil est réécrit (438 éléments). Piste : ne remplacer que les blocs dont le texte a changé ; attention aux ajouts faits après le rendu (cloche, vignettes).
+2. Changement d'écran : ≈ 40 ms de style pour 240-300 éléments neufs ; seconde passe à l'arrivée des lignes de l'historique (`content-visibility`).
+3. Bandeau : `toast()` force une mise en page complète (≈ 24 ms) au moment où une série est cochée.
+4. Ordinateur, athlète : séance en cours et menu encore en colonne étroite ; fenêtres du coach noires au lieu de bleu nuit.
+5. Bilan de l'année : les pages elles-mêmes (pas l'image) sont à relire en anglais.
+6. Page « WhatsApp » encore dans le code côté athlète (`goto50('contact')`), sans bouton pour y aller : à retirer du code un jour.
+7. Flous : à mesurer sur un vrai téléphone avant d'y toucher.
+8. Ouverture : ≈ 2,6-3 s dont ≈ 2 s d'animation voulue. À reprendre avec `duel.py` et au moins 11 passages.
+
+## Règle à garder pour la vitesse (trouvée le 24/12 21 h)
+- Une règle du type `x:has(…) button`, `… i`, `… b`, `… strong` ou `[class*="…"]>i` / `[style*="…"] b` oblige le navigateur à recalculer TOUS les boutons, icônes… de la page dès qu'une classe change sur `body`, `#modal`, `#drawer`, `#workout`. Toujours finir ces sélecteurs par une classe précise (`.mq-tab`, `.gm`, `.bgi`, `.wrb`, `.g89v`).
+- `inert` posé sur un grand bloc recalcule tout son contenu ; `aria-hidden` ne coûte rien quand le bloc est déjà recouvert et que Tab est gardé.
 
 ## Essayé, sans gain mesuré (annulé)
 - Attendre la fin de lecture de la page avant le premier affichage ; poser le grain sur deux éléments au lieu de toute la page ; une image d'attente de moins avant le fondu.
@@ -61,9 +63,10 @@ Branche `agent-controle`. Rien ici n'est en ligne tant que Francois n'a pas donn
 
 - « Version undefined », chiffres vides dans Mes programmes du coach : carnet fictif du banc.
 - Cloche « +1 » et « 0 Modèles » collés au bord : voulus.
-- « Message de Camille » qui apparaît ou non selon l'instant de la photo.
+- « Message de Camille » sur presque toutes les photos : le banc recréait un message à chaque lecture (corrigé le 24/12 21 h).
 
 ## Zones contrôlées en plus
+- 24/12 21 h : glisser-déposer de l'éditeur de séance, focus du menu (les deux dans `parcours`), filtres et ajout d'exercice, éditeur, programme de charge, Mes programmes, Programmes REPUSH, pages Rappels et Entraînement de My Coach, recherche de restes de violet en clair, ouverture et fermeture du menu dans `gestes.py`. Reste : lecture d'une playlist enregistrée, clavier côté coach, pages du bilan de l'année en anglais.
 - 24/12 12 h : clavier ouvert (recherche, mesure, questionnaire, message, annuaire, réglages, série), taille « Normal » en 390 et 320 px, coût du chrono et des deux minuteurs. Le banc les couvre (`parcours`, écrans `normal-*`, `gestes.py`). Reste : glisser-déposer de l'éditeur, lecture d'une playlist enregistrée, clavier côté coach.
 - 23/12 21 h : bilan de l'année (8 pages + image partagée), playlists, bouton retour (menu, fiche, playlists, bilan annuel, séance), carte des records en fin de séance, gestes en séance (cocher, réduire, rouvrir). Le banc couvre désormais tout cela sauf les gestes en séance. Reste : clavier ouvert, taille « Normal », glisser-déposer de l'éditeur, lecture d'une playlist enregistrée.
 - 23/12 11 h 38 : pages Séries par muscle, Mon cycle, Sommeil/poids/calories, Bilan du mois, Photos ; My Coach (toutes les pages) ; fiche d'un athlète côté coach ; annuaire avec photos ; ordinateur à 1 024, 1 280, 1 440 et 1 920 px ; tablette. Le banc les couvre (`my:`, `@`, 1280 px, option `--racine` pour comparer deux versions). Reste : clavier ouvert, retour arrière du téléphone, bilan annuel, playlists, taille « Normal », glisser-déposer de l'éditeur.
@@ -76,3 +79,4 @@ Branche `agent-controle`. Rien ici n'est en ligne tant que Francois n'a pas donn
 - 23/12 11 h 38 : main 0a88598 puis 7e2e3dc, 203 écrans (131 avant), 8 types de défauts → 7. Deux gains de vitesse, version ordinateur reprise, annonces. Séance complète vérifiée dans les deux thèmes, aucune erreur.
 - 23/12 21 h : main 06ef55f, 239 écrans (203 avant), 8 corrections dont 3 de vitesse. Séance complète et bouton retour vérifiés dans les deux thèmes, aucune erreur.
 - 24/12 12 h : main c940dab, 260 écrans (239 avant), 11 corrections dont 4 de vitesse. Défauts sur les mêmes écrans : 8 → 6 types. Séance complète, clavier et bouton retour vérifiés dans les deux thèmes, aucune erreur.
+- 24/12 21 h : main 6126df4 (V104), 260 écrans, 10 corrections dont 4 de vitesse. Défauts : 8 → 7 types. Séance complète, menu, éditeur, clavier et bouton retour vérifiés dans les deux thèmes, aucune erreur.
