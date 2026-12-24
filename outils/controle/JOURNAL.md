@@ -19,6 +19,7 @@ Branche `agent-controle`. Rien ici n'est en ligne tant que Francois n'a pas donn
 - 24/12 12 h · My Coach en clair : champs et boutons clairs comme ailleurs ; titre « Partager aussi » décollé.
 - 24/12 12 h · Coach : « Ajouter une séance » décollé du bas du cadre.
 - 24/12 12 h · Courbes : étiquette aux couleurs du thème et qui ne cache plus les points ; calendrier clair : point visible sur le jour choisi.
+- 24/12 12 h · Clair : halo violet autour du champ en cours → bleu du thème.
 
 ## Décisions de Francois
 - 22/12 : fiches d'exercice (onglet Technique compris) : ne pas y toucher, ses petits conseils lui conviennent.
@@ -74,4 +75,4 @@ Branche `agent-controle`. Rien ici n'est en ligne tant que Francois n'a pas donn
 - 22/12 18 h (demande de Francois) : reste de la liste traité, 4 corrections de plus. Défauts repérés : 20 → 4 types environ. Séance complète revérifiée dans les deux thèmes.
 - 23/12 11 h 38 : main 0a88598 puis 7e2e3dc, 203 écrans (131 avant), 8 types de défauts → 7. Deux gains de vitesse, version ordinateur reprise, annonces. Séance complète vérifiée dans les deux thèmes, aucune erreur.
 - 23/12 21 h : main 06ef55f, 239 écrans (203 avant), 8 corrections dont 3 de vitesse. Séance complète et bouton retour vérifiés dans les deux thèmes, aucune erreur.
-- 24/12 12 h : main c940dab, 260 écrans (239 avant), 10 corrections dont 4 de vitesse. Défauts sur les mêmes écrans : 8 → 6 types. Séance complète, clavier et bouton retour vérifiés dans les deux thèmes, aucune erreur.
+- 24/12 12 h : main c940dab, 260 écrans (239 avant), 11 corrections dont 4 de vitesse. Défauts sur les mêmes écrans : 8 → 6 types. Séance complète, clavier et bouton retour vérifiés dans les deux thèmes, aucune erreur.
