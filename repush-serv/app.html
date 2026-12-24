@@ -8795,8 +8795,8 @@ function showGroup32(target,animate=true){
  if(!root)return;
  const next=g?.find(e=>e.uid===target)||g?.find(e=>e.uid===a.shown32)||g?.find(e=>!exDone(e))||g?.[0];
  a.shown32=next?.uid||null;
- let pane=root.firstElementChild;const prev33=pane?+pane.dataset.i:a.cur;
- if(!pane||+pane.dataset.i!==a.cur){
+ let pane=root.firstElementChild;const prev33=pane?+pane.dataset.i:a.cur,kept=prev33===a.cur&&!!pane;
+ if(!kept){
   const bn=groups.slice(0,a.cur).filter(x=>x.length>1).length;
   const content=g?g.map((e,j)=>exBlock(e,g.length>1?String.fromCharCode(65+bn%26)+(j+1):'')).join('')+`<div class="nextbtn">${a.cur>0?'<button class="btn" data-w="prev">'+ic('chevron-left',18,'inl')+'Précédent</button>':''}<button class="btn" data-w="next">${a.cur<groups.length-1?'Suivant':'Fin de séance'}${ic('chevron-right',18,'inl')}</button></div>`:summary32(a,groups);
   root.innerHTML=`<div class="slide" data-i="${a.cur}"><div class="in">${content}</div></div>`;
@@ -8805,7 +8805,7 @@ function showGroup32(target,animate=true){
 
  }
  pane.querySelectorAll('.exb').forEach(el=>el.hidden=el.dataset.u!==a.shown32);
- pane.scrollTop=0;
+ if(kept)pane.scrollTop=0;
  if(g?.length>1&&next){
   const nextBtn=pane.querySelector('[data-w=next]');
   if(nextBtn)nextBtn.firstChild.textContent=groups.length-1>a.cur||g.at(-1)!==next?(eng29?'Next':'Suivant'):(eng29?'Finish workout':'Fin de séance');
@@ -8821,9 +8821,11 @@ function goSlide(i,target){
  if(index===A.cur&&!target){const g=slidesOf(A)[index];if(g?.length>1)target=g[(g.indexOf(activeExercise32())+1)%g.length].uid;else{$('#wkSlider .slide')?.scrollTo({top:0,behavior:'instant'});return}}
  actSet=null;A.cur=index;showGroup32(target);Store.saveActive();
 }
+let wide32=window.innerWidth;/* lu au repos : le relire pendant le dessin force un calcul complet de la page */
+window.addEventListener('resize',()=>{wide32=window.innerWidth});
 function tabs32(){
  const a=S.active,el=$('#wkTabs');if(!a||!el)return;
- const groups=slidesOf(a),count=groups.length,limit=window.innerWidth<355?5:6;
+ const groups=slidesOf(a),count=groups.length,limit=wide32<355?5:6;
  const grouped=count>limit,cap=grouped?limit-1:limit;
  const page=grouped?Math.min(Math.floor((el.page32??a.cur)/cap)*cap,Math.floor((count-1)/cap)*cap):0;
  delete el.page32;
@@ -8844,7 +8846,7 @@ function tabs32(){
 function drawTabs(){
  const a=S.active,el=$('#wkTabs');if(!a||!el)return;
  itineraryBar();
- const groups=slidesOf(a),key=groups.map(g=>g.map(e=>e.exId).join('/')).join('|')+'-'+(window.innerWidth<355?5:6);
+ const groups=slidesOf(a),key=groups.map(g=>g.map(e=>e.exId).join('/')).join('|')+'-'+(wide32<355?5:6);
  if(el.dataset.key!==key||!el.querySelector('[data-i="'+a.cur+'"]')&&a.cur<groups.length&&!el.paging32)tabs32();
  el.paging32=false;
  el.classList.toggle('reo',!!reo);
