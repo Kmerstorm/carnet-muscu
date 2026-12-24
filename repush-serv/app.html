@@ -7195,7 +7195,7 @@ function mode48(){
 }
 function home47(){return mode48()}
 function pro50(){return canCoach52&&view==='mycoach-coach'}
-function goto50(p='',id=id50){page50=p;if(!canCoach52)seen75(p);id50=id;error50='';render();window.scrollTo(0,0);document.querySelector('.mc49')?.scrollIntoView({block:'start'})}
+function goto50(p='',id=id50){page50=p;if(!canCoach52)seen75(p);id50=id;error50='';render();window.scrollTo(0,0);if(canCoach52)document.querySelector('.mc49')?.scrollIntoView({block:'start'})}
 function local50(q,pro=pro50()){
  const key='repush50.'+PROF, token=()=>crypto.randomUUID(), db=JSON.parse(storage52.getItem(key)||'null')||{rows:[{id:'sample',name:'Alex',coach:'Camille',owner:'test',member:'sample',training:{msg:'Haut du corps\nTractions · 4 × 6\nDéveloppé couché · 3 × 10\nRowing · 3 × 12'},food:{msg:'Déjeuner\nRiz, poulet grillé et légumes de saison.'},chat:[{by:'coach',msg:'Comment se sont passées tes tractions ?',time:Date.now()}],feedback:[]}],active:'sample'}
  const member=q.op==='join'?token():db.active
@@ -12086,6 +12086,12 @@ html:root body #app#app .back97{border-top:0;margin-bottom:0}
 #sheet .fin-ex .grow b>svg.inl{margin:-2px 0 0 5px}
 /* Clair : cases de l'éditeur de séance (dernier reste de violet) et du programme de charge (grisées) comme les autres champs */
 html:root[data-skin=gympt] body #modal #sheet#sheet :is(.ri input,.loads40 :is(input,select):not([type=checkbox])){background-color:#eaf3ff!important}
+/* My Coach côté athlète : mêmes titres et même retour que les autres pages */
+html:root:not([data-coach58]) body #app#app .mc49>h1{font:700 clamp(32px,10vw,50px)/1.04 Barlow,system-ui,sans-serif!important;letter-spacing:-.018em!important;text-transform:uppercase;color:var(--ink)!important;margin:0 2px 20px}
+html:root:not([data-coach58]) body #app#app .mc49>.head49{margin:-5px 0 2px}
+html:root:not([data-coach58]) body #app#app .mc49 .back50{font-size:15px;font-weight:650;min-height:42px;padding:0}
+html:root:not([data-coach58]) body #app#app .mc49>.head49 .tag49{font-size:11.5px}
+.mc49 .glass49>:is(h2,form>h2:first-child):first-child,.mc49 .glass49>form:first-child>h2:first-child{margin-top:4px}
 </style><style id="css91">
 /* Onglets : toute la largeur, plus hauts, plus espacés */
 html:root[data-skin] body #app#app .mq-tabs.tabs91{display:grid!important;grid-template-columns:repeat(var(--n91,3),minmax(0,1fr));gap:6px!important;width:100%!important;max-width:none!important;box-sizing:border-box;padding:6px!important;margin:4px 0 20px!important;border-radius:22px!important;overflow:visible}
