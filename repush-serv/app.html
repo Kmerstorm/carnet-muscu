@@ -9345,7 +9345,7 @@ async function finishWorkout(){
   const trend=exs.map(e=>{const ex=getEx(e.exId),now=Math.max(0,...e.sets.filter(x=>!x.warm&&!x.drop).map(x=>e1x(x,ex))),pv=histFor(e.exId,sess.date)[0];if(!pv||!now)return null;const was=Math.max(...pv.sets.map(x=>e1x(x,ex)));return {n:dn(ex.n),d:Math.round((now/was-1)*1000)/10}}).filter(Boolean);
   const bests=exs.map(e=>{const ex=getEx(e.exId),ws=e.sets.filter(x=>!x.warm);if(!ws.length)return null;let b=ws[0],bv=-1;for(const x of ws){const v=e1x(x,ex);if(v>bv){bv=v;b=x}}const tr=trend.find(t=>t.n===dn(ex.n));const pr=prs.some(p=>p.n===ex.n);return {n:dn(ex.n),k:ex.k,b,ns:ws.length,tr,pr}}).filter(Boolean);
   try{window.IronNative&&IronNative.widgetUpdate&&IronNative.widgetUpdate()}catch(e){}
-  closeWorkout();
+  closeWorkout();if($('#toast').classList.contains('pr'))$('#toast').classList.remove('show'); // le bilan montre déjà ce record
   openModal(`<div class="fin-top"><div class="tag36">${esc(sess.name)} · ${nsets} ${eng29?(nsets===1?'set':'sets'):(nsets===1?'série':'séries')}</div><h3>${eng29?'Workout<br>complete.':'Séance<br>terminée.'}</h3><div class="faint">${failed43?t43('Enregistrement en attente','Save pending'):prs.length?prs.length+(eng29?' personal bests':(prs.length>1?' records personnels':' record personnel')):(eng29?'Workout saved':'Séance enregistrée')}</div></div>
    <div class="tiles" style="margin-top:14px"><div class="tile"><div class="v num">${fdur(sess.duration)}</div><div class="l">durée</div></div><div class="tile"><div class="v num">${vol97(vol)}</div><div class="l">${dv==null?'volume':`<span style="color:${dv>=0?'var(--ok)':'var(--bad)'}">${dv>=0?'+':''}${dv}%</span> vs dernière`}</div></div><div class="tile"><div class="v num">${exs.length}</div><div class="l">${exs.length>1?(eng29?"Exercises":"Exercices"):eng29?"Exercise":"Exercice"}</div></div></div>
    ${finish43(exs)}
@@ -12082,6 +12082,8 @@ html[data-skin=gympt] body #app .days40 button:is(.today,.on,.sel) small i{backg
 html:root body #app#app .simple63>.row63:last-child,html:root body #app#app .simple63>details:last-child>.row63:last-child,html:root body #app#app .rec97>.row63:nth-last-child(2){border-bottom:0;padding-bottom:4px}
 /* Records : pas de trait au-dessus du retour */
 html:root body #app#app .back97{border-top:0;margin-bottom:0}
+/* Bilan de fin de séance : la coupe décollée du nom */
+#sheet .fin-ex .grow b>svg.inl{margin:-2px 0 0 5px}
 </style><style id="css91">
 /* Onglets : toute la largeur, plus hauts, plus espacés */
 html:root[data-skin] body #app#app .mq-tabs.tabs91{display:grid!important;grid-template-columns:repeat(var(--n91,3),minmax(0,1fr));gap:6px!important;width:100%!important;max-width:none!important;box-sizing:border-box;padding:6px!important;margin:4px 0 20px!important;border-radius:22px!important;overflow:visible}
