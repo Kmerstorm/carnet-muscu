@@ -2533,7 +2533,7 @@ body:has(#drawer.open),body:has(#modal.open){overflow:hidden}
 #app.pg-in.pg-l{--way:20px}
 #app.pg-in.pg-r{--way:-20px}
 #workout.open{animation:sheetEnter .32s var(--glide)!important}
-#workout.returning{display:flex;pointer-events:none;animation:moveOut .18s ease-in both!important}
+#workout.returning{display:flex;animation:moveOut .18s ease-in both!important}
 #nav a,#hub{transition:background .22s,color .2s,transform .2s}
 #nav a:active,#hub:active{transform:scale(.94)}
 #app .h2-d{animation:swapIn .24s var(--glide)}
@@ -7719,6 +7719,16 @@ function repushHome(old,nextR,pwk,done){
  return h+strip+rest;
 }
 
+/* Accueil réaffiché : seuls les blocs dont le contenu change sont remplacés. Le moindre doute (thème, blocs ajoutés, autre structure) → affichage complet. */
+const home78={};
+function patch78(app,h){
+ const page=app.children[1];if(!home78.h||!page||page!==home78.page||app.children.length!==2||home78.skin!==document.documentElement.dataset.skin)return false
+ const [a,b]=[home78.h,h].map(x=>{const t=document.createElement('template');t.innerHTML=x;return t.content.children}),live=[...page.children]
+ if(a.length!==2||b.length!==2||!a[0].isEqualNode(b[0]))return false
+ const A=[...a[1].children],B=[...b[1].children];if(A.length!==B.length||A.length!==live.length||live.some((e,i)=>e.tagName!==A[i].tagName||e.classList[0]!==A[i].classList[0]))return false
+ live.forEach((e,i)=>{if(!A[i].isEqualNode(B[i]))e.replaceWith(B[i])});return true
+}
+
 function render(){
  /* Position et focus lus et relâchés avant tout changement : après, le navigateur recalculerait l'ancien écran pour rien. */
  const y29=render.y33??window.scrollY,focus33=document.activeElement;if(focus33?.matches?.('#app a,#app button'))focus33.blur()
@@ -7737,7 +7747,7 @@ function render(){
   const changed=render.last!==view||render.force||view==='progres'&&render.tab!==progTab;
   const tabsOnly=render.last===view&&view==='progres'&&app.querySelector('.mq-tabs')&&h.includes('class="mq-tabs"')
   const tabOrder33=['global','analyse','ex','records'],dir33=Math.sign(tabOrder33.indexOf(progTab)-tabOrder33.indexOf(render.tab));
-  render.tab=progTab;render.force=false;render.last=view;
+  const same78=render.last===view;render.tab=progTab;render.force=false;render.last=view;
   render.anim?.cancel()
   if(tabsOnly){
     const t=document.createElement('template');t.innerHTML=h;
@@ -7749,7 +7759,8 @@ function render(){
     tabs.after(area)
     if(changed)render.anim=enter33(area,dir33*10,1,190,0,.43)
   }else{
-    app.innerHTML=h
+    if(!(same78&&view==='seance'&&patch78(app,h)))app.innerHTML=h
+    home78.h=h;home78.page=app.querySelector('.page33');home78.skin=document.documentElement.dataset.skin
     if(changed&&!crossFrame33&&pj>=0)render.anim=enter33(app.querySelector('.page33'),Math.sign(pi-pj)*11,pi===pj?6:1,215,0,.36)
   }
   if(view==='progres'||view==='stats'||view==='records')mountChart();
@@ -8721,6 +8732,8 @@ function startWorkout(name,exs,routineId){
 let recCache={};
 function openWorkout(fresh=false){dismiss34?.();clearTimeout(closeWorkout.exit33);recCache={};keepAwake(true);$('#workout').classList.remove('returning');$('#workout').classList.add('open');document.body.style.overflow='hidden';drawWorkout();resumeRest();launch33(fresh===true)}
 function resumeRest(){const R=S.active&&S.active.rest;if(!R||rest.iv)return;if(Number.isFinite(R.end)){rest.alert55=R.end<Date.now();rest.paused=R.paused||0;clockButton();rest.total=R.total;rest.end=R.end;$('#rest').classList.add('open');document.body.classList.add('resting');tickRest();rest.iv=setInterval(tickRest,250);if(!rest.paused)armNotif()}else{delete S.active.rest}}
+/* Séance qui se referme (0,2 s) : touchers ignorés ici plutôt que par pointer-events, dont l'héritage recalculait les 170 éléments de la séance. */
+for(const t of ['pointerdown','touchstart','mousedown','click'])$('#workout').addEventListener(t,e=>{const c=e.currentTarget.classList;if(c.contains('returning')&&!c.contains('open')){e.stopPropagation();if(t==='click')e.preventDefault()}},{capture:true,passive:t==='touchstart'})
 function closeWorkout(){const y33=window.scrollY/* lu avant tout changement, comme dans render */;document.getElementById("music64").hidden=true;dismiss34?.();clearTimeout(autoNext32);reo=null;keepAwake(false);const panel=$('#workout');movement33.get(panel)?.cancel();clearTimeout(closeWorkout.exit33);if(panel.classList.contains('open')&&!reduced()){panel.classList.add('returning');closeWorkout.exit33=setTimeout(()=>panel.classList.remove('returning'),178)}panel.classList.remove('open');document.body.style.overflow='';if(!S.active)stopRest();render.y33=y33;try{render()}finally{render.y33=null}}
 function recOf(e){const k=e.uid+':'+e.min+':'+e.max;if(!recCache[k])recCache[k]=recommend(e.exId,e.min,e.max);return recCache[k]}
 function slidesOf(A){const out=[];for(const e of A.exercises){const last=out[out.length-1];if(e.group&&last&&last[0].group===e.group)last.push(e);else out.push([e])}return out}
