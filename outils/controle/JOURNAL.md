@@ -3,22 +3,18 @@
 Branche `agent-controle`. Rien ici n'est en ligne tant que Francois n'a pas donné son accord pour fusionner dans `main`.
 
 ## État
-- Dernière version de `main` contrôlée : 6126df4 (V104, Android 1.0.22). Toutes les corrections du 24/12 12 h y sont arrivées : la liste ci-dessous repart de zéro.
-- Mesures du 24/12 20 h 38 (processeur ralenti 4×, main → branche, 3 passages alternés, `gestes.py`, sombre / clair), image suivante : ouvrir le menu 84 → 74 / 90 → 63 ms · fermer le menu 56 → 37 / 68 → 39 ms · décocher 68 → 46 / 49 → 40 ms · exercice suivant 53 → 48 / 55 → 44 ms. Calcul de style : ouvrir le menu 93 → 49 / 102 → 41 ms · démarrer 311 → 189 / 261 → 188 ms. Changement d'écran, réduire, rouvrir, repos : pareil (au bruit près).
-- Éléments recalculés : ouverture du menu 185 → 113, puis 249 → 0 une fois posé ; fermeture 375 → 103 ; fin de l'écran de départ 304 → presque rien (52 → 11 ms) ; fenêtre vidée après « Démarrer » 178 → 40.
-- Ouverture : 2 650-2 920 ms au banc ; rien n'y a été changé.
+- Dernière version de `main` contrôlée : dba9f9b (V105, Android 1.0.23). Toutes les corrections du 24/12 21 h y sont arrivées : la liste ci-dessous repart de zéro.
+- Mesures du 25/12 11 h 38 (processeur ralenti 4×, main → branche, 9 tours alternés, `repetes.py`, sombre / clair), image suivante : réduire la séance 152 → 85 / 141 → 68 ms · « + 250 ml » 105 → 87 / 118 → 61 ms. Style et mise en page : réduire 102 → 39 / 86 → 39 ms · eau 49 → 23 / 44 → 19 ms. Cocher, décocher, rouvrir : pareil (au bruit près).
+- Grand minuteur, calcul de style sur 6 s (`gestes.py`) : 548 → 190 / 580 → 247 ms.
+- Éléments recalculés : réduire 431 → 58 ; « + 250 ml » 241 → 106 ; remplacer la carte « Prochaine séance » 172 → 43.
+- Ouverture : ≈ 2 650 ms au banc ; rien n'y a été changé.
 
 ## Corrections en attente de l'accord de Francois
-- 24/12 21 h · Toute l'appli : ouvrir ou fermer quelque chose ne recalcule plus tous les boutons et icônes de la page.
-- 24/12 21 h · Menu : ouverture et fermeture sans recalculer l'écran caché derrière.
-- 24/12 21 h · Démarrage de séance : plus de recalcul de toute la séance quand l'écran de départ s'efface.
-- 24/12 21 h · Progression : muscles de chaque exercice lus une seule fois (≈ 6 ms à la première ouverture).
-- 24/12 21 h · My Coach : titres, retour et haut de page comme les autres écrans ; les pages ne s'ouvrent plus décalées, barre REPUSH coupée.
-- 24/12 21 h · Fin de séance : le bandeau « Nouveau record » ne cache plus les records ; coupe décollée du nom.
-- 24/12 21 h · Progression et Records : traits en trop retirés.
-- 24/12 21 h · Clair : cases de l'éditeur de séance (mauves) et du programme de charge (grises) comme les autres champs.
-- 24/12 21 h · Petit écran en taille « Normal » : objectif d'eau, barre du bas et raccourcis My Coach ne se touchent plus.
-- 24/12 21 h · Bilan de l'année : image partagée en anglais quand l'appli est en anglais.
+- 25/12 12 h · Séance réduite et « + 250 ml » : seuls les blocs de l'accueil qui changent sont refaits, au lieu de tout l'écran.
+- 25/12 12 h · Toute l'appli : ajouter ou remplacer un bloc ne recalcule plus tout ce qui le suit.
+- 25/12 12 h · Grand minuteur : trois fois moins de travail pour l'anneau, même aspect.
+- 25/12 12 h · Appli en anglais : pages coach, My Coach, objectifs, annuaire, import et bilan de l'année traduits (≈ 240 textes, dates comprises).
+- 25/12 12 h · Appli en anglais : les messages, avis et annonces écrits par les personnes ne sont plus modifiés par la traduction ; un choix de liste envoie toujours sa valeur d'origine.
 
 ## Décisions de Francois
 - 22/12 : fiches d'exercice (onglet Technique compris) : ne pas y toucher, ses petits conseils lui conviennent.
@@ -27,18 +23,22 @@ Branche `agent-controle`. Rien ici n'est en ligne tant que Francois n'a pas donn
 - 23/12 : annonces : les photos des coachs seront des photos de profil, on doit les voir en entier.
 
 ## À traiter, par priorité
-1. Réduire la séance : 113-140 ms avant la première image, le geste le plus lent. Tout l'accueil est réécrit (438 éléments). Piste : ne remplacer que les blocs dont le texte a changé ; attention aux ajouts faits après le rendu (cloche, vignettes).
+1. Démarrer une séance : 175-215 ms avant la première image, désormais le geste le plus lent (toute la séance écrite d'un coup + écran de départ).
 2. Changement d'écran : ≈ 40 ms de style pour 240-300 éléments neufs ; seconde passe à l'arrivée des lignes de l'historique (`content-visibility`).
-3. Bandeau : `toast()` force une mise en page complète (≈ 24 ms) au moment où une série est cochée.
+3. Cocher une série : ≈ 100 ms de style et mise en page en plusieurs passes. Remplacer la mise en page forcée de `toast()` par une lecture d'opacité : essayé, aucun gain mesuré.
 4. Ordinateur, athlète : séance en cours et menu encore en colonne étroite ; fenêtres du coach noires au lieu de bleu nuit.
-5. Bilan de l'année : les pages elles-mêmes (pas l'image) sont à relire en anglais.
+5. Anglais : messages courts (bandeaux, confirmations) et fenêtres côté coach non passés en revue ; `anglais.py` ne voit que les écrans et la séance.
 6. Page « WhatsApp » encore dans le code côté athlète (`goto50('contact')`), sans bouton pour y aller : à retirer du code un jour.
 7. Flous : à mesurer sur un vrai téléphone avant d'y toucher.
 8. Ouverture : ≈ 2,6-3 s dont ≈ 2 s d'animation voulue. À reprendre avec `duel.py` et au moins 11 passages.
+- Passage du 25/12 20 h 38 : le dernier → bilan depuis le 22/12 et arrêt de la tâche. Chiffres d'origine : lignes « Passages » ci-dessous et historique git de ce fichier.
 
 ## Règle à garder pour la vitesse (trouvée le 24/12 21 h)
 - Une règle du type `x:has(…) button`, `… i`, `… b`, `… strong` ou `[class*="…"]>i` / `[style*="…"] b` oblige le navigateur à recalculer TOUS les boutons, icônes… de la page dès qu'une classe change sur `body`, `#modal`, `#drawer`, `#workout`. Toujours finir ces sélecteurs par une classe précise (`.mq-tab`, `.gm`, `.bgi`, `.wrb`, `.g89v`).
 - `inert` posé sur un grand bloc recalcule tout son contenu ; `aria-hidden` ne coûte rien quand le bloc est déjà recouvert et que Tab est gardé.
+- 25/12 : `x+x` entre balises (`div+div`, `span+span`), `*+*` et `input:checked+span` obligent à recalculer tout le contenu des blocs suivants à chaque ajout. Écrire `div:is(:where(:not(:first-of-type)),b)` (même priorité) et `input:where([type=checkbox]):checked+span`. `:not(:checked)+span` reste coûteux même ainsi : poser l'état normal puis l'état coché.
+- `pointer-events` s'hérite : le changer sur un grand bloc recalcule tout son contenu (écouter et bloquer les touchers à la place).
+- `patch78` : ne vaut que pour l'accueil ; l'état est dans `home78`. `parcours` vérifie que le résultat est identique à un affichage complet.
 
 ## Essayé, sans gain mesuré (annulé)
 - Attendre la fin de lecture de la page avant le premier affichage ; poser le grain sur deux éléments au lieu de toute la page ; une image d'attente de moins avant le fondu.
@@ -66,6 +66,7 @@ Branche `agent-controle`. Rien ici n'est en ligne tant que Francois n'a pas donn
 - « Message de Camille » sur presque toutes les photos : le banc recréait un message à chaque lecture (corrigé le 24/12 21 h).
 
 ## Zones contrôlées en plus
+- 25/12 12 h : toute l'appli en anglais (athlète, coach, séance, bilan de l'année) avec le nouvel outil `anglais.py` ; interrupteurs dans les deux thèmes ; position de l'accueil après une séance réduite. Reste : lecture d'une playlist enregistrée, clavier côté coach.
 - 24/12 21 h : glisser-déposer de l'éditeur de séance, focus du menu (les deux dans `parcours`), filtres et ajout d'exercice, éditeur, programme de charge, Mes programmes, Programmes REPUSH, pages Rappels et Entraînement de My Coach, recherche de restes de violet en clair, ouverture et fermeture du menu dans `gestes.py`. Reste : lecture d'une playlist enregistrée, clavier côté coach, pages du bilan de l'année en anglais.
 - 24/12 12 h : clavier ouvert (recherche, mesure, questionnaire, message, annuaire, réglages, série), taille « Normal » en 390 et 320 px, coût du chrono et des deux minuteurs. Le banc les couvre (`parcours`, écrans `normal-*`, `gestes.py`). Reste : glisser-déposer de l'éditeur, lecture d'une playlist enregistrée, clavier côté coach.
 - 23/12 21 h : bilan de l'année (8 pages + image partagée), playlists, bouton retour (menu, fiche, playlists, bilan annuel, séance), carte des records en fin de séance, gestes en séance (cocher, réduire, rouvrir). Le banc couvre désormais tout cela sauf les gestes en séance. Reste : clavier ouvert, taille « Normal », glisser-déposer de l'éditeur, lecture d'une playlist enregistrée.
@@ -80,3 +81,4 @@ Branche `agent-controle`. Rien ici n'est en ligne tant que Francois n'a pas donn
 - 23/12 21 h : main 06ef55f, 239 écrans (203 avant), 8 corrections dont 3 de vitesse. Séance complète et bouton retour vérifiés dans les deux thèmes, aucune erreur.
 - 24/12 12 h : main c940dab, 260 écrans (239 avant), 11 corrections dont 4 de vitesse. Défauts sur les mêmes écrans : 8 → 6 types. Séance complète, clavier et bouton retour vérifiés dans les deux thèmes, aucune erreur.
 - 24/12 21 h : main 6126df4 (V104), 260 écrans, 10 corrections dont 4 de vitesse. Défauts : 8 → 7 types. Séance complète, menu, éditeur, clavier et bouton retour vérifiés dans les deux thèmes, aucune erreur.
+- 25/12 12 h : main dba9f9b (V105), 260 écrans, 5 corrections dont 3 de vitesse. Défauts : 7 types, inchangé ; aucun écran français modifié. Séance complète et accueil réaffiché vérifiés dans les deux thèmes, aucune erreur. Le banc gagne `anglais.py` et `repetes.py`.
