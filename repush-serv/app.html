@@ -12032,6 +12032,9 @@ if(!window.STORE84)tick77=function(){if(document.hidden)return;const now=new Dat
  for(const [k,times] of[['water',slots89(d)],['bed',d.bed?[d.bed]:[]]])if(times.includes(now)){const key='daily77.'+PROF+'.'+k,mark=day76()+' '+now;if(storage52.getItem(key)!==mark){storage52.setItem(key,mark);toast(k==='water'?t43('Pense à boire un verre d’eau','Time for a glass of water'):t43('C’est l’heure de préparer ton coucher','Time to get ready for bed'))}}}
 }
 </script><style id="controle-css">
+/* Messages courts : calés à 50 % de l'écran, ils passaient à la ligne dès la moitié de la largeur. */
+#toast{width:max-content;max-width:min(90vw,440px)}
+#toast .tst-u{position:relative;flex:none}#toast .tst-u::before{content:'';position:absolute;inset:-12px -14px}
 /* Corrections de l'agent de contrôle : cohérence visuelle et zones tactiles, sans changer le dessin. */
 html[data-skin=gympt] body{--s2:#eaf1fb}
 #app details>summary{list-style:none}#app details>summary::-webkit-details-marker{display:none}
