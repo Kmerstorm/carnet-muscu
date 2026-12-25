@@ -29,9 +29,10 @@ def servir():
 def progression():
     d=json.loads(CARNET);T={'drop':'drop'}
     return {'sessions':[{'t':x['date'],'name':x['name'],'free':i%9==0,'d':{'dur':x.get('duration',0),'ex':[{'id':e['exId'],'n':e['exId'],'note':'','sets':[{'k':q.get('kg') or 0,'r':q['reps'],'rpe':q.get('rpe'),**({'y':'drop'} if q.get('drop') else {})} for q in e['sets'] if not q.get('warm') and q.get('reps')]} for e in x['exercises']]}} for i,x in enumerate(sorted((x for x in d['sessions'] if x.get('exercises')),key=lambda x:-x['date']))],'body':sorted(d['body'],key=lambda x:x['t']),'goals':{'week':4,'sleep':8,'kcal':2300,'lifts':[{'id':'bench','n':'Développé couché barre','sets':4,'reps':6,'kg':80}]}}
+DEPART=int(time.time()*1000) # fixe : une heure recalculée à chaque appel passait pour un nouveau message, d'où un bandeau « Message de Camille » partout
 def equipe():
     "Espace coach réaliste : un athlète à jour, un en retard, un bilan à lire, une invitation."
-    n=int(time.time()*1000);j=864e5
+    n=DEPART;j=864e5
     base=lambda i,nom,**k:{**FICHE,'id':'a%d'%i,'name':nom,'shares':{},'trend':{'n':8,'up':6},'last':n-j,'week':'','form':['Prise de muscle','Intermédiaire','4 jours','Salle complète','Aucune','Épaule droite à ménager','1 h'],'assignment':{'key':'k1','name':'Push Pull Legs','accepted':n-40*j,'routines':json.loads(CARNET)['routines']},**k}
     return [base(1,'Alex',pay={'state':'paid','label':'Suivi mensuel','until':time.strftime('%Y-%m-%d',time.localtime(time.time()+20*86400))},chat=[{'by':'premium','msg':'Séance validée, la dernière série était dure.','time':n-2*j},{'by':'coach','msg':'Parfait, on garde la même charge.','time':n-j}],feedback=[{'by':'premium','msg':'Semaine du 14/12\nSéances réalisées · 4\nFatigue /10 · 5','time':n-j}]),
             base(2,'Inès Marchand-Delacroix',last=n-12*j,trend={'n':5,'up':0},pay={'state':'late','label':'','until':''}),base(3,'Hugo',assignment=None,form=None,training=None,food=None),{**base(4,'Léa'),'linked':False,'share':False,'invite':'essai-invitation','until':n+5*j,'assignment':None}]
@@ -209,6 +210,16 @@ def parcours(nav,port,R):
             T['bouton retour : menu, fiche, playlists, bilan annuel']=p.evaluate("""async()=>{const W=t=>new Promise(r=>setTimeout(r,t));location.hash='historique';await W(500);location.hash='profil';await W(500)
              for(const [ouvre,sel] of [[()=>openDrawer(),'#drawer.open'],[()=>exSheet(S.sessions[0].exercises[0].exId),'#modal.open'],[()=>musicToggle64(),'#music64:not([hidden])'],[()=>openWrapped(),'#wr.open']]){ouvre();await W(700);if(!document.querySelector(sel))return false;history.back();await W(700);if(document.querySelector(sel)||view!=='profil')return false}
              history.back();await W(700);return view==='historique'}""")
+            # menu : l'écran caché ne prend ni le focus ni la lecture vocale, tout revient à la fermeture
+            T['menu : focus gardé puis rendu']=p.evaluate("""async()=>{const W=t=>new Promise(r=>setTimeout(r,t)),h=()=>['app','nav'].map(i=>document.getElementById(i).getAttribute('aria-hidden')).join();document.querySelector('#hub').click();await W(600);
+             const o=[...document.querySelectorAll('#drawer .wheel button')],s=o.filter(e=>e.getAttribute('aria-selected')==='true');const a=document.activeElement.matches('#drawer .wheel')&&h()==='true,true'&&s.length===1&&/programmes/.test(s[0].innerText)&&document.querySelector('.wheelGo').dataset.dr==='plans';
+             document.querySelector('#drawer button[data-dr=close]').click();await W(500);return a&&h()===','&&document.activeElement.id==='hub'&&getComputedStyle(document.querySelector('#drawer')).visibility==='hidden'}""")
+            # éditeur de séance : le premier exercice glissé sous le troisième
+            p.evaluate("editRoutine(S.routines[0])");p.wait_for_timeout(900);N="[...document.querySelectorAll('#reItems .ri b')].map(e=>e.innerText)";o=p.evaluate(N);x,y0,y1=p.evaluate("(()=>{const l=document.querySelectorAll('#reItems .ri'),q=l[0].querySelector('.grip').getBoundingClientRect(),z=l[2].getBoundingClientRect();return [q.x+q.width/2,q.y+q.height/2,z.y+z.height*.8]})()");cd=p.context.new_cdp_session(p)
+            doigt=lambda t,y=0:cd.send('Input.dispatchTouchEvent',{'type':t,'touchPoints':[] if t=='touchEnd' else [{'x':x,'y':y}]})
+            doigt('touchStart',y0);p.wait_for_timeout(450)
+            for k in range(1,21):doigt('touchMove',y0+(y1-y0)*k/20);p.wait_for_timeout(16)
+            doigt('touchEnd');p.wait_for_timeout(500);T['éditeur : exercice déplacé au doigt']=p.evaluate(N)==[o[1],o[2],o[0],*o[3:]];p.evaluate("closeModal()");p.wait_for_timeout(500)
             # clavier de l'appli Android : la page rétrécit ; le champ reste visible et la barre du bas s'efface
             p.evaluate("location.hash='mycoach';setTimeout(()=>goto50('form','a1'),500)");p.wait_for_timeout(1500);p.locator('#app textarea').nth(4).click(timeout=5000);p.set_viewport_size({'width':390,'height':500});p.wait_for_timeout(500)
             T['clavier ouvert : champ visible']=p.evaluate("(()=>{const e=document.activeElement,r=e.getBoundingClientRect();return e.matches('textarea')&&r.top>=0&&r.bottom<=innerHeight&&getComputedStyle(document.querySelector('#nav')).visibility==='hidden'})()")
