@@ -7742,6 +7742,10 @@ function patch78(app,h){
  live.forEach((e,i)=>{if(!A[i].isEqualNode(B[i]))e.replaceWith(B[i])});return true
 }
 
+/* Historique : les séances sous l'écran attendent l'image suivante (même hauteur réservée) ; on arrive toujours en haut de page. */
+function late107(app){const rows=[...app.querySelectorAll('.h2-c')].slice(9,40);if(!rows.length)return
+ for(const e of rows)e.style.contentVisibility='hidden'
+ const free=()=>{for(const e of rows)e.style.contentVisibility=''};requestAnimationFrame(()=>setTimeout(free));setTimeout(free,300)}
 function render(){
  /* Position et focus lus et relâchés avant tout changement : après, le navigateur recalculerait l'ancien écran pour rien. */
  const y29=render.y33??window.scrollY,focus33=document.activeElement;if(focus33?.matches?.('#app a,#app button'))focus33.blur()
@@ -7774,6 +7778,7 @@ function render(){
   }else{
     if(!(same78&&view==='seance'&&patch78(app,h)))app.innerHTML=h
     home78.h=h;home78.page=app.querySelector('.page33');home78.skin=document.documentElement.dataset.skin
+    if(changed&&view==='historique'&&wide32<700)late107(app)
     if(changed&&!crossFrame33&&pj>=0)render.anim=enter33(app.querySelector('.page33'),Math.sign(pi-pj)*11,pi===pj?6:1,215,0,.36)
   }
   if(view==='progres'||view==='stats'||view==='records')mountChart();
