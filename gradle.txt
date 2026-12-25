@@ -1,0 +1,201 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :preBuild UP-TO-DATE
+> Task :preDebugBuild UP-TO-DATE
+> Task :checkDebugAarMetadata
+> Task :processDebugNavigationResources
+> Task :compileDebugNavigationResources
+> Task :generateDebugResValues
+> Task :mapDebugSourceSetPaths
+> Task :generateDebugResources
+> Task :packageDebugResources
+> Task :mergeDebugResources
+> Task :createDebugCompatibleScreenManifests
+> Task :extractDeepLinksDebug
+> Task :parseDebugLocalResources
+> Task :processDebugMainManifest
+> Task :processDebugManifest
+> Task :processDebugManifestForPackage
+> Task :javaPreCompileDebug
+> Task :preDebugUnitTestBuild UP-TO-DATE
+> Task :javaPreCompileDebugUnitTest
+> Task :buildKotlinToolingMetadata
+> Task :preReleaseBuild UP-TO-DATE
+> Task :checkReleaseAarMetadata
+> Task :processReleaseNavigationResources
+> Task :generateReleaseResValues
+> Task :compileReleaseNavigationResources
+> Task :mapReleaseSourceSetPaths
+> Task :generateReleaseResources
+> Task :processDebugResources
+> Task :mergeReleaseResources
+> Task :packageReleaseResources
+> Task :createReleaseCompatibleScreenManifests
+> Task :extractDeepLinksRelease
+> Task :parseReleaseLocalResources
+> Task :processReleaseMainManifest
+> Task :processReleaseManifest
+> Task :processReleaseManifestForPackage
+> Task :javaPreCompileRelease
+> Task :extractProguardFiles
+> Task :preReleaseUnitTestBuild UP-TO-DATE
+> Task :mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :mergeDebugShaders
+> Task :compileDebugShaders NO-SOURCE
+> Task :generateDebugAssets UP-TO-DATE
+> Task :processReleaseResources
+> Task :mergeDebugAssets
+> Task :desugarDebugFileDependencies
+> Task :checkDebugDuplicateClasses
+> Task :compressDebugAssets
+> Task :mergeLibDexDebug
+> Task :mergeDebugJniLibFolders
+> Task :mergeDebugNativeLibs NO-SOURCE
+> Task :stripDebugDebugSymbols NO-SOURCE
+> Task :validateSigningDebug
+> Task :writeDebugAppMetadata
+> Task :writeDebugSigningConfigVersions
+> Task :preSourceBuild UP-TO-DATE
+> Task :mergeSourceNativeDebugMetadata NO-SOURCE
+> Task :checkSourceAarMetadata
+> Task :processSourceNavigationResources
+> Task :compileSourceNavigationResources
+> Task :generateSourceResValues
+> Task :mergeExtDexDebug
+> Task :mapSourceSourceSetPaths
+> Task :generateSourceResources
+> Task :packageSourceResources
+> Task :parseSourceLocalResources
+> Task :createSourceCompatibleScreenManifests
+> Task :extractDeepLinksSource
+> Task :mergeSourceResources
+> Task :processSourceMainManifest
+> Task :processSourceManifest
+> Task :processSourceManifestForPackage
+> Task :javaPreCompileSource
+> Task :mergeSourceShaders
+> Task :compileSourceShaders NO-SOURCE
+> Task :generateSourceAssets UP-TO-DATE
+> Task :processSourceResources
+> Task :mergeSourceAssets
+> Task :compressSourceAssets
+> Task :checkSourceDuplicateClasses
+> Task :desugarSourceFileDependencies
+> Task :mergeExtDexSource
+> Task :mergeLibDexSource
+> Task :mergeSourceJniLibFolders
+> Task :mergeSourceNativeLibs NO-SOURCE
+> Task :stripSourceDebugSymbols NO-SOURCE
+> Task :validateSigningSource
+> Task :writeSourceAppMetadata
+> Task :writeSourceSigningConfigVersions
+> Task :mergeReleaseJniLibFolders
+> Task :mergeReleaseNativeLibs NO-SOURCE
+> Task :stripReleaseDebugSymbols NO-SOURCE
+> Task :extractReleaseNativeSymbolTables NO-SOURCE
+> Task :mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :checkReleaseDuplicateClasses
+> Task :desugarReleaseFileDependencies
+> Task :mergeReleaseStartupProfile
+> Task :mergeExtDexRelease
+> Task :mergeReleaseArtProfile
+> Task :mergeReleaseShaders
+> Task :compileReleaseShaders NO-SOURCE
+> Task :generateReleaseAssets UP-TO-DATE
+> Task :mergeReleaseAssets
+> Task :compressReleaseAssets
+> Task :extractReleaseVersionControlInfo
+> Task :optimizeReleaseResources
+> Task :collectReleaseDependencies
+> Task :sdkReleaseDependencyData
+> Task :writeReleaseAppMetadata
+> Task :writeReleaseSigningConfigVersions
+> Task :processApplicationManifestReleaseForBundle
+> Task :bundleReleaseResources
+> Task :configureReleaseDependencies
+> Task :parseReleaseIntegrityConfig
+
+> Task :compileDebugKotlin
+w: file:///home/runner/work/carnet-muscu/carnet-muscu/android/src/essai/java/fr/repush/app/Mesures.kt:28:59 Type argument for type parameter 'T' used as type of vararg parameter 'elements' is inferred as invisible in this scope type 'IntervalRecord'. This will become an error in a future release. See https://youtrack.jetbrains.com/issue/KTLC-14.
+w: file:///home/runner/work/carnet-muscu/carnet-muscu/android/src/main/java/fr/repush/app/Rationale.kt:16:27 The corresponding parameter in the supertype 'ComponentActivity' is named 'savedInstanceState'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/carnet-muscu/carnet-muscu/android/src/main/java/fr/repush/app/Screen.kt:58:27 The corresponding parameter in the supertype 'ComponentActivity' is named 'savedInstanceState'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/carnet-muscu/carnet-muscu/android/src/main/java/fr/repush/app/Screen.kt:83:30 The corresponding parameter in the supertype 'ComponentActivity' is named 'intent'. This may cause problems when calling this function with named arguments.
+
+> Task :compileSourceKotlin
+w: file:///home/runner/work/carnet-muscu/carnet-muscu/android/src/essai/java/fr/repush/app/Mesures.kt:28:59 Type argument for type parameter 'T' used as type of vararg parameter 'elements' is inferred as invisible in this scope type 'IntervalRecord'. This will become an error in a future release. See https://youtrack.jetbrains.com/issue/KTLC-14.
+w: file:///home/runner/work/carnet-muscu/carnet-muscu/android/src/main/java/fr/repush/app/Rationale.kt:16:27 The corresponding parameter in the supertype 'ComponentActivity' is named 'savedInstanceState'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/carnet-muscu/carnet-muscu/android/src/main/java/fr/repush/app/Screen.kt:58:27 The corresponding parameter in the supertype 'ComponentActivity' is named 'savedInstanceState'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/carnet-muscu/carnet-muscu/android/src/main/java/fr/repush/app/Screen.kt:83:30 The corresponding parameter in the supertype 'ComponentActivity' is named 'intent'. This may cause problems when calling this function with named arguments.
+
+> Task :compileReleaseKotlin
+w: file:///home/runner/work/carnet-muscu/carnet-muscu/android/src/main/java/fr/repush/app/Rationale.kt:16:27 The corresponding parameter in the supertype 'ComponentActivity' is named 'savedInstanceState'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/carnet-muscu/carnet-muscu/android/src/main/java/fr/repush/app/Screen.kt:58:27 The corresponding parameter in the supertype 'ComponentActivity' is named 'savedInstanceState'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/carnet-muscu/carnet-muscu/android/src/main/java/fr/repush/app/Screen.kt:83:30 The corresponding parameter in the supertype 'ComponentActivity' is named 'intent'. This may cause problems when calling this function with named arguments.
+
+> Task :compileSourceJavaWithJavac NO-SOURCE
+> Task :compileReleaseJavaWithJavac NO-SOURCE
+> Task :compileDebugJavaWithJavac NO-SOURCE
+> Task :bundleDebugClassesToRuntimeJar
+> Task :bundleDebugClassesToCompileJar
+> Task :processDebugJavaRes
+> Task :compileDebugUnitTestKotlin
+> Task :generateReleaseLintReportModel
+> Task :compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :processDebugUnitTestJavaRes
+> Task :testDebugUnitTest
+> Task :bundleReleaseClassesToCompileJar
+> Task :generateReleaseUnitTestLintModel
+> Task :dexBuilderDebug
+> Task :mergeDebugGlobalSynthetics
+> Task :mergeProjectDexDebug
+> Task :mergeDebugJavaResource
+> Task :dexBuilderSource
+> Task :mergeProjectDexSource
+> Task :mergeSourceGlobalSynthetics
+> Task :processSourceJavaRes
+> Task :mergeSourceJavaResource
+> Task :packageDebug
+> Task :createDebugApkListingFileRedirect
+> Task :assembleDebug
+> Task :dexBuilderRelease
+> Task :packageSource
+> Task :createSourceApkListingFileRedirect
+> Task :assembleSource
+> Task :mergeReleaseGlobalSynthetics
+> Task :mergeDexRelease
+> Task :generateReleaseLintVitalReportModel
+> Task :lintAnalyzeReleaseUnitTest
+> Task :processReleaseJavaRes
+> Task :compileReleaseArtProfile
+> Task :mergeReleaseJavaResource
+> Task :buildReleasePreBundle
+> Task :lintVitalAnalyzeRelease
+> Task :lintVitalReportRelease SKIPPED
+> Task :lintVitalRelease SKIPPED
+> Task :packageRelease
+> Task :createReleaseApkListingFileRedirect
+> Task :assembleRelease
+> Task :packageReleaseBundle
+> Task :signReleaseBundle
+> Task :produceReleaseBundleIdeListingFile
+> Task :createReleaseBundleListingFileRedirect
+> Task :bundleRelease
+> Task :lintAnalyzeRelease
+
+> Task :lintReportRelease
+Wrote HTML report to file:///home/runner/work/carnet-muscu/carnet-muscu/android/build/reports/lint-results-release.html
+
+> Task :lintRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/compile-1798208624716.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/carnet-muscu/carnet-muscu/android/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1m 1s
+136 actionable tasks: 136 executed

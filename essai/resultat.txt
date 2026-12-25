@@ -1,0 +1,54 @@
+sdk_gphone64_x86_64 35 Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
+ok    écran de connexion embarqué
+ok    accès de test masqués
+ok    carnet chargé
+ok    largeur correcte
+ok    notifications vues par la page
+ok    images d’exercice embarquées
+ok    toutes les photos embarquées · {"n":684,"ko":[]}
+ok    notification du chrono
+ok    canal du chrono visible écran verrouillé
+ok    service de repos actif
+ok    alerte de fin, écran éteint
+ok    service arrêté après le repos
+ok    chrono annulé retire la notification
+ok    +30 s repris dans l’appli
+ok    Passer repris dans l’appli
+ok    retour vers l’accueil
+ok    retour ferme le panneau
+ok    retour à l’accueil quitte l’appli
+Warning: Activity not started, its current task has been brought to the front
+ok    rappels programmés
+ok    rappel reçu, appli fermée
+ok    ouverture à froid hors ligne · 13.3 s (téléphone virtuel)
+ok    Health Connect répond · ok {"steps":true,"nutrition":true,"sleep":true,"burn":true,"weight":true,"sport":true,"write":true} []
+--------- beginning of main / 12-25 14:32:08.014  7010  7010 I RepushMesures: écrit a 7 / 12-25 14:32:13.945  7481  7481 I RepushMesures: écrit b 3 / 
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+{"h":{"stepSources":["fr.repush.app"],"steps":7000,"kcalIn":2000,"protein":140,"carbs":210,"fat":65,"foodSources":["fr.repush.app"],"meals":4,"sleep":8,"kcalOut":1596},"apps":["fr.repush.app","fr.repush.app.source"],"step":["fr.repush.app","fr.repush.app.source"]}
+ok    repas : un seul exportateur compté
+ok    macros du même exportateur
+ok    pas : une seule source, jamais la somme
+ok    nuit à cheval sur minuit rattachée au réveil
+ok    choix de l’appli des repas respecté
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+{"w":{"state":"ok","ids":["essai90"]},"apps":{"fr.repush.app.source":{"last":1798209133671,"kinds":["Pas","Repas","Poids"]}},"kg":[{"t":1798095600000,"kg":77.4,"app":"fr.repush.app.source"}],"f":[]}
+ok    séance REPUSH écrite dans Health Connect
+ok    dernier envoi de chaque appli connu
+ok    pesée d’une autre appli lue
+ok    facturation : réponse propre sans produit · {"code":-1,"state":"unavailable"}
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+ok    lien d’invitation reconnu
+ok    logo sombre par défaut · fr.repush.app/.Main
+ok    rien ne change pendant l’usage
+ok    logo clair actif après la sortie · fr.repush.app/.MainLight
+ok    réouverture directe
+ok    réouverture après changement, carnet intact
+ok    jamais pendant un repos
+Warning: Activity not started, its current task has been brought to the front
+ok    retour au logo sombre après le repos · fr.repush.app/.Main
+ok    séance en cours retrouvée
+ok    page conservée après rotation et thème système
+ok    aucune erreur JavaScript
+ok    aucun plantage
+43 réussis, 0 échoués

@@ -1,0 +1,146 @@
+/home/runner/work/carnet-muscu/carnet-muscu/android/build.gradle:13: Warning: Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the android.os.Build.VERSION_CODES javadoc for details. [OldTargetApi]
+  targetSdk 36
+  ~~~~~~~~~~~~
+
+   Explanation for issues of type "OldTargetApi":
+   When your application or sdk runs on a version of Android that is more
+   recent than your targetSdkVersion specifies that it has been tested with,
+   various compatibility modes kick in. This ensures that your application
+   continues to work, but it may look out of place. For example, if the
+   targetSdkVersion is less than 14, your app may get an option button in the
+   UI.
+
+   To fix this issue, set the targetSdkVersion to the highest available value.
+   Then test your app to make sure everything works correctly. You may want to
+   consult the compatibility notes to see what changes apply to each version
+   you are adding support for:
+   https://developer.android.com/reference/android/os/Build.VERSION_CODES.html
+   as well as follow this guide:
+   https://developer.android.com/distribute/best-practices/develop/target-sdk.
+   html
+
+   https://developer.android.com/distribute/best-practices/develop/target-sdk.html
+
+/home/runner/work/carnet-muscu/carnet-muscu/android/src/main/AndroidManifest.xml:12: Warning: Most apps don't need access to high sensor sampling rate. [HighSamplingRate]
+ <uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS"/>
+                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "HighSamplingRate":
+   Most apps don't need access to high sensor sampling rate. Double check your
+   use case to ensure your app absolutely needs access to sensor sampling rate
+   > 200Hz. Be prepared for your app to be rejected from listing on Play Store
+   until your use case for high sensor sampling rate has been reviewed and
+   validated by the policy team.
+
+/home/runner/work/carnet-muscu/carnet-muscu/android/src/main/res/layout/rest_big.xml:3: Warning: This tag and its children can be replaced by one <TextView/> and a compound drawable [UseCompoundDrawables]
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+   ~~~~~~~~~~~~
+
+   Explanation for issues of type "UseCompoundDrawables":
+   A LinearLayout which contains an ImageView and a TextView can be more
+   efficiently handled as a compound drawable (a single TextView, using the
+   drawableTop, drawableLeft, drawableRight and/or drawableBottom attributes
+   to draw one or more images adjacent to the text).
+
+   If the two widgets are offset from each other with margins, this can be
+   replaced with a drawablePadding attribute.
+
+   There's a lint quickfix to perform this conversion in the Eclipse plugin.
+
+/home/runner/work/carnet-muscu/carnet-muscu/android/src/main/java/fr/repush/app/Health.kt:48: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+   if(cmd=="install"){a.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://play.google.com/store/apps/details?id=com.google.android.apps.healthdata")));return}
+                                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/carnet-muscu/carnet-muscu/android/src/main/java/fr/repush/app/Rationale.kt:24: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+        box.addView(Button(this).apply { text = getString(R.string.privacy); setOnClickListener { try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Screen.WEB + "legal/confidentialite.html"))) } catch (_: Exception) {} } })
+                                                                                                                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/carnet-muscu/carnet-muscu/android/src/main/java/fr/repush/app/Reminders.kt:40: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+            store(c).edit().putString("list", items.toString()).apply()
+            ~~~~~~~~~~~~~~~
+/home/runner/work/carnet-muscu/carnet-muscu/android/src/main/java/fr/repush/app/Reminders.kt:56: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+            store(c).edit().putStringSet("ids", items.map { it.getString("id") }.toSet()).apply()
+            ~~~~~~~~~~~~~~~
+/home/runner/work/carnet-muscu/carnet-muscu/android/src/main/java/fr/repush/app/Screen.kt:202: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        getPreferences(MODE_PRIVATE).edit().putBoolean("notif", true).apply()
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/carnet-muscu/carnet-muscu/android/src/main/java/fr/repush/app/Screen.kt:216: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+            "logo" -> { val p = getSharedPreferences("logo", MODE_PRIVATE); if (q.has("light")) p.edit().putBoolean("light", q.getBoolean("light")).apply(); if (p.getBoolean("light", false)) "light" else "dark" }
+                                                                                                ~~~~~~~~
+/home/runner/work/carnet-muscu/carnet-muscu/android/src/main/java/fr/repush/app/Screen.kt:227: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+                if (i != null) startActivity(i) else if (p in KNOWN) outside(Uri.parse("https://play.google.com/store/apps/details?id=$p")); "ok" }
+                                                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/carnet-muscu/carnet-muscu/android/src/main/java/fr/repush/app/Screen.kt:230: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+            "manage" -> { outside(Uri.parse("https://play.google.com/store/account/subscriptions?package=$packageName")); "ok" }
+                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UseKtx":
+   The Android KTX libraries decorates the Android platform SDK as well as
+   various libraries with more convenient extension functions available from
+   Kotlin, allowing you to use default parameters, named parameters, and
+   more.
+
+   Available options:
+
+   **remove-defaults** (default is true):
+   Whether to skip arguments that match the defaults provided by the extension.
+
+   Extensions often provide default values for some of the parameters. For example:
+   ```kotlin
+   fun Path.readLines(charset: Charset = Charsets.UTF_8): List<String> { return Files.readAllLines(this, charset) }
+   ```
+   This lint check will by default automatically omit parameters that match the default, so if your code was calling
+
+   ```kotlin
+   Files.readAllLines(file, Charset.UTF_8)
+   ```
+   lint would replace this with
+   ```kotlin
+   file.readLines()
+   ```
+   rather than
+
+   ```kotlin
+   file.readLines(Charset.UTF_8
+   ```
+   You can turn this behavior off using this option.
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UseKtx">
+           <option name="remove-defaults" value="true" />
+       </issue>
+   </lint>
+   ```
+
+   **require-present** (default is true):
+   Whether to only offer extensions already available.
+
+   This option lets you only have lint suggest extension replacements if those extensions are already available on the class path (in other words, you're already depending on the library containing the extension method.)
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UseKtx">
+           <option name="require-present" value="true" />
+       </issue>
+   </lint>
+   ```
+
+/home/runner/work/carnet-muscu/carnet-muscu/android/build.gradle:31: Hint: Add suffix -ktx to enable the Kotlin extensions for this library [KtxExtensionAvailable]
+ implementation 'androidx.fragment:fragment:1.8.9' /* version ancienne tirée par la facturation Google */
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "KtxExtensionAvailable":
+   Android KTX extensions augment some libraries with support for modern
+   Kotlin language features like extension functions, extension properties,
+   lambdas, named parameters, coroutines, and more.
+
+   In Kotlin projects, use the KTX version of a library by replacing the
+   dependency in your build.gradle file. For example, you can replace
+   androidx.fragment:fragment with androidx.fragment:fragment-ktx.
+
+   https://developer.android.com/kotlin/ktx
+
+0 errors, 11 warnings, 1 hint

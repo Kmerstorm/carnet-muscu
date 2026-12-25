@@ -1,0 +1,3 @@
+56275872 res/zw.9.png (OK)
+56277428 resources.arsc (OK)
+Verification successful
