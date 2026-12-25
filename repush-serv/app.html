@@ -6162,13 +6162,14 @@ function launch33(fresh){
  const title=q('.title34');title.textContent=name;
  const quiet=reduced()||!stage.animate;
  const duration=quiet?480:note?2100:1480;
- let timer;
+ let timer,hold=[];
+ function free(){if(!launch33.hold)return;for(const el of hold)el.style.contentVisibility='';hold=[];launch33.hold=false;reach32()}
  const keyboard=document.activeElement!==document.body&&document.activeElement?.matches(':focus-visible');
  const controls=Array.from(panel.children).filter(el=>!el.inert&&!el.hasAttribute('aria-hidden')),reveals=[];
  const m=matchMedia('(prefers-reduced-motion: reduce)');m.addEventListener?.('change',end);
  function end(){
   if(dismiss34!==end)return;
-  dismiss34=null;clearTimeout(timer);m.removeEventListener?.('change',end);
+  dismiss34=null;free();clearTimeout(timer);m.removeEventListener?.('change',end);
   for(const a of reveals)a?.cancel();
   document.removeEventListener('visibilitychange',onHide);
   document.removeEventListener('keydown',onKey,true);
@@ -6197,6 +6198,10 @@ function launch33(fresh){
  window.addEventListener('resize',fit);
  panel.append(stage);for(const el of controls)el.setAttribute('aria-hidden','true'); // l'écran de départ les recouvre et garde Tab ; `inert` recalculait toute la séance à la fin
  timer=setTimeout(end,duration+100);
+ // première image : l'écran de départ seul ; la séance, cachée derrière, se met en page juste après, bloc par bloc
+ hold=controls.slice();launch33.hold=true;for(const el of hold)el.style.contentVisibility='hidden';
+ const step=()=>{if(dismiss34!==end||!hold.length)return;hold.shift().style.contentVisibility='';if(hold.length)requestAnimationFrame(()=>setTimeout(step));else free()};
+ requestAnimationFrame(()=>setTimeout(step));
  fit();if(keyboard)stage.focus({preventScroll:true});
  if(quiet)return;
  const anim=(el,frames,ms,delay=0,easing=ease33)=>el?.animate(frames,{duration:ms,delay,fill:'both',easing});
@@ -8807,7 +8812,7 @@ function reach32(){
  const pane=$('#wkSlider .slide'),row=pane?.querySelector('.exb:not([hidden]) .focusSet:not([hidden])')||pane?.querySelector('.exb:not([hidden]) .srow[data-s]:not([hidden])');
  if(!row)return;
  requestAnimationFrame(()=>{
-  if(!row.isConnected||row.closest('[hidden]')||!$('#workout.open')||$('#workout input:focus'))return;
+  if(launch33.hold||!row.isConnected||row.closest('[hidden]')||!$('#workout.open')||$('#workout input:focus'))return;
   const r=row.getBoundingClientRect(),box=pane.getBoundingClientRect();
   const bottom=Math.min(box.bottom,$('#rest.open:not(.big) .in')?.getBoundingClientRect().top??Infinity)-5;
   const move=r.bottom>bottom?r.bottom-bottom:r.top<box.top?r.top-box.top:0;
