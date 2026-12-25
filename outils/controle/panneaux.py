@@ -9,8 +9,8 @@ def srv(d):
   s=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(c.Muet,directory=d));threading.Thread(target=s.serve_forever,daemon=True).start();return s.server_port
 F="closeModal()"
 ATH=[('écran Démarrer',"document.querySelector('#nav [data-a=navSeance]').click()",F),('ajouter une mesure',"[...document.querySelectorAll('#app button')].find(e=>/Ajouter/.test(e.innerText)).click()",F,'corps'),('filtres exercices',"[...document.querySelectorAll('#app button')].find(e=>/Filtres/.test(e.innerText)).click()",F,'exercices'),
- ('nouvelle séance (+)',"document.querySelector('#app .hw-add,#app [data-a=newR],#app [aria-label*=Ajouter]').click()",F,'seance'),('bilan de l’année',"openWrapped()","history.back()"),('aide',"trainer()",F)]
-COA=[(v,"goto50('%s','a1')"%v if v[0]!='@' else "goto50('%s','a1')"%v[1:],"goto50('accueil')") for v in ('@','@metrics','@food','@chat','athletes','programs','agenda68','cprofile')]
+ ('nouvelle séance (+)',"document.querySelector('#app .hw-add,#app [data-a=newR],#app [aria-label*=Ajouter]').click()",F,'seance'),('bilan de l’année',"openWrapped()","history.back()")]
+COA=[(v,"goto50('%s',null)"%v if v[0]!='@' else "goto50('%s','a1')"%v[1:],"goto50('')") for v in ('@','@metrics','@food','@chat','people','library','agenda68','cprofile')]
 R={};E={}
 with sync_playwright() as pw:
   nav=pw.chromium.launch(args=['--no-sandbox'])
