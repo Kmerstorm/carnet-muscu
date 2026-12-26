@@ -197,6 +197,10 @@ def parcours(nav,port,R):
         try:
             p.evaluate("document.querySelector('#nav [data-a=navSeance]').click()");p.wait_for_timeout(900);p.evaluate("document.querySelector('.qs-go').click()");p.wait_for_timeout(5500)
             T['séance démarrée']=p.evaluate("!!S.active&&S.active.exercises.length>0")
+            nu="[...document.querySelectorAll('#workout>*')].every(e=>e.style.contentVisibility!='hidden')&&document.querySelector('#workout .srow.focusSet').getBoundingClientRect().height>30&&!launch33.hold"
+            T['écran de départ passé : séance entière']=p.evaluate(nu)
+            # départ touché aussitôt pour passer : la séance doit être là tout de suite
+            T['départ passé d’un toucher : séance entière']=p.evaluate("()=>{launch33(true);document.querySelector('#launch34').click();return !document.querySelector('#launch34')&&"+nu+"}")
             p.locator('#workout .chk').first.click(timeout=8000);p.wait_for_timeout(900)
             T['série validée']=p.evaluate("S.active.exercises[0].sets[0].done===true||!!S.active.exercises[0].sets[0].done");T['repos lancé']=p.evaluate("!!rest.iv")
             p.reload();p.wait_for_function("typeof render=='function'&&!document.getElementById('boot78')");p.wait_for_timeout(2500)
