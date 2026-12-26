@@ -20,6 +20,7 @@ Branche `agent-controle`. Rien ici n'est en ligne tant que Francois n'a pas donn
 - 22/12 : fiches d'exercice (onglet Technique compris) : ne pas y toucher, ses petits conseils lui conviennent.
 - 22/12 : ouverture : carte blanche, à reprendre au fil des passages.
 - 23/12 : attention particulière à la version ordinateur et à ses adaptations de format.
+- 26/12 : ouverture : ne plus toucher au chargement, l'animation reste telle quelle (remplace la carte blanche du 22/12).
 - 23/12 : annonces : les photos des coachs seront des photos de profil, on doit les voir en entier.
 
 ## À traiter, par priorité
@@ -30,7 +31,7 @@ Branche `agent-controle`. Rien ici n'est en ligne tant que Francois n'a pas donn
 5. Anglais : fenêtres côté coach non passées en revue ; `messages.py` liste les messages, `anglais.py` les écrans.
 6. Page « WhatsApp » encore dans le code côté athlète (`goto50('contact')`), sans bouton pour y aller : à retirer du code un jour.
 7. Flous : à mesurer sur un vrai téléphone avant d'y toucher.
-8. Ouverture : ≈ 2,6-3 s dont ≈ 2 s d'animation voulue. À reprendre avec `duel.py` et au moins 11 passages.
+8. Ouverture : close, décision de Francois du 26/12 (ne pas toucher au chargement).
 9. Largeur 320 px, taille « Normal » : « Historique » touche presque le bord de son onglet.
 
 ## Règle à garder pour la vitesse (trouvée le 24/12 21 h)
