@@ -3,14 +3,20 @@
 Branche `agent-controle`. Rien ici n'est en ligne tant que Francois n'a pas donné son accord pour fusionner dans `main`.
 
 ## État
-- Contrôles terminés le 25/12 au soir (arrêt demandé par Francois).
+- Passages automatiques terminés le 25/12. Contrôle ergonomie du 28/12 à la demande de Francois, sur V108 (e3a3114) ; toutes les corrections du 25/12 soir étaient déjà dans `main`.
 - Dernière version de `main` contrôlée : c525839 (V107, Android 1.0.25). Les corrections du 25/12 12 h y sont arrivées : la liste ci-dessous repart de zéro.
 - 25/12 20 h 38, main → branche (`demarrer.py`, 7 tours, appli rouverte à chaque fois, sombre / clair) : démarrer une séance 190 → 127 / 188 → 115 ms, plus longue tâche 115 → 66 / 109 → 65 ms · historique 92 → 87 / 90 → 79 ms (petit gain, plages qui se recouvrent).
 - Bilan V89 (0ee476f, 22/12) → branche, mêmes scripts, même machine, sombre / clair, ms : démarrer 309 → 119 / 336 → 144 · historique 160 → 96 / 188 → 110 · déplier une séance 141 → 48 / 144 → 42 · réduire 163 → 72 / 150 → 76 · rouvrir 123 → 80 / 137 → 84 · + 250 ml 89 → 65 / 104 → 46 · corps 138 → 79 / 104 → 78 · exercices 123 → 87 / 100 → 71 · cocher 114 → 77 / 91 → 86 · menu 107 → 87 / 94 → 83.
 - Sans gain depuis V89 : ouverture 2 654 → 2 669 ms (`duel.py`, 9 passages), écran Progression 94 → 120 / 99 → 104 ms (bruit important).
 
 ## Corrections en attente de l'accord de Francois
-- (aucune : tout est publié dans la V108 du 26/12, à la demande de Francois)
+- 28/12 · Menu : toutes les pages visibles sans glisser (12 au lieu de 7), un toucher ouvre au lieu de deux, entraînement en premier, icônes toutes différentes.
+- 28/12 · Mes programmes : tous les noms affichés sous la carte, au lieu de « ‹ 1 / 5 › ».
+- 28/12 · Panneaux : croix de fermeture partout où il n'y avait aucun bouton pour sortir.
+- 28/12 · Séance en cours : « Changer l'ordre » et « Ajouter un exercice » toujours visibles dans « Toute la séance » (l'ordre ne se changeait que par appui long) ; numéro de série dessiné comme un bouton ; aide = point d'interrogation ; options regroupées, « biset » partout.
+- 28/12 · Modifier une séance : « Enregistrer » toujours visible ; sortie par mégarde rattrapable (« Reprendre »).
+- 28/12 · Objectifs : bouton « + Saisir » au lieu de « à saisir » ; planning coach : « Annuler » discret.
+- `index.html` à la racine (version sans compte) n'est pas régénéré ici : passer `outils/sans_compte.py` à la mise en ligne.
 
 ## Décisions de Francois
 - 22/12 : fiches d'exercice (onglet Technique compris) : ne pas y toucher, ses petits conseils lui conviennent.
@@ -63,6 +69,7 @@ Branche `agent-controle`. Rien ici n'est en ligne tant que Francois n'a pas donn
 - « Message de Camille » sur presque toutes les photos : le banc recréait un message à chaque lecture (corrigé le 24/12 21 h).
 
 ## Zones contrôlées en plus
+- 28/12 : ergonomie. Aucun défilement horizontal caché dans les écrans à 390 et 360 px. Gestes sans équivalent visible : tous ont maintenant un bouton (glisser une série = « Supprimer la série » en touchant son numéro ; appui long = « Drop »).
 - 25/12 20 h 38 : écran de départ image par image, messages courts (validé, record, annuler), animation d'ouverture, page de connexion (390, 360, 1 280 px, deux thèmes : rien à signaler), temps d'ouverture des panneaux (`panneaux.py`), messages en anglais (`messages.py`). Reste : lecture d'une playlist enregistrée, clavier côté coach.
 - 25/12 12 h : toute l'appli en anglais (athlète, coach, séance, bilan de l'année) avec le nouvel outil `anglais.py` ; interrupteurs dans les deux thèmes ; position de l'accueil après une séance réduite. Reste : lecture d'une playlist enregistrée, clavier côté coach.
 - 24/12 21 h : glisser-déposer de l'éditeur de séance, focus du menu (les deux dans `parcours`), filtres et ajout d'exercice, éditeur, programme de charge, Mes programmes, Programmes REPUSH, pages Rappels et Entraînement de My Coach, recherche de restes de violet en clair, ouverture et fermeture du menu dans `gestes.py`. Reste : lecture d'une playlist enregistrée, clavier côté coach, pages du bilan de l'année en anglais.
@@ -81,3 +88,4 @@ Branche `agent-controle`. Rien ici n'est en ligne tant que Francois n'a pas donn
 - 24/12 21 h : main 6126df4 (V104), 260 écrans, 10 corrections dont 4 de vitesse. Défauts : 8 → 7 types. Séance complète, menu, éditeur, clavier et bouton retour vérifiés dans les deux thèmes, aucune erreur.
 - 25/12 12 h : main dba9f9b (V105), 260 écrans, 5 corrections dont 3 de vitesse. Défauts : 7 types, inchangé ; aucun écran français modifié. Séance complète et accueil réaffiché vérifiés dans les deux thèmes, aucune erreur. Le banc gagne `anglais.py` et `repetes.py`.
 - 25/12 20 h 38 (dernier) : main c525839 (V107), 260 écrans, 5 corrections dont 2 de vitesse. Défauts : 7 types, inchangé ; aucun autre écran modifié. Séance complète, écran de départ passé d'un toucher et accueil réaffiché vérifiés dans les deux thèmes, aucune erreur. Le banc gagne `demarrer.py`, `panneaux.py` et `messages.py`.
+- 28/12 (demande de Francois, ergonomie) : main e3a3114 (V108), 260 écrans, défauts inchangés (7 types), seuls les écrans visés bougent. Menu : ouverture 46 → 38 / 77 → 66 ms. Séance complète et menu vérifiés dans les deux thèmes, aucune erreur.
