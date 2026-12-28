@@ -4397,7 +4397,7 @@ const fdur=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.flo
 const say=(el,v)=>{const n=el.firstChild;if(n&&n===el.lastChild&&n.nodeType===3){if(n.data!==v)n.data=v}else el.textContent=v};
 const fmin=s=>{s=Math.round(s);return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
 const timeout=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j({code:'timeout'}),ms))]);
-function undoToast(msg,fn){const t=$('#toast');t.innerHTML=`<span>${esc(msg)}</span><button class="tst-u" type="button">Annuler</button>`;t.className='toast u';void t.offsetWidth;t.classList.add('show');clearTimeout(toast._t);
+function undoToast(msg,fn,label='Annuler'){const t=$('#toast');t.innerHTML=`<span>${esc(msg)}</span><button class="tst-u" type="button">${esc(label)}</button>`;t.className='toast u';void t.offsetWidth;t.classList.add('show');clearTimeout(toast._t);
   const b=t.querySelector('.tst-u');b.onclick=ev=>{ev.stopPropagation();clearTimeout(toast._t);t.classList.remove('show','u');t.onclick=null;try{fn()}catch(e){}};toast._t=setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.classList.remove('u'),300)},5000)}
 function toast(msg,ms=2600,cls=''){const t=$('#toast');t.onclick=null;msg=String(msg);const okm=/^✓\s*/.test(msg);msg=msg.replace(/^✓\s*/,'');t.innerHTML=(cls==='pr'?ic('trophy',19):okm||cls==='ok'?ic('check',18):'')+esc(msg);t.className='toast'+(cls?' '+cls:'');void t.offsetWidth;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),ms)}
 
@@ -5758,7 +5758,7 @@ function plans(){
  };
  openModal(`<div class="p36wall"></div><div class="p36top"><button class="icon-btn" id="p36close" aria-label="${text('Fermer','Close')}">${ic('close',21)}</button><b>REPUSH</b><button class="icon-btn" id="addPlan" aria-label="${text('Créer un programme','Create plan')}">${ic('plus',22)}</button></div>
  <h2>${text('Mes programmes','My plans')}</h2><button id="explore41" onclick="models41()">${ic('bookmark',19)}${text('Programmes REPUSH','REPUSH Programs')}${ic('chevron-right',18)}</button><div class="p36stack"></div>
- <div class="p36nav"><button id="p36prev" aria-label="${text('Précédent','Previous')}">‹</button><span aria-live="polite"></span><button id="p36next" aria-label="${text('Suivant','Next')}">›</button></div>
+ <div class="p36all">${n>1?all.map((p,i)=>`<button type="button" data-go="${i}">${esc(p.name)}</button>`).join(''):''}</div><div class="p36nav" hidden><button id="p36prev" aria-label="${text('Précédent','Previous')}">‹</button><span aria-live="polite"></span><button id="p36next" aria-label="${text('Suivant','Next')}">›</button></div>
  <button class="btn pri block" id="p36go"></button><div class="p36tools"><button id="renamePlan">${text('Renommer le programme actif','Rename active plan')}</button><button id="p36new">+ ${text('Créer','Create')}</button></div>`,sh=>{
  sh.classList.add('full','plans36')
  const stack=$('.p36stack',sh),go=$('#p36go',sh)
@@ -5766,6 +5766,7 @@ function plans(){
   stack.innerHTML=Array.from({length:Math.min(3,n)},(_,z)=>card(wrap(pos+z),z)).join('')
   $('.p36wall',sh).style.backgroundImage=photos[pos]
   $('.p36nav span',sh).textContent=(pos+1)+' / '+n
+  sh.querySelectorAll('.p36all button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===pos)))
   go.textContent=pos?text('Choisir ce programme','Select plan'):all[0].routines.length?text('Voir mes séances','View workouts'):text('Ajouter une séance','Add workout')
   for(let id of ['#p36prev','#p36next'])$(id,sh).disabled=n<2
  }
@@ -5798,6 +5799,8 @@ function plans(){
   exit.finished.catch(()=>{}).then(()=>{if(!stack.isConnected)return;finish();for(const c of [...stack.children].slice(1))c.animate([{opacity:.55,translate:'0 9px'},{opacity:1,translate:'0 0'}],{duration:180,easing:ease})})
  }
  const move=d=>slide(wrap(pos+d),-d)
+ const more=$('.p36all',sh).offsetHeight-73;if(more>0)stack.style.height=Math.max(170,stack.offsetHeight-more)+'px' // la carte laisse la place aux noms, le bouton reste visible
+ sh.querySelectorAll('.p36all button').forEach((b,i)=>b.onclick=()=>slide(i,i>pos?-1:1))
  $('#p36prev',sh).onclick=()=>move(-1);$('#p36next',sh).onclick=()=>move(1)
  stack.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?-1:1)}}
  stack.onclick=e=>{const el=e.target.closest('[data-plan]');if(!el||lock||drag)return;const i=+el.dataset.plan;if(i!==pos)slide(i,i===wrap(pos+1)?-1:1);else if(!pos)select()}
@@ -5855,15 +5858,17 @@ function planForm(rename){
 function openDrawer(modes=false){
  const dr=$('#drawer'),trigger=modes?$('.glassIcon53'):$('#hub');if(!trigger)return;dr.classList.toggle('mode54',modes)
  if(dr.classList.contains('open'))return;
- const links=[['profil','profile','Mon profil'],['historique','history','Historique'],['corps','body','Mensurations'],...(account52?.role==='free'||canCoach52||window.solo91?.()?[]:[['mycoach','profile','My Coach']]),['plans','bookmark','Mes programmes'],['charges','dumbbell',l40('Programmes de charge','Load plans')],['wrapped','medal','Bilan '+wrapYear()],['plates','plates','Disques'],['plus','plus','Ajouter une séance'],['reglages','settings','Réglages']];
- if(canCoach52){links.unshift(['mycoach-coach','dumbbell','Mode Coach'],['seance','home','Mode Athlète']);if(creator101ok())links.push(['maker101','eye',l40('Accès créateur','Creator access')]);links.push(['pc101','wall',l40('Version ordinateur','Desktop version')])}
- links.unshift(['offers76','medal','Abonnements']);links.unshift(['account','profile','Mon compte']);if(S.active)links.unshift(['resume','play','Reprendre']);
- if(modes)links.splice(0,links.length,['seance','dumbbell','Mode Athlète'],['mycoach-coach','profile','Mode Coach'],['account','profile','Mon compte'],['offers76','medal','Abonnements'],...(creator101ok()?[['maker101','eye',l40('Accès créateur','Creator access')]]:[]),['pc101','wall',l40('Version ordinateur','Desktop version')])
- const first=modes?1:links.findIndex(x=>x[0]===(canCoach52?'profil':'plans')); // déjà choisi et à sa place dans le premier calcul
+ const links=[['profil','user','Mon profil'],['historique','history','Historique'],['corps','body','Mensurations'],...(account52?.role==='free'||canCoach52||window.solo91?.()?[]:[['mycoach','profile','My Coach']]),['plans','bookmark','Mes programmes'],['charges','weight',l40('Programmes de charge','Load plans')],['wrapped','medal','Bilan '+wrapYear()],['plates','plates',t43('Calculateur de disques','Plate calculator')],['plus','plus','Ajouter une séance'],['reglages','settings','Réglages']];
+ if(canCoach52){links.unshift(['mycoach-coach','profile','Mode Coach'],['seance','dumbbell','Mode Athlète']);if(creator101ok())links.push(['maker101','eye',l40('Accès créateur','Creator access')]);links.push(['pc101','wall',l40('Version ordinateur','Desktop version')])}
+ links.unshift(['offers76','medal','Abonnements']);links.unshift(['account','shield','Mon compte']);if(S.active)links.unshift(['resume','play','Reprendre']);
+ if(modes)links.splice(0,links.length,['seance','dumbbell','Mode Athlète'],['mycoach-coach','profile','Mode Coach'],['account','shield','Mon compte'],['offers76','medal','Abonnements'],...(creator101ok()?[['maker101','eye',l40('Accès créateur','Creator access')]]:[]),['pc101','wall',l40('Version ordinateur','Desktop version')])
+ /* L'entraînement d'abord, le compte et les réglages à la fin. */
+ const order=['resume','mycoach-coach','seance','plus','plans','charges','historique','corps','wrapped','plates','mycoach','profil','account','offers76','maker101','pc101','reglages'];if(!modes)links.sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0]));
+ const first=modes?1:links.findIndex(x=>x[0]===view); // page ouverte en ce moment, s'il y en a une dans la liste
  dr.innerHTML=`<div class="dr-back" data-dr="close"></div><aside role="dialog" aria-modal="true" aria-label="Menu" tabindex="-1">
  <div class="wall-header"><div class="menu-title"><small>REPUSH</small><h3>${modes?'Mon espace':'Menu'}</h3></div><button class="icon-btn" aria-label="Fermer" data-dr="close">${ic('close',26)}</button></div>
  <div class="orbit"><svg class="rail33" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" stroke-width="1"/></svg><div class="wheel" tabindex="0" role="listbox" aria-label="Pages" style="--edge90:${dr['edge'+modes]||'0px'}">${links.map(([v,i,l],k)=>`<button role="option" tabindex="-1" id="option${k}" aria-selected="${k===first}"><span>${l}</span><i>${ic(i,26)}</i></button>`).join('')}</div></div>
- ${modes?'<div class="hint54">Glisse pour choisir</div>':''}<a class="wheelGo" data-dr="plans">Ouvrir</a></aside>`;
+ <a class="wheelGo" data-dr="plans">Ouvrir</a></aside>`;
  trigger.setAttribute('aria-expanded','true');dr.inert=false;
  /* Le menu recouvre l'écran et garde Tab pour lui : aria-hidden suffit. `inert` recalculait les ≈ 350 éléments cachés, à l'ouverture et à la fermeture. */
  $('#app').setAttribute('aria-hidden','true');$('#nav').setAttribute('aria-hidden','true');
@@ -5875,57 +5880,31 @@ function openDrawer(modes=false){
  const center=modes?.73:.77, bend=modes?.23:.15;
  rail.setAttribute('d','M'+(center+bend)*100+' 0 Q'+(center-bend)*100+' 50 '+(center+bend)*100+' 100');
  orbit.style.setProperty('--axis33',center*100+'%');
- let frame=0,step=1,pos=-1,half=1,span=1,intent=-1;
- const arc90=!!window.CSS?.supports?.('animation-timeline:view()');w.classList.toggle('arc90',arc90);
- const measure=()=>{
-   const range=w.scrollHeight-w.clientHeight;
-   step=range>0?range/(opts.length-1):opts[0].offsetHeight||1;
-   half=Math.max(1,w.clientHeight/2);span=bend*w.clientWidth;
-   const edge=(span*((half+step/2)/half)**2).toFixed(1)+'px';
-   if(w.style.getPropertyValue('--edge90')!==edge)w.style.setProperty('--edge90',dr['edge'+modes]=edge);
- };
+ /* Toutes les pages visibles d'un coup le long de l'arc, un seul toucher pour ouvrir. Écran trop petit : la liste défile. */
+ let frame=0,pos=-1,half=1,span=1,mid=[];
+ w.classList.add('tout110');
+ const measure=()=>{half=Math.max(1,w.clientHeight/2);span=bend*w.clientWidth;mid=opts.map(o=>o.offsetTop+o.offsetHeight/2)};
  function paint(){
    if(!dr.classList.contains('open')||!w.isConnected)return;
-   const y=Math.min(step*(opts.length-1),Math.max(0,w.scrollTop));
-   if(!arc90)for(let k=0;k<opts.length;k++){
-     const dist=Math.min(1,Math.abs((k*step-y)/half));
-     const dx=(span*dist*dist).toFixed(2);
-     if(opts[k].arc33!==dx){opts[k].arc33=dx;opts[k].style.setProperty('--dx33',dx+'px')}
-   }
-   const next=Math.max(0,Math.min(opts.length-1,Math.round(y/step)));
-   if(next===pos)return;
-   const old=pos>=0?pos:first;if(old!==next)opts[old].setAttribute('aria-selected','false');
-   pos=next;
-   opts[pos].setAttribute('aria-selected','true');w.setAttribute('aria-activedescendant',opts[pos].id);
-   const [v,i,l]=links[pos];go.dataset.dr=v;go.href=['plans','plus','plates','wrapped','resume'].includes(v)?'#':'#'+v;
-   go.firstElementChild.textContent=modes&&pos<2?(v===view?'Retour au coach':'Passer en mode Athlète'):english29(l);
+   const y=w.scrollTop;
+   opts.forEach((o,k)=>{const u=Math.min(1,Math.abs(mid[k]-y-half)/half),dx=(span*u*u).toFixed(1);if(o.arc33!==dx){o.arc33=dx;o.style.setProperty('--dx33',dx+'px')}})
  }
- const schedule=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;paint()})};
- go.innerHTML='<span></span>'+ic('arrow-right',23);
- function move(k,smooth=true){
-   k=Math.max(0,Math.min(opts.length-1,k));
-   const glide=smooth&&!reduced();
-   intent=glide?k:-1;
-   w.scrollTo({top:k*step,behavior:glide?'smooth':'instant'});
-   paint()
+ function choose(k){
+   if(k===pos||!links[k])return;
+   opts[pos]?.setAttribute('aria-selected','false');pos=k;
+   opts[k].setAttribute('aria-selected','true');w.setAttribute('aria-activedescendant',opts[k].id);
+   const v=links[k][0];go.dataset.dr=v;go.href=['plans','plus','plates','wrapped','resume'].includes(v)?'#':'#'+v
  }
- w.addEventListener('scroll',schedule,{passive:true});
- w.addEventListener('scrollend',()=>{paint();if(intent===pos)intent=-1});
- for(const type of ['touchstart','pointerdown','wheel'])w.addEventListener(type,()=>{intent=-1},{passive:true});
- go.addEventListener('click',()=>{if(intent>=0&&intent!==pos)move(intent,false);else paint()});
- const reflow=()=>{
-   if(!w.isConnected||!dr.classList.contains('open'))return;
-   const chosen=intent>=0?intent:pos;
-   measure();move(chosen,false)
- };
- opts.forEach((o,k)=>{o.onclick=()=>modes?(move(k,false),go.click()):links[k][0]==='mycoach'?(closeDrawer(),location.hash='mycoach'):pos===k?go.click():move(k)});
+ w.addEventListener('scroll',()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;paint()})},{passive:true});
+ const reflow=()=>{if(w.isConnected&&dr.classList.contains('open')){measure();paint()}};
+ opts.forEach((o,k)=>{o.onclick=()=>{choose(k);if(links[k][0]==='mycoach'){closeDrawer();location.hash='mycoach'}else go.click()}});
  w.onkeydown=e=>{
   if(!['ArrowDown','ArrowUp','Home','End','Enter',' '].includes(e.key))return;
-  e.preventDefault();
-  if(e.key==='Home'||e.key==='End')move(e.key==='Home'?0:opts.length-1);
-  else if(e.key.startsWith('Arrow'))move((intent>=0?intent:pos)+(e.key==='ArrowDown'?1:-1));else go.click()
+  e.preventDefault();const n=opts.length-1;
+  if(e.key==='Enter'||e.key===' '){if(pos>=0)opts[pos].click();return}
+  choose(e.key==='Home'?0:e.key==='End'?n:Math.max(0,Math.min(n,pos+(e.key==='ArrowDown'?1:-1))));opts[pos].scrollIntoView({block:'nearest'})
  };
- measure();move(first,false);
+ measure();choose(first);paint();
  requestAnimationFrame(()=>setTimeout(()=>{if(w.isConnected&&dr.classList.contains('open'))w.focus({preventScroll:true})})); // après la première image
  if(window.ResizeObserver){dr.ro=new ResizeObserver(reflow);dr.ro.observe(w);dr.ro.observe(opts[0])}
  else window.addEventListener('resize',reflow);
@@ -5941,7 +5920,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){
  if($('#modal.open'))closeModal();else if($('#drawer.open'))closeDrawer();else if($('#workout.open'))closeWorkout();
  }else if(e.key==='Tab'&&$('#drawer.open')){
- const opts=[...document.querySelectorAll('#drawer aside button.icon-btn,#drawer aside .wheel,#drawer aside a')];
+ const opts=[...document.querySelectorAll('#drawer aside button.icon-btn,#drawer aside .wheel')];
  if(e.shiftKey&&(document.activeElement===opts[0]||document.activeElement.tagName==='ASIDE')){e.preventDefault();opts.at(-1).focus()}
  else if(!e.shiftKey&&document.activeElement===opts.at(-1)){e.preventDefault();opts[0].focus()}
  }
@@ -6024,7 +6003,8 @@ function itinerary(){
  const sl=slidesOf(A),all=A.exercises;
  openModal(`<div class="wall-header"><h3>Toute la séance</h3><button class="icon-btn" onclick="closeModal()" aria-label="Fermer">${ic('close')}</button></div><p>${esc(A.name)} · ${all.filter(exDone).length} / ${all.length} exercices terminés</p>
  ${sl.map((g,i)=>`<div class="leg ${i===A.cur?'now':''}"><small>${i===A.cur?'En cours':i===A.cur+1?'À suivre':'Bloc '+(i+1)}${g.length>1?' · Biset':''}</small>${g.map(e=>{const ex=getEx(e.exId),w=workOf(e);return `<button class="jump" data-jump="${e.uid}" data-index="${i}">${thumbOf(ex,'moveth')}<span>${esc(dn(ex.n))}<small>${w.filter(s=>s.done).length} / ${w.length} séries</small></span>${ic(exDone(e)?'check':'chevron-right')}</button>`}).join('')}</div>`).join('')}
- <button class="btn pri block" id="extraMove">Ajouter un exercice</button>`,sh=>{
+ <div class="duo110 fix110">${sl.length>1?`<button class="btn" id="order110">${ic('list',18)}${t43('Changer l’ordre','Change order')}</button>`:''}<button class="btn pri" id="extraMove">${ic('plus',18)}Ajouter un exercice</button></div>`,sh=>{
+ const ord=$('#order110',sh);if(ord)ord.onclick=()=>reorderSheet();
  sh.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{closeModal();goSlide(+b.dataset.index,b.dataset.jump)});
  $('#extraMove').onclick=()=>{closeModal();addWorkoutMove32()}
  })
@@ -6172,7 +6152,7 @@ function launch33(fresh){
  const quiet=reduced()||!stage.animate;
  const duration=quiet?480:note?2100:1480;
  let timer,hold=[];
- function free(){if(!launch33.hold)return;for(const el of hold)el.style.contentVisibility='';hold=[];launch33.hold=false;reach32()}
+ function free(){if(!launch33.hold)return;for(const el of hold)el.style.contentVisibility='';hold=[];launch33.hold=false;reach32();window.fit109?.()}
  const keyboard=document.activeElement!==document.body&&document.activeElement?.matches(':focus-visible');
  const controls=Array.from(panel.children).filter(el=>!el.inert&&!el.hasAttribute('aria-hidden')),reveals=[];
  const m=matchMedia('(prefers-reduced-motion: reduce)');m.addEventListener?.('change',end);
@@ -7099,7 +7079,7 @@ function agendaPage68(rows,box){
  <label>Titre<input name="title68" maxlength="100" required placeholder="Ex. Bilan de la semaine"></label>
  <label>Athlète<select name="person"><option value="">Sans athlète</option>${rows.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+'</option>').join('')}</select></label>
  <label>Date<input type="date" name="date" required></label><label>Heure facultative<input type="time" name="hour"></label>
- <small>Planning privé du coach · Synchronisé</small><button class="action49">Enregistrer</button><button type="button" class="action49" onclick="this.form.hidden=true">Annuler</button><button class="delete68" type="button">Supprimer</button></form>
+ <small>Planning privé du coach · Synchronisé</small><button class="action49">Enregistrer</button><button type="button" class="cancel110" onclick="this.form.hidden=true">Annuler</button><button class="delete68" type="button">Supprimer</button></form>
  <h2>Échéances · ${ev.length}</h2>${box(ev.map(x=>line((x.hour||'Journée')+' · '+x.kind,x.title,person(x.person),"edit68('"+String(x.id).replace(/[^a-z0-9-]/gi,"")+"')")).join('')||'<p>Aucune échéance ce jour.</p>')}
  <h2>Séances · ${items.length}</h2>${box(items.map(({a,r,done})=>line(done?'Terminée':!a.assignment.accepted?'Proposée':a.share?'Prévue':'Suivi privé',a.name,r.name,"goto50('metrics','"+a.id+"')")).join('')||'<p>Aucune séance prévue.</p>')}</div>`
 }
@@ -8742,8 +8722,9 @@ function editRoutine(r,wk,studio=false){
   openModal(`<h3>${isNew?'Nouvelle séance':'Modifier la séance'}</h3><input id="reN" placeholder="Nom (ex. Push lourd)" value="${esc(w.name)}">
    <div class="faint" style="font-size:12px;margin:10px 2px 0">Maintiens ⠿ et fais glisser pour changer l’ordre.</div><div id="reItems" style="margin-top:4px"></div>
    <button class="btn block" id="reAdd" style="margin-top:10px">+ Ajouter un exercice</button>
-   <div class="row" style="margin-top:16px">${isNew?'':'<button class="btn danger" id="reDel">Supprimer</button>'}<div class="grow"></div><button class="btn ghost" id="reCancel">Annuler</button><button class="btn pri" id="reSave">Enregistrer</button></div>`,
-  sh=>{draw(sh);
+   <div class="row foot110">${isNew?'':'<button class="btn danger" id="reDel">Supprimer</button>'}<div class="grow"></div><button class="btn ghost" id="reCancel">Annuler</button><button class="btn pri" id="reSave">Enregistrer</button></div>`,
+  sh=>{draw(sh);const was=JSON.stringify(r||{id:w.id,name:'',items:[]});let chosen=false;for(const id of ['#reCancel','#reSave','#reDel'])$(id,sh)?.addEventListener('click',()=>{chosen=true},true);
+    modalClose=()=>{if(!chosen&&JSON.stringify(w)!==was)setTimeout(()=>undoToast(t43('Modifications non enregistrées','Changes not saved'),()=>editRoutine(r,w,studio),t43('Reprendre','Resume')),60)};
     sortable($('#reItems',sh),(a,b)=>{moveItem(w.items,a,b);draw(sh)});
     $('#reN',sh).oninput=e=>w.name=e.target.value;
     $('#reItems',sh).oninput=e=>{const f=e.target.dataset.f;if(!f)return void(studio&&input98(e,w,()=>draw(sh)));const i=+e.target.closest('[data-i]').dataset.i;if(f==='day'){w.items.forEach(x=>x.day=+e.target.value);sh.querySelectorAll('select[data-f=day]').forEach(x=>x.value=e.target.value);return}if(f==='tip'||f==='film')return w.items[i][f]=f==='tip'?e.target.value:e.target.checked;const v=parseInt(e.target.value);if(!isNaN(v))w.items[i][f]=v};
@@ -8815,7 +8796,7 @@ function drawWorkout(){
   clearTimeout(autoNext32);actSet=null;
   $('#workout').innerHTML=`<div aria-hidden="true" class="back32"></div><div class="wk-head"><div class="in"><button class="icon-btn" data-w="min" aria-label="Réduire">${ic('chevron-down',22)}</button>
     <div class="grow"><div class="wk-wrap" data-value="${esc(A.name)}"><textarea rows="1" class="wk-name" aria-label="Nom de la séance" data-w="name" oninput="this.parentNode.dataset.value=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}">${esc(A.name)}</textarea></div><div class="wk-time num" id="wkTime">${A.past?'Séance passée · '+fdate(A.start):fdur((Date.now()-A.start)/1000)}</div></div>
-    <button class="icon-btn" data-w="wall" aria-label="Fond d’écran">${ic('wall',20)}</button><button class="icon-btn" data-w="trainer"  aria-label="${t43('Aide et suggestions','Help and feedback')}" style="background:var(--s1);color:var(--blue)">${ic('chat',21)}</button><button class="btn pri" data-w="finish">Terminer</button></div></div>
+    <button class="icon-btn" data-w="wall" aria-label="Fond d’écran">${ic('wall',20)}</button><button class="icon-btn" data-w="trainer"  aria-label="${t43('Aide et suggestions','Help and feedback')}" style="background:var(--s1);color:var(--blue)">${ic('help',21)}</button><button class="btn pri" data-w="finish">Terminer</button></div></div>
     <div class="tools64"><button type="button" aria-controls="music64" onclick="musicToggle64()" id="note64"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 17V6l12-3v12M9 10l12-3"/><ellipse cx="6" cy="18" rx="3" ry="2.6"/><ellipse cx="18" cy="16" rx="3" ry="2.6"/></svg><span>Musique</span></button></div><div id="itinerary"></div><div class="tabs" id="wkTabs"></div>
     <div class="slider" id="wkSlider"></div>`;
   workBackdrop40();showGroup32(null,false);
@@ -9131,7 +9112,6 @@ function exMenu(ent){
    <div class="grid3"><div><label class="lbl">Reps min</label><input id="emA" inputmode="numeric" value="${ent.min}"></div><div><label class="lbl">Reps max</label><input id="emB" inputmode="numeric" value="${ent.max}"></div><div><label class="lbl">Repos (s)</label><input id="emR" inputmode="numeric" value="${ent.rest}"></div></div>
    <button class="btn pri block" id="emSave" style="margin-top:12px">Mettre à jour</button>
    <div style="margin-top:14px">
-    ${!inGroup&&!exDone(ent)&&getEx(ent.exId).k!=='cardio'?`<button class="opt" id="combo43"><i style="background:var(--ac)"></i>${t43('Choisir un partenaire de superset','Choose a superset partner')}</button>`:''}
     <button class="opt" id="emSwap" ><i style="background:var(--ac)"></i>Remplacer l’exercice</button>
     <button class="opt" id="emHist"><i style="background:var(--ac)"></i>Voir mes perfs passées</button>
     ${window.myobj62?`<button class="opt" id="emGoal"><i style="background:var(--ac)"></i>${(S.settings.myObj62||{})[ent.exId]?t43('Modifier mon objectif','Edit my goal'):t43('Fixer mon objectif','Set my goal')}</button>`:''}
@@ -9139,8 +9119,8 @@ function exMenu(ent){
     <button class="opt" id="emPlates"><i style="background:var(--tx)"></i>Calculateur de disques</button>
     <button class="opt" id="emNote"><i style="background:var(--tx3)"></i>${(S.notes||{})[ent.exId]?'Modifier la note':'Ajouter une note'}</button>
     ${inGroup?'<button class="opt" id="emUnlink"><i style="background:var(--violet)"></i>Séparer du biset</button>':nx?`<button class="opt" id="emLink"><i style="background:var(--violet)"></i>Biset avec « ${esc(shortName(getEx(nx.exId).n))} »</button>`:''}
-    <button class="opt" id="emUp" ${i===0?'disabled style="opacity:.4"':''}><i style="background:var(--tx3)"></i>Monter</button>
-    <button class="opt" id="emDn" ${i===A.exercises.length-1?'disabled style="opacity:.4"':''}><i style="background:var(--tx3)"></i>Descendre</button>
+    ${!inGroup&&!exDone(ent)&&getEx(ent.exId).k!=='cardio'?`<button class="opt" id="combo43"><i style="background:var(--ac)"></i>${t43('Biset avec un autre exercice','Superset with another exercise')}</button>`:''}
+    <div class="duo110"><button class="opt" id="emUp" ${i===0?'disabled style="opacity:.4"':''}>${ic('arrow-up',17)}Monter</button><button class="opt" id="emDn" ${i===A.exercises.length-1?'disabled style="opacity:.4"':''}>${ic('arrow-down',17)}Descendre</button></div>
     <button class="opt" id="emDel" style="color:var(--bad)"><i style="background:var(--bad)"></i>Retirer l’exercice</button></div>`,
   sh=>{
     {const g=$('#emGoal',sh);if(g)g.onclick=()=>{closeModal();setTimeout(()=>myobj62(ent.exId),260)}}
@@ -9292,7 +9272,7 @@ function swapPick(ent){
 function combo43(ent){
  const A=S.active,t=t43
  const candidates=A.exercises.filter(x=>x!==ent&&!x.group&&!exDone(x)&&getEx(x.exId).k!=='cardio')
- openModal(`<div class="vault43"><h3>${t('Créer un superset','Create a superset')}</h3><p>${esc(dn(getEx(ent.exId).n))} · ${t('Choisis le second exercice. Le repos démarre en fin de tour.','Choose the second exercise. Rest starts after each round.')}</p>
+ openModal(`<div class="vault43"><h3>${t('Créer un biset','Create a superset')}</h3><p>${esc(dn(getEx(ent.exId).n))} · ${t('Choisis le second exercice. Le repos démarre en fin de tour.','Choose the second exercise. Rest starts after each round.')}</p>
  ${candidates.map((x,i)=>`<button class="alt43" data-link43="${i}">${thumbOf(getEx(x.exId),'altPic43')}<span>${esc(dn(getEx(x.exId).n))}<small>${x.sets.filter(s=>!s.warm&&!s.drop&&!s.done).length} ${t('séries restantes','sets left')}</small></span>${ic('plus',18)}</button>`).join('')}
  <button class="btn block" id="pairNew43">${t('Ajouter un exercice','Add an exercise')}</button></div>`,sh=>{
   function join(x){
@@ -9640,9 +9620,17 @@ window.addEventListener('popstate',()=>{
   if(top){OV.popping=true;try{const k=top.k;if(k==='modal')closeModal();else if(k==='drawer')closeDrawer();else if(k==='workout')closeWorkout();else if(k==='wrapped')closeWrapped();else if(k==='music')$('#music64').hidden=true}finally{OV.popping=false}
     const j=OV.st.indexOf(top);if(j>=0)OV.st.splice(j,1);return}
   if(history.state&&history.state.ov){OV.ign++;try{history.back()}catch(e){OV.ign--}}});
+/* Une croix en haut de chaque panneau qui n'a aucun autre bouton pour en sortir (glisser vers le bas marche toujours). */
+function cross110(sh){
+ if(!$('#modal').classList.contains('open')||sh.classList.contains('full'))return
+ const t=[...sh.querySelectorAll('h2,h3')][0];if(!t||t.closest('.wall-header'))return
+ if([...sh.querySelectorAll('button,a')].some(b=>/^(Fermer|Annuler|Retour|Close|Cancel|Back)$/.test((b.getAttribute('aria-label')||b.textContent).trim())))return
+ for(let e=t;e&&e!==sh;e=e.parentElement)if(e.previousElementSibling)return
+ t.classList.add('t110');sh.classList.add('c110');sh.insertAdjacentHTML('beforeend',`<button type="button" class="icon-btn x110" aria-label="${t43('Fermer','Close')}" onclick="event.stopPropagation();closeModal()">${ic('close',20)}</button>`)
+}
 (()=>{const om=openModal,cm=closeModal,od=openDrawer,cd=closeDrawer,ow=openWorkout,cw=closeWorkout,owr=openWrapped,cwr=closeWrapped;
   let lastClose=0;
-  openModal=function(){const was=$('#modal').classList.contains('open');const sh=$('#sheet');sh.classList.remove('sh-up','sh-swap');const r=om.apply(this,arguments);const swap=was||Date.now()-lastClose<260;sh.classList.add(swap?'sh-swap':'sh-up');sheetIn33(sh,swap);if(!was)ovPush('modal');return r};
+  openModal=function(){const was=$('#modal').classList.contains('open');const sh=$('#sheet');sh.classList.remove('sh-up','sh-swap','c110');const r=om.apply(this,arguments);cross110(sh);const swap=was||Date.now()-lastClose<260;sh.classList.add(swap?'sh-swap':'sh-up');sheetIn33(sh,swap);if(!was)ovPush('modal');return r};
   closeModal=function(){const was=$('#modal').classList.contains('open');const r=cm.apply(this,arguments);if(was){lastClose=Date.now();ovDone('modal')}return r};
   openDrawer=function(){const r=od.apply(this,arguments);ovPush('drawer');return r};
   closeDrawer=function(){const was=$('#drawer').classList.contains('open');const r=cd.apply(this,arguments);if(was)ovDone('drawer');return r};
@@ -10701,7 +10689,7 @@ function missing91(k){
  const field={sleep:'sleep',steps:'steps',kcal:'kcalIn'}[k],last=Object.entries(hc76.days||{}).filter(([,v])=>Number.isFinite(v[field])).map(([d])=>d).sort().pop()
  return {why:'late',app:from[0],last,line:k==='sleep'?t43('Nuit pas encore reçue','Night not received yet'):t43('Rien reçu aujourd’hui','Nothing received today')}
 }
-const wait91=k=>{const m=missing91(k);return m?(m.why==='late'?'En attente':t43('Voir','See')+ic('chevron-right',13)):hc76.state==='ok'?'En attente':'à saisir'}
+const wait91=k=>{const m=missing91(k);return m?(m.why==='late'?'En attente':t43('Voir','See')+ic('chevron-right',13)):hc76.state==='ok'?'En attente':`<span class="todo110">${ic('plus',13)}${t43('Saisir','Log')}</span>`}
 /* Fiche d'une mesure manquante : la cause et le bouton qui règle le problème. */
 function help91(k){
  const m=missing91(k);if(!m)return ''
@@ -12051,6 +12039,28 @@ if(!window.STORE84)tick77=function(){if(document.hidden)return;const now=new Dat
  for(const [k,times] of[['water',slots89(d)],['bed',d.bed?[d.bed]:[]]])if(times.includes(now)){const key='daily77.'+PROF+'.'+k,mark=day76()+' '+now;if(storage52.getItem(key)!==mark){storage52.setItem(key,mark);toast(k==='water'?t43('Pense à boire un verre d’eau','Time for a glass of water'):t43('C’est l’heure de préparer ton coucher','Time to get ready for bed'))}}}
 }
 </script><style id="controle-css">
+/* Croix des panneaux, boutons par deux, numéro de série qui se voit comme un bouton, valeur à saisir. */
+#modal #sheet.c110{position:relative}#modal #sheet .t110{padding-right:52px}
+#sheet .fix110,#sheet .foot110{position:sticky;bottom:-24px;z-index:3;margin:12px -6px -24px!important;padding:12px 6px calc(20px + var(--sb));background:linear-gradient(transparent,#161618 14px)}html[data-skin=gympt] #sheet :is(.fix110,.foot110){background:linear-gradient(transparent,#e8f2f8 14px)}
+#sheet.plans36 .p36all{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:18px 0}#sheet.plans36 .p36all button{min-height:40px;padding:8px 16px;border-radius:20px;border:1px solid var(--rim);background:var(--glass36);color:var(--ink);font-size:14px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sheet.plans36 .p36all button[aria-pressed=true]{background:var(--active);color:var(--inverse);border-color:transparent}#sheet.plans36 .p36nav[hidden]{display:none!important}
+#app #form68 .cancel110{width:100%;min-height:44px;background:none;border:0;color:inherit;font:inherit;font-weight:600}
+#modal #sheet .x110{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--tile);border:1px solid var(--rim);color:var(--ink);padding:0;z-index:2}
+#sheet .duo110{display:flex;gap:8px;margin-top:12px}#sheet .duo110>*{flex:1 1 0;min-width:0;margin-top:0!important}#sheet .duo110>.btn{display:flex;align-items:center;justify-content:center;gap:7px;padding-inline:8px}#sheet .duo110 .opt+.opt{margin-top:0}#sheet div>.opt+.duo110,#sheet .duo110+.opt{margin-top:8px}
+html[data-skin] #workout #wkSlider .sets .srow:not(.head):not(.done) .sn{width:30px!important;height:34px!important;border-radius:10px!important;background:var(--field32)!important;box-shadow:inset 0 0 0 1px var(--thin32)}
+html[data-skin] #workout:is(.c2,.c3) #wkSlider .sets .srow:not(.head):not(.done) .sn{height:30px!important;border-radius:9px!important}
+#app .todo110{display:inline-flex;align-items:center;gap:3px;padding:4px 9px 4px 6px;margin:-4px -4px -4px 0;border-radius:20px;border:1px solid var(--rim);background:var(--tile);color:var(--ink);font-weight:600;font-style:normal}
+.toast{text-wrap:balance}
+/* Menu : toutes les pages visibles sans glisser, un toucher ouvre. */
+html[data-skin] body #drawer.drawer aside .orbit{flex:1 1 0;min-height:0;height:auto;margin:clamp(4px,1.4svh,14px) 0 0;--diam33:clamp(36px,5.2svh,46px)}
+html[data-skin] body #drawer.drawer aside .orbit:after{display:none}
+html[data-skin] body #drawer.drawer .wheel.tout110{height:100%;padding:0;display:flex;flex-direction:column;scroll-snap-type:none;mask-image:none;-webkit-mask-image:none;outline:none}
+html[data-skin] body #drawer.drawer .wheel.tout110 button[aria-selected]{flex:1 1 0;height:auto;min-height:44px;opacity:1!important;font-size:clamp(16px,4.3vw,19px)!important}
+html[data-skin] body #drawer.drawer .wheel.tout110 button[aria-selected] span{opacity:.92}
+html[data-skin] body #drawer.drawer .wheel.tout110 button:active i{background:var(--active)!important;color:var(--inverse)!important}
+html[data-skin] body #drawer.drawer .wheelGo{display:none}
+html[data-skin] body #drawer.drawer.mode54 aside .orbit{--diam33:clamp(44px,7svh,60px)}
+html[data-skin] body #drawer.drawer.mode54 .wheel.tout110 button[aria-selected]{max-height:120px;font-size:clamp(18px,5.2vw,25px)!important}
+html[data-skin] body #drawer.drawer.mode54 .wheel.tout110{justify-content:space-evenly}
 /* Messages courts : calés à 50 % de l'écran, ils passaient à la ligne dès la moitié de la largeur. */
 #toast{width:max-content;max-width:min(90vw,440px)}
 #toast .tst-u{position:relative;flex:none}#toast .tst-u::before{content:'';position:absolute;inset:-12px -14px}
@@ -13026,7 +13036,7 @@ html body #sheet.finish36 .bar109 #share36{margin:0!important;border-radius:16px
 /* Écran de séance sans défilement : la mise en page se resserre par paliers jusqu'à ce que tout tienne. */
 {const W=$('#workout');let job=0,up=null
 const typing=e=>e?.matches?.('textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=date]):not([type=time])')
-const fit=()=>{job=0
+const fit=()=>{job=0;if(launch33.hold)return/* écran de départ : la séance n'est pas encore mise en page, free() relance */
  const it=$('#itinerary');if(it&&W.classList.contains('open'))W.style.setProperty('--m109',it.offsetTop+'px')
  const s=$('#wkSlider .slide');if(!s||!W.classList.contains('open')||up||!s.clientHeight)return
  const old=W.dataset.c109||'0',set=n=>{for(let i=1;i<4;i++)W.classList.toggle('c'+i,i<=n)}
