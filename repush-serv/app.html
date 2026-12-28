@@ -6152,7 +6152,7 @@ function launch33(fresh){
  const quiet=reduced()||!stage.animate;
  const duration=quiet?480:note?2100:1480;
  let timer,hold=[];
- function free(){if(!launch33.hold)return;for(const el of hold)el.style.contentVisibility='';hold=[];launch33.hold=false;reach32()}
+ function free(){if(!launch33.hold)return;for(const el of hold)el.style.contentVisibility='';hold=[];launch33.hold=false;reach32();window.fit109?.()}
  const keyboard=document.activeElement!==document.body&&document.activeElement?.matches(':focus-visible');
  const controls=Array.from(panel.children).filter(el=>!el.inert&&!el.hasAttribute('aria-hidden')),reveals=[];
  const m=matchMedia('(prefers-reduced-motion: reduce)');m.addEventListener?.('change',end);
@@ -13036,7 +13036,7 @@ html body #sheet.finish36 .bar109 #share36{margin:0!important;border-radius:16px
 /* Écran de séance sans défilement : la mise en page se resserre par paliers jusqu'à ce que tout tienne. */
 {const W=$('#workout');let job=0,up=null
 const typing=e=>e?.matches?.('textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=date]):not([type=time])')
-const fit=()=>{job=0
+const fit=()=>{job=0;if(launch33.hold)return/* écran de départ : la séance n'est pas encore mise en page, free() relance */
  const it=$('#itinerary');if(it&&W.classList.contains('open'))W.style.setProperty('--m109',it.offsetTop+'px')
  const s=$('#wkSlider .slide');if(!s||!W.classList.contains('open')||up||!s.clientHeight)return
  const old=W.dataset.c109||'0',set=n=>{for(let i=1;i<4;i++)W.classList.toggle('c'+i,i<=n)}

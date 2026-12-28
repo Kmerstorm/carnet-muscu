@@ -3,7 +3,7 @@
 Branche `agent-controle`. Rien ici n'est en ligne tant que Francois n'a pas donné son accord pour fusionner dans `main`.
 
 ## État
-- Passages automatiques terminés le 25/12. Contrôle ergonomie du 28/12 à la demande de Francois, sur V108 (e3a3114) ; toutes les corrections du 25/12 soir étaient déjà dans `main`.
+- Passages automatiques terminés le 25/12. Contrôle ergonomie du 28/12 à la demande de Francois, sur V108 (e3a3114) puis revérifié sur V109 (982f65e) ; toutes les corrections du 25/12 soir étaient déjà dans `main`.
 - Dernière version de `main` contrôlée : c525839 (V107, Android 1.0.25). Les corrections du 25/12 12 h y sont arrivées : la liste ci-dessous repart de zéro.
 - 25/12 20 h 38, main → branche (`demarrer.py`, 7 tours, appli rouverte à chaque fois, sombre / clair) : démarrer une séance 190 → 127 / 188 → 115 ms, plus longue tâche 115 → 66 / 109 → 65 ms · historique 92 → 87 / 90 → 79 ms (petit gain, plages qui se recouvrent).
 - Bilan V89 (0ee476f, 22/12) → branche, mêmes scripts, même machine, sombre / clair, ms : démarrer 309 → 119 / 336 → 144 · historique 160 → 96 / 188 → 110 · déplier une séance 141 → 48 / 144 → 42 · réduire 163 → 72 / 150 → 76 · rouvrir 123 → 80 / 137 → 84 · + 250 ml 89 → 65 / 104 → 46 · corps 138 → 79 / 104 → 78 · exercices 123 → 87 / 100 → 71 · cocher 114 → 77 / 91 → 86 · menu 107 → 87 / 94 → 83.
@@ -16,6 +16,7 @@ Branche `agent-controle`. Rien ici n'est en ligne tant que Francois n'a pas donn
 - 28/12 · Séance en cours : « Changer l'ordre » et « Ajouter un exercice » toujours visibles dans « Toute la séance » (l'ordre ne se changeait que par appui long) ; numéro de série dessiné comme un bouton ; aide = point d'interrogation ; options regroupées, « biset » partout.
 - 28/12 · Modifier une séance : « Enregistrer » toujours visible ; sortie par mégarde rattrapable (« Reprendre »).
 - 28/12 · Objectifs : bouton « + Saisir » au lieu de « à saisir » ; planning coach : « Annuler » discret.
+- 28/12 · Démarrer une séance : la V109 le ramenait de 94 à 146 ms (ajustement d'écran calculé pendant l'écran de départ) ; revenu à 94 ms, ajustement identique ensuite.
 - `index.html` à la racine (version sans compte) n'est pas régénéré ici : passer `outils/sans_compte.py` à la mise en ligne.
 
 ## Décisions de Francois
