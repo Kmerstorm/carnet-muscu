@@ -5855,15 +5855,17 @@ function planForm(rename){
 function openDrawer(modes=false){
  const dr=$('#drawer'),trigger=modes?$('.glassIcon53'):$('#hub');if(!trigger)return;dr.classList.toggle('mode54',modes)
  if(dr.classList.contains('open'))return;
- const links=[['profil','profile','Mon profil'],['historique','history','Historique'],['corps','body','Mensurations'],...(account52?.role==='free'||canCoach52||window.solo91?.()?[]:[['mycoach','profile','My Coach']]),['plans','bookmark','Mes programmes'],['charges','dumbbell',l40('Programmes de charge','Load plans')],['wrapped','medal','Bilan '+wrapYear()],['plates','plates','Disques'],['plus','plus','Ajouter une séance'],['reglages','settings','Réglages']];
+ const links=[['profil','profile','Mon profil'],['historique','history','Historique'],['corps','body','Mensurations'],...(account52?.role==='free'||canCoach52||window.solo91?.()?[]:[['mycoach','profile','My Coach']]),['plans','bookmark','Mes programmes'],['charges','dumbbell',l40('Programmes de charge','Load plans')],['wrapped','medal','Bilan '+wrapYear()],['plates','plates',t43('Calculateur de disques','Plate calculator')],['plus','plus','Ajouter une séance'],['reglages','settings','Réglages']];
  if(canCoach52){links.unshift(['mycoach-coach','dumbbell','Mode Coach'],['seance','home','Mode Athlète']);if(creator101ok())links.push(['maker101','eye',l40('Accès créateur','Creator access')]);links.push(['pc101','wall',l40('Version ordinateur','Desktop version')])}
  links.unshift(['offers76','medal','Abonnements']);links.unshift(['account','profile','Mon compte']);if(S.active)links.unshift(['resume','play','Reprendre']);
  if(modes)links.splice(0,links.length,['seance','dumbbell','Mode Athlète'],['mycoach-coach','profile','Mode Coach'],['account','profile','Mon compte'],['offers76','medal','Abonnements'],...(creator101ok()?[['maker101','eye',l40('Accès créateur','Creator access')]]:[]),['pc101','wall',l40('Version ordinateur','Desktop version')])
- const first=modes?1:links.findIndex(x=>x[0]===(canCoach52?'profil':'plans')); // déjà choisi et à sa place dans le premier calcul
+ /* L'entraînement d'abord, le compte et les réglages à la fin. */
+ const order=['resume','mycoach-coach','seance','plus','plans','charges','historique','corps','wrapped','plates','mycoach','profil','account','offers76','maker101','pc101','reglages'];if(!modes)links.sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0]));
+ const first=modes?1:links.findIndex(x=>x[0]===view); // page ouverte en ce moment, s'il y en a une dans la liste
  dr.innerHTML=`<div class="dr-back" data-dr="close"></div><aside role="dialog" aria-modal="true" aria-label="Menu" tabindex="-1">
  <div class="wall-header"><div class="menu-title"><small>REPUSH</small><h3>${modes?'Mon espace':'Menu'}</h3></div><button class="icon-btn" aria-label="Fermer" data-dr="close">${ic('close',26)}</button></div>
  <div class="orbit"><svg class="rail33" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" stroke-width="1"/></svg><div class="wheel" tabindex="0" role="listbox" aria-label="Pages" style="--edge90:${dr['edge'+modes]||'0px'}">${links.map(([v,i,l],k)=>`<button role="option" tabindex="-1" id="option${k}" aria-selected="${k===first}"><span>${l}</span><i>${ic(i,26)}</i></button>`).join('')}</div></div>
- ${modes?'<div class="hint54">Glisse pour choisir</div>':''}<a class="wheelGo" data-dr="plans">Ouvrir</a></aside>`;
+ <a class="wheelGo" data-dr="plans">Ouvrir</a></aside>`;
  trigger.setAttribute('aria-expanded','true');dr.inert=false;
  /* Le menu recouvre l'écran et garde Tab pour lui : aria-hidden suffit. `inert` recalculait les ≈ 350 éléments cachés, à l'ouverture et à la fermeture. */
  $('#app').setAttribute('aria-hidden','true');$('#nav').setAttribute('aria-hidden','true');
@@ -5875,57 +5877,31 @@ function openDrawer(modes=false){
  const center=modes?.73:.77, bend=modes?.23:.15;
  rail.setAttribute('d','M'+(center+bend)*100+' 0 Q'+(center-bend)*100+' 50 '+(center+bend)*100+' 100');
  orbit.style.setProperty('--axis33',center*100+'%');
- let frame=0,step=1,pos=-1,half=1,span=1,intent=-1;
- const arc90=!!window.CSS?.supports?.('animation-timeline:view()');w.classList.toggle('arc90',arc90);
- const measure=()=>{
-   const range=w.scrollHeight-w.clientHeight;
-   step=range>0?range/(opts.length-1):opts[0].offsetHeight||1;
-   half=Math.max(1,w.clientHeight/2);span=bend*w.clientWidth;
-   const edge=(span*((half+step/2)/half)**2).toFixed(1)+'px';
-   if(w.style.getPropertyValue('--edge90')!==edge)w.style.setProperty('--edge90',dr['edge'+modes]=edge);
- };
+ /* Toutes les pages visibles d'un coup le long de l'arc, un seul toucher pour ouvrir. Écran trop petit : la liste défile. */
+ let frame=0,pos=-1,half=1,span=1,mid=[];
+ w.classList.add('tout109');
+ const measure=()=>{half=Math.max(1,w.clientHeight/2);span=bend*w.clientWidth;mid=opts.map(o=>o.offsetTop+o.offsetHeight/2)};
  function paint(){
    if(!dr.classList.contains('open')||!w.isConnected)return;
-   const y=Math.min(step*(opts.length-1),Math.max(0,w.scrollTop));
-   if(!arc90)for(let k=0;k<opts.length;k++){
-     const dist=Math.min(1,Math.abs((k*step-y)/half));
-     const dx=(span*dist*dist).toFixed(2);
-     if(opts[k].arc33!==dx){opts[k].arc33=dx;opts[k].style.setProperty('--dx33',dx+'px')}
-   }
-   const next=Math.max(0,Math.min(opts.length-1,Math.round(y/step)));
-   if(next===pos)return;
-   const old=pos>=0?pos:first;if(old!==next)opts[old].setAttribute('aria-selected','false');
-   pos=next;
-   opts[pos].setAttribute('aria-selected','true');w.setAttribute('aria-activedescendant',opts[pos].id);
-   const [v,i,l]=links[pos];go.dataset.dr=v;go.href=['plans','plus','plates','wrapped','resume'].includes(v)?'#':'#'+v;
-   go.firstElementChild.textContent=modes&&pos<2?(v===view?'Retour au coach':'Passer en mode Athlète'):english29(l);
+   const y=w.scrollTop;
+   opts.forEach((o,k)=>{const u=Math.min(1,Math.abs(mid[k]-y-half)/half),dx=(span*u*u).toFixed(1);if(o.arc33!==dx){o.arc33=dx;o.style.setProperty('--dx33',dx+'px')}})
  }
- const schedule=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;paint()})};
- go.innerHTML='<span></span>'+ic('arrow-right',23);
- function move(k,smooth=true){
-   k=Math.max(0,Math.min(opts.length-1,k));
-   const glide=smooth&&!reduced();
-   intent=glide?k:-1;
-   w.scrollTo({top:k*step,behavior:glide?'smooth':'instant'});
-   paint()
+ function choose(k){
+   if(k===pos||!links[k])return;
+   opts[pos]?.setAttribute('aria-selected','false');pos=k;
+   opts[k].setAttribute('aria-selected','true');w.setAttribute('aria-activedescendant',opts[k].id);
+   const v=links[k][0];go.dataset.dr=v;go.href=['plans','plus','plates','wrapped','resume'].includes(v)?'#':'#'+v
  }
- w.addEventListener('scroll',schedule,{passive:true});
- w.addEventListener('scrollend',()=>{paint();if(intent===pos)intent=-1});
- for(const type of ['touchstart','pointerdown','wheel'])w.addEventListener(type,()=>{intent=-1},{passive:true});
- go.addEventListener('click',()=>{if(intent>=0&&intent!==pos)move(intent,false);else paint()});
- const reflow=()=>{
-   if(!w.isConnected||!dr.classList.contains('open'))return;
-   const chosen=intent>=0?intent:pos;
-   measure();move(chosen,false)
- };
- opts.forEach((o,k)=>{o.onclick=()=>modes?(move(k,false),go.click()):links[k][0]==='mycoach'?(closeDrawer(),location.hash='mycoach'):pos===k?go.click():move(k)});
+ w.addEventListener('scroll',()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;paint()})},{passive:true});
+ const reflow=()=>{if(w.isConnected&&dr.classList.contains('open')){measure();paint()}};
+ opts.forEach((o,k)=>{o.onclick=()=>{choose(k);if(links[k][0]==='mycoach'){closeDrawer();location.hash='mycoach'}else go.click()}});
  w.onkeydown=e=>{
   if(!['ArrowDown','ArrowUp','Home','End','Enter',' '].includes(e.key))return;
-  e.preventDefault();
-  if(e.key==='Home'||e.key==='End')move(e.key==='Home'?0:opts.length-1);
-  else if(e.key.startsWith('Arrow'))move((intent>=0?intent:pos)+(e.key==='ArrowDown'?1:-1));else go.click()
+  e.preventDefault();const n=opts.length-1;
+  if(e.key==='Enter'||e.key===' '){if(pos>=0)opts[pos].click();return}
+  choose(e.key==='Home'?0:e.key==='End'?n:Math.max(0,Math.min(n,pos+(e.key==='ArrowDown'?1:-1))));opts[pos].scrollIntoView({block:'nearest'})
  };
- measure();move(first,false);
+ measure();choose(first);paint();
  requestAnimationFrame(()=>setTimeout(()=>{if(w.isConnected&&dr.classList.contains('open'))w.focus({preventScroll:true})})); // après la première image
  if(window.ResizeObserver){dr.ro=new ResizeObserver(reflow);dr.ro.observe(w);dr.ro.observe(opts[0])}
  else window.addEventListener('resize',reflow);
@@ -5941,7 +5917,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){
  if($('#modal.open'))closeModal();else if($('#drawer.open'))closeDrawer();else if($('#workout.open'))closeWorkout();
  }else if(e.key==='Tab'&&$('#drawer.open')){
- const opts=[...document.querySelectorAll('#drawer aside button.icon-btn,#drawer aside .wheel,#drawer aside a')];
+ const opts=[...document.querySelectorAll('#drawer aside button.icon-btn,#drawer aside .wheel')];
  if(e.shiftKey&&(document.activeElement===opts[0]||document.activeElement.tagName==='ASIDE')){e.preventDefault();opts.at(-1).focus()}
  else if(!e.shiftKey&&document.activeElement===opts.at(-1)){e.preventDefault();opts[0].focus()}
  }
@@ -12041,6 +12017,17 @@ if(!window.STORE84)tick77=function(){if(document.hidden)return;const now=new Dat
  for(const [k,times] of[['water',slots89(d)],['bed',d.bed?[d.bed]:[]]])if(times.includes(now)){const key='daily77.'+PROF+'.'+k,mark=day76()+' '+now;if(storage52.getItem(key)!==mark){storage52.setItem(key,mark);toast(k==='water'?t43('Pense à boire un verre d’eau','Time for a glass of water'):t43('C’est l’heure de préparer ton coucher','Time to get ready for bed'))}}}
 }
 </script><style id="controle-css">
+/* Menu : toutes les pages visibles sans glisser, un toucher ouvre. */
+html[data-skin] body #drawer.drawer aside .orbit{flex:1 1 0;min-height:0;height:auto;margin:clamp(4px,1.4svh,14px) 0 0;--diam33:clamp(36px,5.2svh,46px)}
+html[data-skin] body #drawer.drawer aside .orbit:after{display:none}
+html[data-skin] body #drawer.drawer .wheel.tout109{height:100%;padding:0;display:flex;flex-direction:column;scroll-snap-type:none;mask-image:none;-webkit-mask-image:none;outline:none}
+html[data-skin] body #drawer.drawer .wheel.tout109 button[aria-selected]{flex:1 1 0;height:auto;min-height:44px;opacity:1!important;font-size:clamp(16px,4.3vw,19px)!important}
+html[data-skin] body #drawer.drawer .wheel.tout109 button[aria-selected] span{opacity:.92}
+html[data-skin] body #drawer.drawer .wheel.tout109 button:active i{background:var(--active)!important;color:var(--inverse)!important}
+html[data-skin] body #drawer.drawer .wheelGo{display:none}
+html[data-skin] body #drawer.drawer.mode54 aside .orbit{--diam33:clamp(44px,7svh,60px)}
+html[data-skin] body #drawer.drawer.mode54 .wheel.tout109 button[aria-selected]{max-height:120px;font-size:clamp(18px,5.2vw,25px)!important}
+html[data-skin] body #drawer.drawer.mode54 .wheel.tout109{justify-content:space-evenly}
 /* Messages courts : calés à 50 % de l'écran, ils passaient à la ligne dès la moitié de la largeur. */
 #toast{width:max-content;max-width:min(90vw,440px)}
 #toast .tst-u{position:relative;flex:none}#toast .tst-u::before{content:'';position:absolute;inset:-12px -14px}
