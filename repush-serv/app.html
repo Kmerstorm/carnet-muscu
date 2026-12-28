@@ -134,7 +134,7 @@ html[data-skin=gympt] #ilLoad .il-prof i{background:linear-gradient(135deg,#7064
 </style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>REPUSH · V108</title>
+<title>REPUSH · V109</title>
 <meta name="theme-color" content="#050505">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -5662,7 +5662,7 @@ function line95(e,r){
  const l=live95(e,r);if(!l.left)return ''
  const k=e.sets.filter(x=>!x.warm&&!x.drop&&!x.timed).findIndex(x=>!x.done),t=l.out[k],ex=getEx(e.exId)
  const val=r.free?t.reps+' reps':(ex.k==='bw'?(t.kg>0?'+'+w97(t.kg):t43('Sans lest','No added weight')):w97(t.kg))
- return `<div class="calc95" role="status">${ic('goal',17)}<span><b>${r.free?t43('Répétitions calculées','Calculated reps'):t43('Poids calculé','Calculated weight')} : ${val}</b><small>${esc(l.rule||r.rule)}</small></span></div>`
+ return `<div class="calc95" role="status">${ic('goal',17)}<span><b>${val}</b><small>${esc((l.rule||r.rule).split(' : ').slice(-1)[0].split(' · ').slice(-1)[0])}</small></span></div>`
 }
 function recommend(exId,min,max){return calc95(exId,min,max)}
 
@@ -8520,20 +8520,30 @@ const pad2=n=>String(n).padStart(2,'0');
 const dIn=t=>{const d=new Date(t);return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`};
 const tIn=t=>{const d=new Date(t);return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`};
 const fromIn=(d,t)=>{const v=new Date(`${d}T${t||'18:00'}`).getTime();return isNaN(v)?null:v};
+/* Séries d'une séance terminée, corrigeables */
+function kgp109(v){const n=parseFloat(String(v).replace(',','.'));return Number.isFinite(n)&&n>=0?(lb97()?Math.round(n/LB97*100)/100:n):null}
+function sets109(s){
+ const l=(s.exercises||[]).map((e,i)=>{const ex=getEx(e.exId);if(ex.k==='cardio')return ''
+  const rows=e.sets.map((q,k)=>q.timed?'':`<div class="s109"><span>${q.drop?'Drop':q.warm?t43('Éch.','Warm'):k+1}</span><input data-e109="${i}" data-s109="${k}" data-k109="kg" inputmode="decimal" enterkeyhint="next" value="${kgf97(q.kg)}" aria-label="${esc(dn(ex.n))} ${k+1}, ${U97()}"><em>${U97()} ×</em><input data-e109="${i}" data-s109="${k}" data-k109="reps" inputmode="numeric" enterkeyhint="done" value="${q.reps??''}" aria-label="${esc(dn(ex.n))} ${k+1}, reps"><em>reps</em></div>`).join('')
+  return rows?`<details class="x109"><summary><b>${esc(dn(ex.n))}</b><span>${e.sets.length} ${e.sets.length>1?t43('séries','sets'):t43('série','set')}</span>${ic('chevron-down',16)}</summary>${rows}</details>`:''}).join('')
+ return l?`<p class="lbl">${t43('Poids et répétitions','Weight and reps')}</p><div class="l109">${l}</div>`:''
+}
 function editSessSheet(s){
   const mins=Math.round((s.duration||0)/60);
   openModal(`<h3>Modifier la séance</h3>
-   <label class="lbl">Nom</label><input id="esN" value="${esc(s.name)}">
+   ${sets109(s)}<label class="lbl">Nom</label><input id="esN" value="${esc(s.name)}">
    <div class="grid2" style="margin-top:10px"><div><label class="lbl">Date</label><input id="esD" type="date" value="${dIn(s.date)}" max="${dIn(Date.now())}"></div><div><label class="lbl">Début</label><input id="esT" type="time" value="${tIn(s.date)}"></div></div>
    <label class="lbl" style="margin-top:10px">Durée (minutes)</label><input id="esM" inputmode="numeric" value="${mins}">
    <div class="chips" style="padding:0;margin-top:8px">${[45,60,75,90,105].map(v=>`<button class="chip" data-m="${v}">${v<60?v+' min':Math.floor(v/60)+'h'+(v%60?pad2(v%60):'')}</button>`).join('')}</div>
    ${isClass(s)?`<label class="lbl" style="margin-top:10px">Note</label><input id="esO" value="${esc(s.note||'')}" placeholder="Intensité, ressenti…">`:''}
-   <button class="btn pri block" id="esOk" style="margin-top:16px">Enregistrer</button>`,
+   <div class="bar109 one109"><button class="btn pri block" id="esOk">Enregistrer</button></div>`,
   sh=>{sh.querySelector('.chips').onclick=ev=>{const b=ev.target.closest('[data-m]');if(b)$('#esM',sh).value=b.dataset.m};
     $('#esOk',sh).onclick=()=>{const t=fromIn($('#esD',sh).value,$('#esT',sh).value),mm=parseInt($('#esM',sh).value);
       if(t==null){toast('Date invalide');return}if(t>Date.now()+6e4){toast('Date dans le futur');return}
       s.date=t;if(mm>=0)s.duration=mm*60;s.name=$('#esN',sh).value.trim()||s.name;const o=$('#esO',sh);if(o)s.note=o.value.trim();
-      Store.saveSession(s);closeModal();toast('Séance mise à jour');render()}});
+      for(const x of $$('[data-e109]',sh)){const q=s.exercises[+x.dataset.e109]?.sets[+x.dataset.s109];if(!q||x.value===x.defaultValue)continue
+       if(x.dataset.k109==='kg'){const v=kgp109(x.value);if(v!=null)q.kg=v}else{const v=parseInt(x.value);if(v>0)q.reps=v}}
+      recCache={};Store.saveSession(s);closeModal();toast('Séance mise à jour');render()}});
 }
 function addPastSheet(day){
   if(S.active&&!S.active.past){toast('Termine d’abord la séance en cours');return}
@@ -8981,8 +8991,7 @@ function exBlock(e,label){
    <div class="setprog"><span>${d}/${w.length}</span><div class="pbar"><i style="width:${w.length?d/w.length*100:0}%"></i></div></div>
 
    <div class="sets"><div class="srow head ${rpe?'rpe':''}"><div>N°</div><div>${ex.k==='bw'?unit97(eng29?'Added kg':'Lest (kg)'):unit97(eng29?'Weight (kg)':'Charge (kg)')}</div><div>Reps</div>${rpe?'<div>RPE</div>':''}<div></div></div>${rows}</div>
-   ${!e.prog&&!e.load40&&e.sets.some(s=>s.done&&!s.warm&&!s.drop)&&e.sets.some(s=>!s.done&&!s.warm&&!s.drop)?`<button class="copy43" data-x="copy43">${ic('repeat',16)} ${t43('Reprendre les valeurs pour les séries restantes','Copy values to remaining sets')}</button>`:''}
-   <div class="ex-add"><button data-x="addset">${ic('plus',15)}Série</button><button data-x="drop">${ic('arrow-down',15)}Drop</button>${ex.k!=='bw'&&ex.k!=='cardio'?`<button data-x="warm">${ic('fire',15)}Échauff.</button>`:''}</div>
+   ${!e.prog&&!e.load40&&e.sets.some(s=>s.done&&!s.warm&&!s.drop)&&e.sets.some(s=>!s.done&&!s.warm&&!s.drop)?'<div class="ex-add has109"><button data-x="copy43" aria-label="'+t43('Reprendre les valeurs pour les séries restantes','Copy values to remaining sets')+'">'+ic('repeat',15)+t43('Copier','Copy')+'</button>':'<div class="ex-add">'}<button data-x="addset">${ic('plus',15)}Série</button><button data-x="drop">${ic('arrow-down',15)}Drop</button>${ex.k!=='bw'&&ex.k!=='cardio'?`<button data-x="warm">${ic('fire',15)}Échauff.</button>`:''}</div>
   </section>`;
 }
 function redrawEx(u){const A=S.active,e=A.exercises.find(x=>x.uid===u);const el=$(`.exb[data-u="${u}"]`);if(e&&el){const lab=el.querySelector('.ss');const tmp=document.createElement('div');tmp.innerHTML=exBlock(e,lab?lab.textContent:'');const fresh=tmp.firstElementChild;fresh.hidden=el.hidden;
@@ -9125,6 +9134,7 @@ function exMenu(ent){
     ${!inGroup&&!exDone(ent)&&getEx(ent.exId).k!=='cardio'?`<button class="opt" id="combo43"><i style="background:var(--ac)"></i>${t43('Choisir un partenaire de superset','Choose a superset partner')}</button>`:''}
     <button class="opt" id="emSwap" ><i style="background:var(--ac)"></i>Remplacer l’exercice</button>
     <button class="opt" id="emHist"><i style="background:var(--ac)"></i>Voir mes perfs passées</button>
+    ${window.myobj62?`<button class="opt" id="emGoal"><i style="background:var(--ac)"></i>${(S.settings.myObj62||{})[ent.exId]?t43('Modifier mon objectif','Edit my goal'):t43('Fixer mon objectif','Set my goal')}</button>`:''}
     <button class="opt" id="emWarm"><i style="background:var(--warn)"></i>Séries d’échauffement</button>
     <button class="opt" id="emPlates"><i style="background:var(--tx)"></i>Calculateur de disques</button>
     <button class="opt" id="emNote"><i style="background:var(--tx3)"></i>${(S.notes||{})[ent.exId]?'Modifier la note':'Ajouter une note'}</button>
@@ -9133,6 +9143,7 @@ function exMenu(ent){
     <button class="opt" id="emDn" ${i===A.exercises.length-1?'disabled style="opacity:.4"':''}><i style="background:var(--tx3)"></i>Descendre</button>
     <button class="opt" id="emDel" style="color:var(--bad)"><i style="background:var(--bad)"></i>Retirer l’exercice</button></div>`,
   sh=>{
+    {const g=$('#emGoal',sh);if(g)g.onclick=()=>{closeModal();setTimeout(()=>myobj62(ent.exId),260)}}
     const done=()=>{Store.saveActive();closeModal();drawWorkout()};
     $('#emSave',sh).onclick=()=>{const a=parseInt($('#emA',sh).value),b=parseInt($('#emB',sh).value),rr=parseInt($('#emR',sh).value);
       if(a>0)ent.min=a;if(b>0)ent.max=Math.max(ent.min,b);if(rr>=0){ent.rest=rr;keepRest(ent,rr)}Store.saveActive();closeModal();redrawEx(ent.uid)};
@@ -9386,12 +9397,13 @@ async function finishWorkout(){
   const bests=exs.map(e=>{const ex=getEx(e.exId),ws=e.sets.filter(x=>!x.warm);if(!ws.length)return null;let b=ws[0],bv=-1;for(const x of ws){const v=e1x(x,ex);if(v>bv){bv=v;b=x}}const tr=trend.find(t=>t.n===dn(ex.n));const pr=prs.some(p=>p.n===ex.n);return {n:dn(ex.n),k:ex.k,b,ns:ws.length,tr,pr}}).filter(Boolean);
   try{window.IronNative&&IronNative.widgetUpdate&&IronNative.widgetUpdate()}catch(e){}
   closeWorkout();if($('#toast').classList.contains('pr'))$('#toast').classList.remove('show'); // le bilan montre déjà ce record
-  openModal(`<div class="fin-top"><div class="tag36">${esc(sess.name)} · ${nsets} ${eng29?(nsets===1?'set':'sets'):(nsets===1?'série':'séries')}</div><h3>${eng29?'Workout<br>complete.':'Séance<br>terminée.'}</h3><div class="faint">${failed43?t43('Enregistrement en attente','Save pending'):prs.length?prs.length+(eng29?' personal bests':(prs.length>1?' records personnels':' record personnel')):(eng29?'Workout saved':'Séance enregistrée')}</div></div>
+  openModal(`<div class="fin-top"><div class="tag36">${esc(sess.name)} · ${nsets} ${eng29?(nsets===1?'set':'sets'):(nsets===1?'série':'séries')}</div><h3>${eng29?'Workout complete.':'Séance terminée.'}</h3><div class="faint">${failed43?t43('Enregistrement en attente','Save pending'):prs.length?prs.length+(eng29?' personal bests':(prs.length>1?' records personnels':' record personnel')):(eng29?'Workout saved':'Séance enregistrée')}</div></div>
    <div class="tiles" style="margin-top:14px"><div class="tile"><div class="v num">${fdur(sess.duration)}</div><div class="l">durée</div></div><div class="tile"><div class="v num">${vol97(vol)}</div><div class="l">${dv==null?'volume':`<span style="color:${dv>=0?'var(--ok)':'var(--bad)'}">${dv>=0?'+':''}${dv}%</span> vs dernière`}</div></div><div class="tile"><div class="v num">${exs.length}</div><div class="l">${exs.length>1?(eng29?"Exercises":"Exercices"):eng29?"Exercise":"Exercice"}</div></div></div>
-   ${finish43(exs)}
-   ${prs.length?`<div class="sum-h">${ic('fire',15,'hi')}Records</div><div class="prs">${prs.map((p,k)=>`<div class="prc" style="animation-delay:${300+k*120}ms">${IC.trophy}<div class="grow"><b>${esc(dn(p.n))}</b><span>+${w97(Math.round(p.d*10)/10)} sur le 1RM</span></div><b class="num">${fmt(Math.round(lb97()?p.now/LB97:p.now))}</b></div>`).join('')}</div>`:''}
+   ${prs.length?`<div class="sum-h">${ic('fire',15,'hi')}Records${prs.length>3?' · '+prs.length:''}</div><div class="prs">${prs.slice(0,3).map((p,k)=>`<div class="prc" style="animation-delay:${300+k*120}ms">${IC.trophy}<div class="grow"><b>${esc(dn(p.n))}</b><span>+${w97(Math.round(p.d*10)/10)} sur le 1RM</span></div><b class="num">${fmt(Math.round(lb97()?p.now/LB97:p.now))}</b></div>`).join('')}</div>`:''}
+   <details class="more109"><summary>${t43('Voir le détail','See details')}${ic('chevron-down',17)}</summary>${finish43(exs)}
    ${bests.length?`<div class="sum-h">Détail par exercice</div><div class="fin-exs">${bests.map(x=>`<div class="fin-ex"><div class="grow"><b>${esc(x.n)}${x.pr?' '+ic('trophy',13,'inl'):''}</b><span>${x.ns} série${x.ns>1?'s':''} · meilleure</span></div><span class="num">${x.k==='cardio'?esc(String(x.b.reps||'')):(x.b.kg?w97(x.b.kg):'PDC')+' × '+x.b.reps}</span><em class="num" style="color:${!x.tr?'var(--tx3)':x.tr.d>0.5?'var(--ok)':x.tr.d<-0.5?'var(--bad)':'var(--tx2)'}">${!x.tr?'nouveau':x.tr.d>0.5?'↑ +'+fmt(x.tr.d)+'%':x.tr.d<-0.5?'↓ '+fmt(x.tr.d)+'%':'='}</em></div>`).join('')}</div>`:''}
-   <button class="btn pri block" style="margin-top:16px" id="okFin">${eng29?"Done":"Terminer"}</button><button id="share36">${eng29?"Share summary":"Partager le bilan"}</button><button class="link" id="fixDur" style="display:block;margin:12px auto 0">Corriger la durée ou l’heure</button>`,sh=>{sh.classList.add('full','finish36');$('#share36',sh).onclick=()=>share36(sess,nsets,vol,prs);$('#okFin',sh).onclick=closeModal;if(isLove()){const ft=$('.fin-top',sh);if(ft)ft.insertAdjacentHTML('beforeend',`<div class="fin-love">${HEART}<span>${esc(loveMsg('end'))}</span></div>`)}$('#fixDur',sh).onclick=()=>{closeModal();editSessSheet(sess)}});
+   </details>
+   <div class="bar109"><button class="btn pri block" id="okFin">${eng29?"Done":"Terminer"}</button><div><button class="btn" id="fixDur">${t43('Modifier la séance','Edit workout')}</button><button class="btn" id="share36">${t43('Partager','Share')}</button></div></div>`,sh=>{sh.classList.add('full','finish36');$('#share36',sh).onclick=()=>share36(sess,nsets,vol,prs);$('#okFin',sh).onclick=closeModal;if(isLove()){const ft=$('.fin-top',sh);if(ft)ft.insertAdjacentHTML('beforeend',`<div class="fin-love">${HEART}<span>${esc(loveMsg('end'))}</span></div>`)}$('#fixDur',sh).onclick=()=>{closeModal();editSessSheet(sess)}});
 }
 
 /* gestures: swipe left = delete set, long press = dropset */
@@ -10750,9 +10762,7 @@ window.hint62=(e,r)=>{
  let h='';
  if(g)h+=`<div class="co62 in62 wk62"><div class="t62">${tagC('Coach')}</div><b class="big62">${g}</b></div>`;
  if(item)h+=video98(item);
- h+=`<div class="last62 wk62l">${ic('history',16)}<span>${last?'Dernière fois'+(when?' · '+when:''):'Première fois sur cet exercice'}</span><b>${last||'—'}</b></div>`;
- if(my)h+=`<div class="me62 in62 wk62"><div class="t62">${tagM()}<button class="lk62b" onclick="event.stopPropagation();myobj62('${e.exId}')">Modifier</button></div><b class="big62">${my.sets} × ${my.reps} à ${w97(my.kg)}</b></div>`;
- else h+=`<div class="wk62p"><button class="more40 dash62" onclick="event.stopPropagation();myobj62('${e.exId}')">${ic('plus',16)}Fixer mon objectif</button></div>`;
+ if(my)h+=`<button type="button" class="goal109" onclick="event.stopPropagation();myobj62('${e.exId}')">${ic('goal',15)}<span>${t43('Mon objectif','My goal')}</span><b>${my.sets} × ${my.reps} ${t43('à','at')} ${w97(my.kg)}</b></button>`;
  return h};
 window.myobj62=id=>{const M=S.settings.myObj62||(S.settings.myObj62={});const ex=getEx(id),cur=M[id]||{sets:3,reps:10,kg:''};
  const f=(k,l,v,m)=>`<div class="set-row"><div><span>${l}</span></div><input id="mo_${k}" inputmode="${m}" value="${v}" style="max-width:110px"></div>`;
@@ -12987,4 +12997,61 @@ html.desk100 #app .t100 td:first-child b{display:inline-block;vertical-align:mid
 html.desk100 #app .logo100 .rp-arm{width:24px;height:24px}html.desk100 #app .logo100 .rp-name{width:72px}html.desk100 #app .logo100 .coach61{font-size:12px}
 html.desk100 #app .t100 :is(td,th button){padding-inline:8px}html.desk100 #app .t100 td:first-child{min-width:176px}html.desk100 #app .t100 td:first-child b{max-width:122px}
 }
-</style></body></html>
+</style><style id="css109">
+/* Séance : tout tient sur l'écran */
+#workout .goal109{display:flex;align-items:center;gap:7px;width:100%;min-height:32px;padding:3px 6px;margin:0 0 4px;font-size:13px;color:var(--tx);text-align:left}#workout .goal109 b{margin-left:auto;font-variant-numeric:tabular-nums}
+#workout#workout .calc95{margin:0 0 6px;padding:2px 6px;border:0;border-radius:0;background:none!important;gap:8px;min-height:26px;color:var(--tx)!important}#workout .calc95 span{display:flex;align-items:baseline;gap:8px;min-width:0}#workout .calc95 b{flex:none;font-size:14.5px}#workout .calc95 small{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#workout .tools64{position:absolute;margin:0;z-index:2;right:max(12px,calc(50% - 268px));top:var(--m109,0)}
+#workout #note64{width:44px;height:44px;padding:0;justify-content:center;border-radius:14px}#workout #note64 span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#workout #note64 svg{width:18px;height:18px}
+#workout #itinerary{padding-right:61px}
+#workout .ex-add.has109 button svg{display:none}
+#workout #wkSlider .slide.fit109{overflow-y:hidden;touch-action:pan-x}
+#workout.c1 #wkSlider .nextbtn{display:none}
+#workout.c1 #wkSlider .slide .in{padding-bottom:calc(var(--sb) + 5px)!important}body.resting #workout.c1 #wkSlider .slide .in{padding-bottom:calc(var(--sb) + 92px)!important}
+#workout.c2 #wkSlider .slide .exb .hero{margin:0 0 4px!important}#workout.c2 #wkSlider .hero-pic{width:52px!important;height:40px!important}#workout.c2 #wkSlider .srow[data-s]{--h109:36px;min-height:38px!important;height:auto!important;padding-block:1px!important;margin-block:0 2px!important}#workout.c2 #wkSlider .srow[data-s] :is(input,.chk,.adjust button){height:34px!important;min-height:34px!important}#workout.c2 #wkSlider .ex-add button{min-height:34px}
+#workout.c3 #wkSlider :is(.setprog,.srow.head){display:none}#workout.c3 #wkSlider .srow[data-s]{min-height:34px!important}#workout.c3 #wkSlider .srow[data-s] :is(input,.chk,.adjust button){height:31px!important;min-height:31px!important}#workout.c3 #wkSlider .ex-add{padding-top:0!important}
+/* champ touché : remonté en haut, au-dessus du clavier */
+html:root[data-skin] body #workout#workout #wkSlider .slide.up109 .in{padding-bottom:75vh!important}
+#sheet.up109:after{content:'';display:block;height:50vh}
+/* Fin de séance : boutons toujours sous le pouce */
+.bar109{position:sticky;bottom:calc(-1*var(--pb109,0px));z-index:6;margin:12px -22px 0;padding:12px 22px calc(12px + var(--sb,0px));background:linear-gradient(transparent,var(--paper) 22%)}
+.bar109 .btn{margin:0!important}.bar109>div{display:flex;gap:8px;margin-top:8px}.bar109>div .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:8px 6px!important;font-size:14px!important}
+html body #sheet.finish36 .bar109 #share36{margin:0!important;border-radius:16px!important}html body #sheet.finish36 .bar109 #fixDur{border-radius:16px!important}
+#sheet.finish36 .fin-top{min-height:clamp(150px,30dvh,300px)!important}#sheet.finish36 .fin-top h3{font-size:clamp(30px,9vw,44px)!important;margin:8px 0!important}@media(max-height:720px){#sheet.finish36 .prs .prc:nth-child(n+3){display:none}#sheet.finish36 .fin-top{min-height:clamp(120px,24dvh,170px)!important}#sheet.finish36 .tiles .tile{padding:10px 3px!important}#sheet.finish36 .tile .l{white-space:nowrap;font-size:10.5px;letter-spacing:-.25px}}@media(max-width:370px){#sheet.finish36 .tile .l{font-size:9.8px!important}}@media(max-height:660px){#sheet.finish36 .prs .prc:nth-child(n+2){display:none}}
+#sheet.finish36 .tile .l{font-size:12px}#sheet.finish36 .prc{padding-block:8px!important;margin-bottom:6px!important}#sheet.finish36 .sum-h{margin-block:12px 6px!important}
+.more109{margin-top:10px}.more109>summary,.x109>summary{display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer;min-height:44px;font-weight:600;font-size:14px}.more109>summary{justify-content:center}:is(.more109,.x109)>summary::-webkit-details-marker{display:none}:is(.more109,.x109)>summary svg{transition:transform .2s}:is(.more109,.x109)[open]>summary svg{transform:rotate(180deg)}
+.l109{border:1px solid var(--rim,#8884);border-radius:18px;padding:0 14px;margin-bottom:14px}.x109+.x109{border-top:1px solid var(--rim,#8883)}.x109>summary b{flex:1;min-width:0;font-weight:600}.x109>summary span{font-size:12.5px;opacity:.75;font-weight:500}
+.s109{display:flex;align-items:center;gap:8px;padding:0 0 8px}.s109 span{width:34px;font-size:13px;opacity:.8}.s109 input{flex:1;min-width:0;text-align:center;padding:9px 4px!important;margin:0!important}.s109 em{font-style:normal;font-size:12.5px;opacity:.8}
+</style><script id="js109">
+/* Écran de séance sans défilement : la mise en page se resserre par paliers jusqu'à ce que tout tienne. */
+{const W=$('#workout');let job=0,up=null
+const typing=e=>e?.matches?.('textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=date]):not([type=time])')
+const fit=()=>{job=0
+ const it=$('#itinerary');if(it&&W.classList.contains('open'))W.style.setProperty('--m109',it.offsetTop+'px')
+ const s=$('#wkSlider .slide');if(!s||!W.classList.contains('open')||up||!s.clientHeight)return
+ const old=W.dataset.c109||'0',set=n=>{for(let i=1;i<4;i++)W.classList.toggle('c'+i,i<=n)}
+ let n=0;for(;n<4;n++){set(n);if(s.scrollHeight<=s.clientHeight+1)break}
+ const ok=n<4;n=Math.min(n,3);W.dataset.c109=n
+ s.classList.toggle('fit109',ok);if(ok&&s.scrollTop)s.scrollTop=0
+}
+const ask=()=>{if(!job)job=requestAnimationFrame(fit)}
+window.fit109=ask
+new MutationObserver(ask).observe(W,{childList:true,subtree:true})
+new MutationObserver(ask).observe(document.body,{attributes:true,attributeFilter:['class']})
+new MutationObserver(l=>{if(l.some(x=>x.oldValue!==null&&/\bopen\b/.test(x.oldValue)!==W.classList.contains('open')))ask()}).observe(W,{attributes:true,attributeFilter:['class'],attributeOldValue:true})
+addEventListener('resize',ask);document.fonts?.ready.then(ask)
+/* Champ touché : il remonte tout de suite en haut de l'écran, avant l'arrivée du clavier. */
+const lift=(e,smooth)=>{
+ const pane=e.closest('#wkSlider .slide')||e.closest('#sheet')
+ if(!pane){const r=e.getBoundingClientRect(),h=visualViewport?.height||innerHeight;if(r.top<70||r.bottom>h*.45)scrollBy({top:r.top-Math.min(150,h*.25),behavior:smooth?'smooth':'instant'});return}
+ if(up&&up!==pane)up.classList.remove('up109');up=pane;pane.classList.remove('fit109');pane.classList.add('up109')
+ const row=e.closest('.srow,.s109')||e,box=pane.getBoundingClientRect(),room=pane.id==='sheet'?Math.min(130,box.height*.2):8
+ pane.scrollTo({top:Math.max(0,pane.scrollTop+(row.getBoundingClientRect().top-box.top)*(pane.offsetHeight/(box.height||1))-room),behavior:smooth?'smooth':'instant'})
+}
+const down=()=>{const p=up;up=null;if(!p)return;p.classList.remove('up109');if(p.closest('#workout')){p.scrollTop=0;ask()}}
+const touch=()=>matchMedia('(pointer:coarse)').matches
+document.addEventListener('focusin',e=>{if(typing(e.target)&&touch()&&!e.target.closest('.wk-head,.srch'))lift(e.target,!reduced())})
+document.addEventListener('focusout',()=>setTimeout(()=>{if(!typing(document.activeElement))down()},140))
+visualViewport?.addEventListener('resize',()=>{const e=document.activeElement;if(typing(e)&&touch()&&!e.closest('.wk-head,.srch')){ask();lift(e,false)}})
+}
+</script></body></html>
