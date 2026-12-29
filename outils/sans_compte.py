@@ -26,7 +26,7 @@ one("if(!navigator.onLine||Date.now()-seen83<900000||!window.me83)return","retur
 one("const check84=()=>{if(","const check84=()=>{if(false&&")
 one("const update74=async()=>{if(","const update74=async()=>{if(true||")
 one("const solo91=()=>{","const solo91=()=>{return true;")
-one("links.unshift(['offers76','medal','Abonnements']);links.unshift(['account','profile','Mon compte']);","links.unshift(['account','upload',l40('Sauvegarde','Backup')]);")
+one("links.unshift(['offers76','medal','Abonnements']);links.unshift(['account','shield','Mon compte']);","links.unshift(['account','upload',l40('Sauvegarde','Backup')]);")
 i=s.index(" +group89('Coach',[row89('search'");j=s.index("\n",i);s=s[:i]+s[j+1:]
 one("row89('user',t43('Compte et sauvegarde','Account and backup'),'cloudMenu74()'),row89('medal',t43('Abonnement','Subscription'),'./offres.html#premium'),","row89('user',t43('Sauvegarde','Backup'),'cloudMenu74()'),")
 one("t43('Compte et réglages','Account and settings')","t43('Sauvegarde et réglages','Backup and settings')")
