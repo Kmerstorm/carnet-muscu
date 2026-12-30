@@ -134,7 +134,7 @@ html[data-skin=gympt] #ilLoad .il-prof i{background:linear-gradient(135deg,#7064
 </style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>REPUSH · V112</title>
+<title>REPUSH · V113</title>
 <meta name="theme-color" content="#050505">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3026,8 +3026,7 @@ html[data-skin] body #workout #wkTabs .tab.tt.sel .tt-p:after{box-shadow:inset 0
 #workout #wkTabs .tab:not(.ok) .tt-ok{display:none}
 #workout #wkTabs .tt-ok{background:#087956!important;color:white!important}
 html[data-skin] body #workout #wkTabs .tab.finish32{max-width:45px;padding-bottom:7px!important}
-html[data-skin] body #workout #wkTabs .tab .tt-p.tt-x,#workout .page32{background:var(--frost32)!important;color:var(--type32)!important}
-#workout .page32{border-radius:12px;width:36px;height:44px;margin-bottom:6px;flex:none}
+html[data-skin] body #workout #wkTabs .tab .tt-p.tt-x{background:var(--frost32)!important;color:var(--type32)!important}
 #workout #wkSlider{display:flex;min-height:0;overflow:hidden;scroll-snap-type:none;touch-action:pan-y pinch-zoom}
 #workout #wkSlider .slide{width:100%;height:100%;overflow-x:hidden;overflow-y:auto;scroll-snap-align:none;min-height:0;overflow-anchor:none}
 html[data-skin] body #workout #wkSlider .slide .in{padding:1px 11px calc(var(--sb) + 10px)!important}
@@ -8259,12 +8258,12 @@ function vSeance(){
 
 let progTab='global';
 
-function progPick(){const ids=exWithHistory(),st=exStats();let q='',mus='';
-  const draw=sh=>{const norm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');const L=ids.map(getEx).filter(e=>(!mus||subOf(e)===mus)&&(!q||decline41(e,q)||norm(e.n+' '+dn(e.n)).includes(q))).sort((a,b)=>((st[b.id]||{}).last||0)-((st[a.id]||{}).last||0));
+function progPick(){const ids=exWithHistory(),st=exStats();let q='';const f113={mus:'',eq:''};
+  const draw=sh=>{const norm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');const L=ids.map(getEx).filter(e=>(!f113.mus||subOf(e)===f113.mus)&&eqHas113(e,f113.eq)&&(!q||decline41(e,q)||norm(e.n+' '+dn(e.n)).includes(q))).sort((a,b)=>((st[b.id]||{}).last||0)-((st[a.id]||{}).last||0));
     $('#ppL',sh).innerHTML=L.map(e=>`<button class="mq-row ${e.id===progEx?'on':''}" data-pick="${e.id}">${thumbOf(e,'mq-th sm')}<div class="grow"><b>${esc(dn(e.n))}</b><span>${esc(subOf(e))}${st[e.id]?' · '+ago(st[e.id].last):''}</span></div>${e.id===progEx?ic('check',18):ic('chevron-right',18)}</button>`).join('')||'<p class="mq-tiny" style="padding:14px 4px">Aucun exercice.</p>'};
-  openModal(`<h3>Choisir un exercice</h3><label class="srch">${ic('search',19)}<input id="ppQ" type="search" placeholder="Rechercher un exercice…" autocomplete="off"></label><div class="mq-tabs" id="ppM" style="margin:12px 0 4px;width:100%"><button class="mq-tab on" data-m="">Tous</button>${PICK_MUS.map(m=>`<button class="mq-tab" data-m="${m}">${m}</button>`).join('')}</div><div id="ppL"></div>`,sh=>{draw(sh);
+  openModal(`<h3>Choisir un exercice</h3><label class="srch">${ic('search',19)}<input id="ppQ" type="search" placeholder="Rechercher un exercice…" autocomplete="off"></label>${row113()}<div id="ppL"></div>`,sh=>{draw(sh);
     $('#ppQ',sh).oninput=e=>{q=e.target.value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');draw(sh)};
-    $('#ppM',sh).onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;mus=b.dataset.m;$$('#ppM .mq-tab',sh).forEach(c=>c.classList.toggle('on',c===b));draw(sh)};
+    filter113(sh,f113,ids.map(getEx),()=>draw(sh));
     $('#ppL',sh).onclick=e=>{const it=e.target.closest('[data-pick]');if(!it)return;closeModal();progEx=it.dataset.pick;progAll=false;render()}})}
 function trkTabs(cur){const T=(v,l)=>`<a href="#${v}" class="${cur===v?'on':''}">${l}</a>`;return `<div class="trk">${T('progres','Progression')}${T('historique','Historique')}${T('corps','Corps')}</div>`}
 function summary63(compare){
@@ -8695,20 +8694,38 @@ function ask(msg,ok='Confirmer',danger=false){return new Promise(res=>{let done=
     sh=>{$('#mNo',sh).onclick=()=>{done=true;closeModal();res(false)};$('#mOk',sh).onclick=()=>{done=true;closeModal();res(true)}},()=>{if(!done)res(false)})})}
 
 /* exercise picker */
+/* Muscle et équipement : deux boutons, toutes les options visibles d'un coup. f={mus,eq}, pool = exercices proposés. */
+const eqHas113=(e,k)=>!k||eqOf(e)===k||e.k===k
+const row113=()=>'<div class="fil113"><div class="fil113-b"></div><div class="fil113-p" hidden></div></div>'
+function filter113(sh,f,pool,redraw){
+  const box=$('.fil113',sh),bar=box.firstElementChild,pan=box.lastElementChild;let open=''
+  const opts=()=>open==='mus'?PICK_MUS.filter(m=>m===f.mus||pool.some(e=>subOf(e)===m&&eqHas113(e,f.eq))).map(m=>[m,t43(m,eng29?tr113(m):m)]):EQ_LIST.filter(([k])=>k===f.eq||pool.some(e=>eqHas113(e,k)&&(!f.mus||subOf(e)===f.mus))).map(([k,l])=>[k,t43(l,eng29?tr113(l):l)])
+  const paint=()=>{
+    const eqL=(EQ_LIST.find(x=>x[0]===f.eq)||[])[1]
+    bar.innerHTML=[['mus',f.mus,t43('Muscle','Muscle')],['eq',eqL,t43('Équipement','Equipment')]].map(([k,v,l])=>`<button type="button" data-f113="${k}" class="${v?'on':''}" aria-expanded="${open===k}"><span>${esc(v?(eng29?tr113(v):v):l)}</span>${ic('chevron-down',16)}</button>`).join('')
+    pan.hidden=!open
+    pan.innerHTML=open?`<button type="button" data-v113="" class="${f[open]?'':'on'}">${open==='mus'?t43('Tous','All'):t43('Tout','All')}</button>`+opts().map(([k,l])=>`<button type="button" data-v113="${esc(k)}" class="${f[open]===k?'on':''}">${esc(l)}</button>`).join(''):''
+  }
+  box.onclick=e=>{const b=e.target.closest('[data-f113]'),v=e.target.closest('[data-v113]')
+    if(b){open=open===b.dataset.f113?'':b.dataset.f113;paint();return}
+    if(v){f[open]=v.dataset.v113===f[open]?'':v.dataset.v113;open='';paint();sh._lim=0;redraw()}}
+  paint()
+}
+const tr113=l=>dict29.get(l)||l
 function pickExercise(cb,opt={}){
-  let q='',mus=opt.mus||'';
+  let q='';const f113={mus:opt.mus||'',eq:''};
   const draw=sh=>{
-    const list=allEx().filter(e=>(!mus||subOf(e)===mus)&&(fxMatch(e,q)||!q||dn(e.n).toLowerCase().includes(q)||e.n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q)));
+    const list=allEx().filter(e=>(!f113.mus||subOf(e)===f113.mus)&&eqHas113(e,f113.eq)&&(fxMatch(e,q)||!q||dn(e.n).toLowerCase().includes(q)||e.n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q)));
     const LIM=sh._lim||60;$('#pkList',sh).innerHTML=list.slice(0,LIM).map(e=>`<div class="list-item" data-pick="${e.id}">${thumbOf(e,'thumb sm')}<div class="grow"><div>${esc(e.n)}</div><div class="faint" style="font-size:12px">${subOf(e)} · ${KINDS[e.k]}${e.iso?' · isolation':''}</div></div><span class="faint">+</span></div>`).join('')||'<div class="faint" style="padding:16px 4px">Aucun résultat.</div>';
     if(list.length>LIM){const b=document.createElement('button');b.className='link';b.style.cssText='display:block;margin:12px auto;padding:10px';b.textContent='Voir les '+(list.length-LIM)+' autres';b.onclick=()=>{sh._lim=LIM+150;draw(sh)};$('#pkList',sh).appendChild(b)}
   };
-  openModal(`<h3>${esc(opt.title||'Ajouter un exercice')}</h3><input id="pkQ" placeholder="Rechercher…" autocomplete="off"><div class="chips" style="margin-top:10px" id="pkM"><button class="chip ${mus?'':'on'}" data-m="">${ic('filter',16,'mi')}Tous</button>${PICK_MUS.map(m=>`<button class="chip ${mus===m?'on':''}" data-m="${m}">${musIc(m)}${m}</button>`).join('')}</div><div id="pkList" style="margin-top:6px"></div>
+  openModal(`<h3>${esc(opt.title||'Ajouter un exercice')}</h3><input id="pkQ" placeholder="Rechercher…" autocomplete="off">${row113()}<div id="pkList" style="margin-top:6px"></div>
   <details style="margin-top:12px"><summary class="muted" style="cursor:pointer;padding:6px 0">Créer un exercice perso</summary>
    <label class="lbl">Nom</label><input id="cxN"><div class="grid2"><div><label class="lbl">Muscle</label><select id="cxM">${PICK_MUS.map(m=>`<option>${m}</option>`).join('')}</select></div><div><label class="lbl">Matériel</label><select id="cxK">${Object.entries(KINDS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div></div>
    <div class="row between" style="margin-top:10px"><label class="row" style="gap:8px;font-size:14px"><input type="checkbox" id="cxI" style="width:auto"> Isolation</label><button class="btn sm pri" id="cxGo">Créer et ajouter</button></div></details>`,
   sh=>{draw(sh);
     $('#pkQ',sh).oninput=e=>{q=e.target.value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');draw(sh)};
-    $('#pkM',sh).onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;mus=b.dataset.m;$$('.chip',sh).forEach(c=>c.classList.toggle('on',c===b));draw(sh)};
+    filter113(sh,f113,allEx(),()=>draw(sh));
     $('#pkList',sh).onclick=e=>{const it=e.target.closest('[data-pick]');if(!it)return;closeModal();cb(it.dataset.pick)};
     $('#cxGo',sh).onclick=()=>{const n=$('#cxN',sh).value.trim();if(!n){toast('Donne un nom à l’exercice');return}
       const mv=$('#cxM',sh).value,ex={id:'c_'+uid(),n,m:(mv==='Biceps'||mv==='Triceps')?'Bras':mv,sub:(mv==='Biceps'||mv==='Triceps')?mv:undefined,k:$('#cxK',sh).value,iso:$('#cxI',sh).checked};S.custom.push(ex);Store.saveMeta();closeModal();cb(ex.id)};
@@ -8871,30 +8888,29 @@ window.addEventListener('resize',()=>{const h=innerHeight;if(innerWidth!==w){w=i
  if(on)requestAnimationFrame(()=>{const e=document.activeElement,r=e.getBoundingClientRect();if(typing()&&(r.bottom>innerHeight-12||r.top<0))e.scrollIntoView({block:'center'})})})}
 function tabs32(){
  const a=S.active,el=$('#wkTabs');if(!a||!el)return;
- const groups=slidesOf(a),count=groups.length,limit=wide32<355?5:6;
- const grouped=count>limit,cap=grouped?limit-1:limit;
- const page=grouped?Math.min(Math.floor((el.page32??a.cur)/cap)*cap,Math.floor((count-1)/cap)*cap):0;
- delete el.page32;
- el.replaceChildren();
- const add=(dir)=>{const b=document.createElement('button');b.className='page32';b.type='button';b.setAttribute('aria-label',dir>0?(eng29?'More exercises':'Exercices suivants'):(eng29?'Previous exercises':'Exercices précédents'));b.innerHTML=ic(dir>0?'chevron-right':'chevron-left',18);b.onclick=()=>{el.page32=dir>0?(page+cap>=count?0:page+cap):(page-cap<0?count-1:page-cap);el.paging32=true;tabs32();drawTabs()};el.append(b)};
- if(grouped)add(-1);
- groups.slice(page,page+cap).forEach((group,j)=>{
- const i=page+j,ex=getEx(group[0].exId);
- const pic=group.length>1?`<span class="tt-bi">${group.slice(0,2).map(e=>thumbOf(getEx(e.exId),'tpic')).join('')}</span>`:thumbOf(ex,'tpic');
- const b=document.createElement('button');b.className='tab tt';b.dataset.w='go';b.dataset.i=i;b.setAttribute('aria-label',group.map(e=>dn(getEx(e.exId).n)).join(' + '));
- b.innerHTML=`<span class="tt-p">${pic}<b class="tt-ok">${ic('check',12)}</b></span><i class="tt-b"><i></i></i>`;
- el.append(b)
- });
- if(grouped)add(1);
- else if(count<limit+1)el.insertAdjacentHTML('beforeend',`<button class="tab tt finish32" data-w="go" data-i="${count}" aria-label="Fin"><span class="tt-p tt-x">${IC.flag}</span></button>`);
- el.dataset.page=page;el.dataset.cap=cap;el.dataset.key=groups.map(g=>g.map(e=>e.exId).join('/')).join('|')+'-'+limit;
+ const groups=slidesOf(a),count=groups.length,limit=wide32<355?5:6,at=el.scrollLeft;
+ el.classList.toggle('slide113',count>=limit);
+ el.innerHTML=groups.map((group,i)=>{
+  const pic=group.length>1?`<span class="tt-bi">${group.slice(0,2).map(e=>thumbOf(getEx(e.exId),'tpic')).join('')}</span>`:thumbOf(getEx(group[0].exId),'tpic');
+  return `<button class="tab tt" data-w="go" data-i="${i}" aria-label="${esc(group.map(e=>dn(getEx(e.exId).n)).join(' + '))}"><span class="tt-p">${pic}<b class="tt-ok">${ic('check',12)}</b></span><i class="tt-b"><i></i></i></button>`
+ }).join('')+`<button class="tab tt finish32" data-w="go" data-i="${count}" aria-label="${t43('Fin','Finish')}"><span class="tt-p tt-x">${IC.flag}</span></button>`;
+ el.scrollLeft=at;delete el.dataset.at;
+ el.dataset.key=groups.map(g=>g.map(e=>e.exId).join('/')).join('|')+'-'+limit;
+ if(!el.onscroll)el.onscroll=()=>edge113(el);
+}
+/* Fondu du côté où il reste des exercices. */
+function edge113(el){const m=el.scrollWidth-el.clientWidth;el.classList.toggle('l113',el.scrollLeft>4);el.classList.toggle('r113',el.scrollLeft<m-4)}
+/* L'exercice en cours se place au milieu, seulement quand il change. */
+function center113(el,cur){
+ if(el.dataset.at===String(cur)||reo)return;const first=el.dataset.at===undefined;el.dataset.at=cur;
+ requestAnimationFrame(()=>{const b=el.querySelector('[data-i="'+cur+'"]');if(!b||!el.classList.contains('slide113'))return el.classList.remove('l113','r113');
+  el.scrollTo({left:b.offsetLeft-el.offsetLeft-(el.clientWidth-b.offsetWidth)/2,behavior:first||reduced()?'auto':'smooth'});edge113(el)})
 }
 function drawTabs(){
  const a=S.active,el=$('#wkTabs');if(!a||!el)return;
  itineraryBar();
  const groups=slidesOf(a),key=groups.map(g=>g.map(e=>e.exId).join('/')).join('|')+'-'+(wide32<355?5:6);
- if(el.dataset.key!==key||!el.querySelector('[data-i="'+a.cur+'"]')&&a.cur<groups.length&&!el.paging32)tabs32();
- el.paging32=false;
+ if(el.dataset.key!==key)tabs32();
  el.classList.toggle('reo',!!reo);
  for(const b of el.querySelectorAll('button[data-i]')){
   const i=+b.dataset.i,g=groups[i],on=i===a.cur;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));b.classList.toggle('sel',reo?.sel===i);
@@ -8903,6 +8919,7 @@ function drawTabs(){
   if(g.length>1){b.querySelectorAll('.tt-bi .tpic').forEach((pic,j)=>pic.classList.toggle('lit32',on&&g[j]?.uid===a.shown32))}
   b.classList.toggle('ok',g.every(exDone));b.querySelector('.tt-b i').style.transform='scaleX('+(done/Math.max(1,sets.length))+')'
  }
+ center113(el,a.cur);
  let ok=$('#reoOk');if(reo&&!ok)$('#workout').insertAdjacentHTML('beforeend','<button class="reo-fab" id="reoOk" data-w="reoDone">OK</button>');else if(!reo&&ok)ok.remove()
 }
 window.addEventListener('resize',()=>{if(S.active&&$('#workout.open'))drawTabs()});
@@ -13070,4 +13087,22 @@ document.addEventListener('focusin',e=>{if(typing(e.target)&&touch()&&!e.target.
 document.addEventListener('focusout',()=>setTimeout(()=>{if(!typing(document.activeElement))down()},140))
 visualViewport?.addEventListener('resize',()=>{const e=document.activeElement;if(typing(e)&&touch()&&!e.closest('.wk-head,.srch')){ask();lift(e,false)}})
 }
-</script></body></html>
+</script><style id="css113">
+.fil113{margin-top:10px}.fil113-b{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fil113 button{font:600 14px/1.15 inherit;font-family:inherit;border:1px solid var(--k-line);background:var(--k-card);color:var(--k-tx);border-radius:14px;cursor:pointer}
+.fil113-b button{height:44px;padding:0 13px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.fil113-b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fil113-b svg{flex:none;transition:transform .18s}.fil113-b [aria-expanded=true] svg{transform:rotate(180deg)}
+.fil113 button.on{background:var(--k-ac);border-color:var(--k-ac);color:var(--k-on)}.fil113 button.on *{color:var(--k-on)!important}
+.fil113-p:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:8px}
+.fil113-p button{min-height:42px;padding:4px 6px;font-size:13px;border-radius:12px;text-align:center}
+#sheet.c110 .fs2-h{padding-right:48px}
+html[data-skin] body #workout #wkTabs.slide113{justify-content:flex-start;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;position:relative}
+#workout #wkTabs.slide113::-webkit-scrollbar{display:none}
+#workout #wkTabs.slide113 .tab{touch-action:pan-x}#workout #wkTabs.slide113.reo .tab.sel{touch-action:none}
+html[data-skin] body #workout #wkTabs.slide113 .tab.tt{flex:0 0 calc((100% - 24px)/5.6 - 6px)}
+html[data-skin] body #workout #wkTabs.slide113 .tab.finish32{flex:0 0 45px}
+#workout #wkTabs.r113{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent)}
+#workout #wkTabs.l113{-webkit-mask-image:linear-gradient(90deg,transparent,#000 34px);mask-image:linear-gradient(90deg,transparent,#000 34px)}
+#workout #wkTabs.l113.r113{-webkit-mask-image:linear-gradient(90deg,transparent,#000 34px calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,transparent,#000 34px calc(100% - 34px),transparent)}
+</style>
+</body></html>
