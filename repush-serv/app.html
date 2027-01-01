@@ -134,7 +134,7 @@ html[data-skin=gympt] #ilLoad .il-prof i{background:linear-gradient(135deg,#7064
 </style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>REPUSH · V121</title>
+<title>REPUSH · V122</title>
 <meta name="theme-color" content="#050505">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -8255,7 +8255,7 @@ function vSeance(){
   h+=`<div class="hw-h"><h2><button class="plan-pick" onclick="plans()" aria-label="Changer de programme">${esc(planBook().name)} ${ic('chevron-down',18)}</button></h2><button class="ad117b" onclick="add117()">${ic('plus',18)}${t43('Ajouter','Add')}</button></div>`;
   if(!S.routines.length)h+=`<div class="mq-card empty">Aucune séance dans ce programme.<br><button class="mq-btn" onclick="add117()" style="margin-top:12px">${t43('Ajouter une séance ou un programme','Add a workout or a program')}</button></div>`;
   else h+=`<div class="mq-card hw-list">${S.routines.map(r=>{const exs=r.items.map(i=>getEx(i.exId)).filter(Boolean),isN=nextR&&r.id===nextR.id,dn=doneWk(r),pp=pwk&&(r.id===P.dayA||(P.freq===2&&r.id===P.dayB));
-      const pc=progColor(r);return `<div class="hw-row${isN?' next':''}${dn?' done':''}" style="--c1:${pc[0]};--c2:${pc[1]}"><button class="hw-ic" data-a="routineSheet" data-id="${r.id}" aria-label="${esc(routineLabel(r))}">${exs[0]?thumbOf(exs[0],'hw-icimg'):progSvg(r,24)}${dn?`<b class="hw-ick">${ic('check',11)}</b>`:''}</button><button class="hw-name" data-a="routineSheet" data-id="${r.id}">${esc(({PUSH:'Push',PULL:'Pull',LEG:'Jambes','ÉPAULES + BRAS':'Épaules et bras'})[r.name]||r.name)}${pp?` <span class="hw-tag">S${pwk}</span>`:''}${dn?` <span class="hw-ok">${ic('check',14)}</span>`:''}</button><button class="hw-n115" data-a="routineSheet" data-id="${r.id}">${exs.length} ${exs.length>1?t43('exercices','exercises'):t43('exercice','exercise')}</button>${isN?`<button class="hw-play" data-a="startRoutine" data-id="${r.id}" aria-label="Démarrer">${PLAY}</button>`:''}</div>`}).join('')}</div>`;
+      const pc=progColor(r);return `<div class="hw-row${isN?' next':''}${dn?' done':''}" style="--c1:${pc[0]};--c2:${pc[1]}"><button class="hw-ic" data-a="routineSheet" data-id="${r.id}" aria-label="${esc(routineLabel(r))}">${exs[0]?thumbOf(exs[0],'hw-icimg'):progSvg(r,24)}${dn?`<b class="hw-ick">${ic('check',11)}</b>`:''}</button><button class="hw-name" data-a="routineSheet" data-id="${r.id}">${esc(routineLabel(r))}${pp?` <span class="hw-tag">S${pwk}</span>`:''}${dn?` <span class="hw-ok">${ic('check',14)}</span>`:''}</button><button class="hw-n115" data-a="routineSheet" data-id="${r.id}">${exs.length} ${exs.length>1?t43('exercices','exercises'):t43('exercice','exercise')}</button>${isN?`<button class="hw-play" data-a="startRoutine" data-id="${r.id}" aria-label="Démarrer">${PLAY}</button>`:''}</div>`}).join('')}</div>`;
   h=home47()+repushHome(h,nextR,pwk,doneWk);
   return h;
 }
@@ -10689,12 +10689,45 @@ const OBJ_DEF={sleep:8,water:2500,steps:10000,kcal:2300};
 function O(){const s=S.settings;if(!s.obj62)s.obj62={...OBJ_DEF};if(!s.log62)s.log62={};return {t:s.obj62,log:s.log62}}
 window.log75=t=>dayLog(t)
 function dayLog(t=Date.now()){const {log}=O(),k=dk(t);const h=data76(k);const v={...(log[k]||{})};
- v.sources77={};if(h)for(const [k,n] of Object.entries({steps:'steps',sleep:'sleep',kcal:'kcalIn'})){if(Number.isFinite(h[n])){v[k]=h[n];v.sources77[k]='Health Connect'}}
+ v.sources77={};if(h)for(const [k,n] of Object.entries({steps:'steps',sleep:'sleep',kcal:'kcalIn',prot:'protein',burn:'kcalOut'})){if(Number.isFinite(h[n])){v[k]=h[n];v.sources77[k]='Health Connect'}}
+ const c=carnet122()[k];if(c)Object.assign(v,c)
  return v}
+/* Séances et pesées déjà dans le carnet : rien à saisir une deuxième fois. */
+let car122={at:0,d:{}};function carnet122(){if(Date.now()-car122.at<800&&car122.p===PROF)return car122.d;const d={}
+ for(const x of S.sessions)if(x.date){const e=d[dk(x.date)]||={},m=x.duration>0&&x.duration<6*3600?Math.max(1,Math.round(x.duration/60)):1;e.train=(e.train||0)+m}
+ for(const x of S.body)if(x.t&&x.w>0)(d[dk(x.t)]||={}).weigh=1
+ car122={at:Date.now(),p:PROF,d};return d}
+/* Objectifs : ceux du départ, d'autres au choix, et ceux que l'on crée. Réglage ajouté : goals122 {on, custom}. */
+const sv122=p=>'<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'
+const pom122=sv122('<path fill="currentColor" fill-opacity=".2" d="M12 7.6C9.6 5.9 4.6 6.6 4.6 12.1c0 4.6 2.9 8.3 5.2 8.3 1 0 1.4-.5 2.2-.5s1.2.5 2.2.5c2.3 0 5.2-3.7 5.2-8.3 0-5.5-5-6.2-7.4-4.5Z"/><path d="M12 7.4c0-2.2 1-3.7 3-4.2"/>'),gel122=sv122('<g transform="rotate(45 12 12)"><rect x="7.8" y="2.8" width="8.4" height="18.4" rx="4.2"/><path fill="currentColor" fill-opacity=".2" d="M7.8 12h8.4v5a4.2 4.2 0 0 1-8.4 0Z"/></g>')
+const gi122=(i,n)=>i[0]==='<'?i.replaceAll('1em',n):ic(i,n)
+const hm122=h=>{const H=Math.floor(h),M=Math.round((h-H)*60);return M?`${H} h ${String(M).padStart(2,'0')}`:`${H} h`}
+const min122=x=>nf(x)+' min'
+const AUTO122=()=>t43('Carnet REPUSH','REPUSH log'),HC122=()=>t43('Health Connect ou saisie','Health Connect or manual'),MAN122=()=>t43('À noter toi-même','You log it')
+const BASE122=()=>({
+ sleep:{n:t43('Sommeil','Sleep'),i:'moon',c:'sl',f:hm122,d:8,s:.5,src:HC122()},
+ water:{n:t43('Eau','Water'),i:'drop',c:'wa',f:x=>fx(x/1000)+' L',d:2500,s:250,src:MAN122()},
+ steps:{n:t43('Pas','Steps'),i:'steps',c:'st',f:nf,d:10000,s:500,src:HC122()},
+ kcal:{n:'Calories',i:'flame',c:'ca',f:nf,u:' kcal',d:2300,s:50,src:HC122()},
+ prot:{n:t43('Protéines','Protein'),i:'bolt',c:'gpro',f:x=>nf(x)+' g',d:120,s:10,q:20,src:HC122()},
+ fruit:{n:t43('Fruits et légumes','Fruit and veg'),h:t43('Fruits, lég.','Fruit, veg'),i:pom122,c:'gfru',f:nf,u:t43(' portions',' servings'),d:5,s:1,q:1,src:MAN122()},
+ train:{n:t43('Entraînement','Training'),h:t43('Sport','Training'),i:'timer',c:'gent',f:min122,d:45,s:5,auto:1,go:'historique',src:AUTO122()},
+ cardio:{n:'Cardio',i:'cardio',c:'gcar',f:min122,d:30,s:5,q:10,src:MAN122()},
+ stretch:{n:t43('Étirements','Stretching'),i:'activity',c:'geti',f:min122,d:10,s:5,q:5,src:MAN122()},
+ burn:{n:t43('Dépense totale','Total burned'),h:t43('Dépense','Burned'),i:'fire',c:'gdep',f:nf,u:' kcal',d:2500,s:50,src:HC122()},
+ weigh:{n:t43('Pesée','Weigh-in'),i:'weight',c:'gpes',k:1,auto:1,go:'corps',src:t43('Se coche quand tu notes ton poids','Ticks when you log your weight')},
+ supp:{n:t43('Compléments','Supplements'),h:t43('Complém.','Suppl.'),i:gel122,c:'gcom',k:1,src:t43('À cocher chaque jour','Tick it every day')}})
+const P122=()=>{const s=S.settings,g=s.goals122;return {on:Array.isArray(g?.on)?g.on:['sleep','water','steps','kcal'],custom:Array.isArray(g?.custom)?g.custom:[]}}
+const set122=x=>{S.settings.goals122={...P122(),...x};save62()}
+function all122(){const o=BASE122();for(const c of P122().custom)o[c.id]={n:esc(c.n),i:'flag',c:'gpes',k:c.k?1:0,f:x=>fx(x)+(c.u?' '+esc(c.u):''),d:c.t||1,s:c.t>=100?10:c.t>=20?5:1,q:c.t>=100?10:c.t>=20?5:1,own:1,src:c.k?t43('À cocher chaque jour','Tick it every day'):MAN122()};return o}
+const on122=()=>{const A=all122();return Object.keys(A).filter(k=>P122().on.includes(k))}
+const tg122=(k,g)=>g.k?1:O().t[k]??g.d
+const ok122=(k,x,T)=>x!=null&&(k==='kcal'?x>=T*.9&&x<=T*1.1:x>=T)
 const MET={sleep:(v,t)=>v>=t,water:(v,t)=>v>=t,steps:(v,t)=>v>=t,kcal:(v,t)=>v>=t*.9&&v<=t*1.1};
-function metDay(t){const {t:T}=O(),v=dayLog(t);return ['sleep','water','steps','kcal'].map(k=>v[k]!=null&&MET[k](v[k],T[k]))}
-function streak(){let n=0,d=Date.now();const today=metDay(d).every(Boolean);if(!today)d-=DAY;for(let i=0;i<400;i++){if(metDay(d).every(Boolean)){n++;d-=DAY}else break}return n}
-function bestStreak(){const {log}=O();const ks=Object.keys(log).sort();if(!ks.length)return 0;let b=0,c=0,prev=null;for(const k of ks){const t=new Date(k+'T12:00').getTime();const ok=metDay(t).every(Boolean);if(ok&&prev!=null&&Math.round((t-prev)/DAY)===1)c++;else c=ok?1:0;if(ok)prev=t;else prev=null;b=Math.max(b,c)}return Math.max(b,streak())}
+function metDay(t){const A=all122(),v=dayLog(t);return on122().map(k=>ok122(k,v[k],tg122(k,A[k])))}
+const full122=t=>{const m=metDay(t);return m.length>0&&m.every(Boolean)}
+function streak(){let n=0,d=Date.now();const today=full122(d);if(!today)d-=DAY;for(let i=0;i<400;i++){if(full122(d)){n++;d-=DAY}else break}return n}
+function bestStreak(){const {log}=O();const ks=Object.keys(log).sort();if(!ks.length)return 0;let b=0,c=0,prev=null;for(const k of ks){const t=new Date(k+'T12:00').getTime();const ok=full122(t);if(ok&&prev!=null&&Math.round((t-prev)/DAY)===1)c++;else c=ok?1:0;if(ok)prev=t;else prev=null;b=Math.max(b,c)}return Math.max(b,streak())}
 window.setLog62=(k,val)=>{const {log}=O(),d=dk(Date.now());log[d]={...(log[d]||{}),[k]:val};save62();soft91()};
 window.water62=d=>{const v=dayLog().water||0;setLog62('water',Math.max(0,Math.min(6000,v+d)))};
 function source77(k){let v=dayLog();const d=healthToday();if(v.sources77[k]&&d){const apps=k==='steps'?d.stepSources:k==='kcal'?d.foodSources:null;return (apps?.length===1?esc(apps[0].includes('huami')?'Zepp':apps[0].includes('myfitnesspal')?'MyFitnessPal':'Health Connect'):'Health Connect')+' · '+new Date(hc76.updated).toLocaleTimeString(locale29,{hour:'2-digit',minute:'2-digit'})}return v.sources77[k]||(v[k]!=null?'Saisie manuelle':missing91(k)?.line||(hc76.state==='ok'?'Aucune mesure reçue':'Non renseigné'))}
@@ -10725,9 +10758,9 @@ function help91(k){
  else{text=(m.last?t43('Dernière mesure reçue : ','Last measure received: ')+new Date(m.last+'T12:00').toLocaleDateString(eng29?'en-GB':'fr-FR',{weekday:'long',day:'numeric',month:'long'})+'. ':'')+t43('Synchronise ta montre ou ton appli, puis reviens ici.','Sync your watch or app, then come back here.');acts=open(true)+go("hcmd76('read')",t43('Actualiser','Refresh'))}
  return `<section class="miss91"><p>${text}</p><div class="go90">${acts}</div></section>`
 }
-window.edit62=k=>{if(dayLog().sources77[k]){openModal('<div class="sh62"><h2>'+({steps:'Pas',sleep:'Sommeil',kcal:'Calories consommées'})[k]+'</h2><p>Mesure du jour lue dans Health Connect à '+new Date(hc76.updated).toLocaleTimeString(locale29)+'. Pour la modifier, corrige la donnée dans l’application source.</p><button class="btn mk77" onclick="closeModal();hcmd76(\'read\')">Actualiser</button></div>');return}const L={sleep:['Sommeil','heures (ex. 7,5)'],steps:['Pas','pas'],kcal:['Calories','kcal ingérées'],water:['Eau','millilitres bus aujourd’hui']}[k];const v=dayLog()[k];
- openModal(`<div class="sh62"><h2>${L[0]} du jour</h2><p class="faint">${k=='water'?'Corrige le total si besoin.':'Aucune mesure reçue aujourd’hui. Tu peux aussi saisir la valeur toi-même.'}</p>${help91(k)}<div class="mq-field"><label>${L[1]}</label><input id="e62" inputmode="decimal" value="${v!=null?fx(v):''}" autofocus></div>${btn('Enregistrer',`(()=>{const x=parseFloat(String(document.getElementById('e62').value).replace(',','.'));closeModal();setLog62('${k}',isNaN(x)?null:x)})()`)}</div>`)};
-window.tgt62=(k,d)=>{const {t}=O(),step={sleep:.5,water:250,steps:500,kcal:50}[k];t[k]=Math.max(step,Math.round(((t[k]||OBJ_DEF[k])+d*step)/step)*step);save62();soft91()};
+window.edit62=k=>{const g122=all122()[k];if(dayLog().sources77[k]){openModal('<div class="sh62"><h2>'+({steps:'Pas',sleep:'Sommeil',kcal:'Calories consommées'}[k]||g122.n)+'</h2><p>Mesure du jour lue dans Health Connect à '+new Date(hc76.updated).toLocaleTimeString(locale29)+'. Pour la modifier, corrige la donnée dans l’application source.</p><button class="btn mk77" onclick="closeModal();hcmd76(\'read\')">Actualiser</button></div>');return}const L={sleep:['Sommeil','heures (ex. 7,5)'],steps:['Pas','pas'],kcal:['Calories','kcal ingérées'],water:['Eau','millilitres bus aujourd’hui']}[k]||[g122.n,t43('Total du jour','Total for today')+' · '+t43('cible','target')+' '+g122.f(tg122(k,g122))+(g122.u||'')];const v=dayLog()[k];
+ openModal(`<div class="sh62"><h2>${L[0]} du jour</h2><p class="faint">${k=='water'||!OBJ_DEF[k]?'Corrige le total si besoin.':'Aucune mesure reçue aujourd’hui. Tu peux aussi saisir la valeur toi-même.'}</p>${OBJ_DEF[k]?help91(k):''}<div class="mq-field"><label>${L[1]}</label><input id="e62" inputmode="decimal" value="${v!=null?fx(v):''}" autofocus></div>${btn('Enregistrer',`(()=>{const x=parseFloat(String(document.getElementById('e62').value).replace(',','.'));closeModal();setLog62('${k}',isNaN(x)?null:x)})()`)}</div>`)};
+window.tgt62=(k,d)=>{const {t}=O(),g=all122()[k],step=g.s;t[k]=Math.max(step,Math.round(((t[k]||g.d)+d*step)/step)*step);save62();soft91()};
 function weekVals(k){return [...Array(7)].map((_,i)=>{const t=Date.now()-(6-i)*DAY;return dayLog(t)[k]})}
 function objTiles(){
  const {t:T}=O(),v=dayLog(),bars=(k,max)=>weekVals(k).map((x,i)=>`<i class="${i==6?'td':''}${x!=null&&MET[k](x,T[k])?' ok':''}" style="height:${x==null?6:Math.max(8,Math.round(Math.min(x,max)/max*100))}%"></i>`).join('');
@@ -10744,27 +10777,54 @@ function objTiles(){
  </div>`}
 /* Accueil : une seule carte, un cercle par objectif. Le détail et les saisies restent dans « Objectifs du jour ». */
 function rings115(){
- const {t:T}=O(),v=dayLog(),hm=h=>{const H=Math.floor(h),M=Math.round((h-H)*60);return M?`${H} h ${String(M).padStart(2,'0')}`:`${H} h`},R=23,Z=2*Math.PI*R
- return '<div class="mq-card ob115">'+[['sleep','sl','moon',t43('Sommeil','Sleep'),hm],['water','wa','drop',t43('Eau','Water'),x=>fx(x/1000)+' L'],['steps','st','steps',t43('Pas','Steps'),nf],['kcal','ca','flame','Calories',nf]].map(([k,c,i,l,f])=>{
-  const x=k==='water'?v.water||0:v[k],p=Math.max(0,Math.min(1,(x||0)/T[k]))
-  return `<button type="button" class="${c}" onclick="edit62('${k}')"><span class="r115"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true"><circle cx="27" cy="27" r="${R}" fill="none" stroke="currentColor" stroke-opacity=".16" stroke-width="4"/>${p?`<circle cx="27" cy="27" r="${R}" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(p*Z).toFixed(1)} ${Z.toFixed(1)}" transform="rotate(-90 27 27)"/>`:''}</svg>${ic(i,20)}</span><b>${x!=null?f(x):'—'}</b><small>${l}</small></button>`}).join('')+'</div>'}
-function homeObj(){const n=metDay(Date.now()).filter(Boolean).length,s=streak();return `<div class="mq-sec" style="margin-top:22px"><h2>${ic('goal',18,'hi')}Objectifs du jour</h2><a class="sk62" href="#objectifs">${s?ic('flame',14)+s+' j · ':''}<b>${n}/4</b>${ic('chevron-right',14)}</a></div>`+rings115()}
+ const A=all122(),L=on122(),v=dayLog(),R=23,Z=2*Math.PI*R
+ if(!L.length)return `<div class="mq-card ob115 vide122"><button type="button" onclick="pick122()">${ic('plus',18)}${t43('Choisir mes objectifs','Choose my goals')}</button></div>`
+ return `<div class="mq-card ob115" style="--n122:${L.length<5?L.length:L.length<7?3:4}">`+L.map(k=>{
+  const g=A[k],T=tg122(k,g),x=k==='water'?v.water||0:v[k],p=Math.max(0,Math.min(1,(x||0)/T))
+  return `<button type="button" class="${g.c}" onclick="tap122('${k}')"${g.k?` aria-pressed="${!!x}"`:''}><span class="r115"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true"><circle cx="27" cy="27" r="${R}" fill="none" stroke="currentColor" stroke-opacity=".16" stroke-width="4"/>${p?`<circle cx="27" cy="27" r="${R}" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(p*Z).toFixed(1)} ${Z.toFixed(1)}" transform="rotate(-90 27 27)"/>`:''}</svg>${gi122(g.i,20)}</span><b>${g.k?x?t43('Fait','Done'):'—':x!=null?g.f(x):'—'}</b><small>${g.h||g.n}</small></button>`}).join('')+'</div>'}
+function homeObj(){const m=metDay(Date.now()),n=m.filter(Boolean).length,s=streak();return `<div class="mq-sec" style="margin-top:22px"><h2>${ic('goal',18,'hi')}Objectifs du jour</h2><span class="hd122">${m.length?`<a class="sk62" href="#objectifs">${s?ic('flame',14)+s+' j · ':''}<b>${n}/${m.length}</b>${ic('chevron-right',14)}</a>`:''}<button type="button" class="ch122" onclick="pick122()" aria-label="${t43('Choisir mes objectifs','Choose my goals')}">${ic('edit',17)}</button></span></div>`+rings115()}
+/* Toucher un cercle : cocher, ouvrir la page qui le remplit, ou saisir. */
+window.tap122=k=>{const g=all122()[k];if(!g)return;if(g.go)return location.hash='#'+g.go;if(g.k){const v=dayLog()[k];haptic122();return setLog62(k,v?null:1)}edit62(k)}
+const haptic122=()=>{try{navigator.vibrate?.(8)}catch{}}
+window.add122=k=>{const g=all122()[k],v=dayLog();haptic122();setLog62(k,Math.round(((v[k]||0)+g.q)*100)/100)}
+function tiles122(h){
+ const A=all122(),v=dayLog(),t=document.createElement('template');t.innerHTML=h;const box=t.content.firstElementChild,L=on122()
+ for(const [k,c] of [['sleep','sl'],['water','wa'],['steps','st'],['kcal','ca']])if(!L.includes(k))box.querySelector('.ob62.'+c)?.remove()
+ const more=L.filter(k=>!['sleep','water','steps','kcal'].includes(k)).map(k=>{const g=A[k],T=tg122(k,g),x=v[k],ok=ok122(k,x,T),src=g.auto?AUTO122():v.sources77[k]||(x!=null?t43('Saisie manuelle','Manual entry'):t43('Non renseigné','Not logged')),W=weekVals(k)
+  const bars=`<div class="ob62-bars">${W.map((y,i)=>`<i class="${i==6?'td':''}${ok122(k,y,T)?' ok':''}" style="height:${y==null?6:Math.max(8,Math.round(Math.min(y,T*1.2)/(T*1.2)*100))}%"></i>`).join('')}</div>`
+  return `<div class="mq-card ob62 ${g.c}" role="button" tabindex="0" onclick="tap122('${k}')"><div class="ob62-h"><span class="ob62-i">${gi122(g.i,16)}</span><h3>${g.n}</h3><em>${ok?`<span role="img" aria-label="${t43('Atteint','Reached')}">${ic('check',16)}</span>`:''}</em></div><div class="ob62-v"><b>${g.k?x?t43('Fait','Done'):'—':x!=null?g.f(x):'—'}</b>${g.k?'':`<span>/ ${g.f(T)}${g.u||''}</span>`}</div>${g.k&&!g.auto?`<button class="ob62-btn wide" onclick="event.stopPropagation();tap122('${k}')">${x?t43('Annuler','Undo'):ic('check',15)+t43('C’est fait','Done')}</button>`:g.q&&!v.sources77[k]?`<button class="ob62-btn wide" onclick="event.stopPropagation();add122('${k}')">${ic('plus',15)}${g.f(g.q)}${k==='fruit'?t43(' portion',' serving'):''}</button>`:bars+`<div class="ob62-d"><span>${src}</span><span>${t43('Auj.','Today')}</span></div>`}</div>`}).join('')
+ box.insertAdjacentHTML('beforeend',more);return L.length?t.innerHTML:`<section class="mq-card empty">${t43('Aucun objectif affiché.','No goal shown.')}<br><button class="mq-btn" style="margin-top:12px" onclick="pick122()">${t43('Choisir mes objectifs','Choose my goals')}</button></section>`}
+/* Liste des objectifs : un interrupteur pour l'afficher, la cible juste en dessous. Même liste dans la page et dans la feuille. */
+function list122(){const A=all122(),L=P122().on;return `<div class="go122">${Object.entries(A).map(([k,g])=>{const on=L.includes(k),T=tg122(k,g);return `<div class="it122${on?' on':''}"><button type="button" class="sw122" role="switch" aria-checked="${on}" onclick="flip122('${k}')"><i class="${g.c}">${gi122(g.i,20)}</i><span><b>${g.n}</b><small>${g.src}</small></span><u></u></button>${on&&!g.k||g.own?`<div class="tg122">${g.k?'<span></span>':`<span>${t43('Cible','Target')}</span><div><button type="button" onclick="tgt122('${k}',-1)" aria-label="${t43('Moins','Less')}">${ic('minus',15)}</button><b>${g.f(T)}${g.u||''}</b><button type="button" onclick="tgt122('${k}',1)" aria-label="${t43('Plus','More')}">${ic('plus',15)}</button></div>`}${g.own?`<button type="button" class="ed122" onclick="own122('${k}')">${t43('Modifier','Edit')}</button>`:''}</div>`:''}</div>`}).join('')}</div><button type="button" class="nw122" onclick="own122()">${ic('plus',18)}${t43('Créer mon objectif','Create my own goal')}</button>`}
+const redo122=()=>{const e=document.querySelector('#sheet .pk122');if(e){e.innerHTML=list122();if(view==='seance')refreshGoals77();else soft91()}else soft91()}
+window.pick122=()=>openModal(`<div class="sh62"><h2>${t43('Mes objectifs','My goals')}</h2><p class="faint">${t43('Active ceux que tu veux voir sur l’accueil.','Turn on the ones you want on the home page.')}</p><div class="pk122">${list122()}</div><div class="foot110"><button type="button" class="btn pri block ok122" onclick="closeModal()">${t43('Terminé','Done')}</button></div></div>`)
+window.flip122=k=>{const on=P122().on,had=on.includes(k);haptic122();if(!had&&on.length>=8)return toast(t43('8 objectifs au maximum sur l’accueil','8 goals at most on the home page'));set122({on:had?on.filter(x=>x!==k):[...on,k]});redo122()}
+window.tgt122=(k,d)=>{const {t}=O(),g=all122()[k];t[k]=Math.max(g.s,Math.round(((t[k]||g.d)+d*g.s)/g.s)*g.s);save62();redo122()}
+window.own122=(k='')=>{const c=P122().custom.find(x=>x.id===k),kind=c?c.k?1:0:1;openModal(`<div class="sh62 ow122"><h2>${c?t43('Modifier l’objectif','Edit goal'):t43('Nouvel objectif','New goal')}</h2>
+ <div class="mq-field"><label for="o122n">${t43('Nom','Name')}</label><input id="o122n" maxlength="16" value="${c?esc(c.n):''}" placeholder="${t43('Ex. Lecture','E.g. Reading')}"></div>
+ <div class="kd122" role="group"><button type="button" data-k="1" aria-pressed="${!!kind}">${ic('check',17)}<b>${t43('À cocher','To tick')}</b><small>${t43('Fait ou pas fait','Done or not')}</small></button><button type="button" data-k="0" aria-pressed="${!kind}">${ic('plus',17)}<b>${t43('À compter','To count')}</b><small>${t43('Minutes, pages, km…','Minutes, pages, km…')}</small></button></div>
+ <div class="nb122"${kind?' hidden':''}><div class="mq-field"><label for="o122t">${t43('Cible du jour','Daily target')}</label><input id="o122t" inputmode="decimal" value="${c&&!c.k?fx(O().t[c.id]??c.t):''}" placeholder="20"></div><div class="mq-field"><label for="o122u">${t43('Unité','Unit')}</label><input id="o122u" maxlength="6" value="${c?esc(c.u||''):''}" placeholder="min"></div></div>
+ <button type="button" class="btn pri block" id="o122s">${t43('Enregistrer','Save')}</button>${c?`<button type="button" class="more40" id="o122d">${t43('Supprimer cet objectif','Delete this goal')}</button>`:''}</div>`,sh=>{
+  let kd=kind;const q=x=>sh.querySelector(x)
+  sh.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{kd=+b.dataset.k;sh.querySelectorAll('[data-k]').forEach(x=>x.setAttribute('aria-pressed',x===b));q('.nb122').hidden=!!kd})
+  q('#o122s').onclick=()=>{const n=q('#o122n').value.trim(),v=parseFloat(q('#o122t').value.replace(',','.')),p=P122();if(!n)return toast(t43('Donne un nom à ton objectif','Give your goal a name'));if(!kd&&!(v>0))return toast(t43('Indique une cible','Enter a target'))
+   const x={id:c?c.id:'c'+uid().replace(/[^a-z0-9]/gi,''),n,k:kd,u:kd?'':q('#o122u').value.trim(),t:kd?1:v};if(!kd)O().t[x.id]=v
+   const full=!c&&p.on.length>=8;set122({custom:c?p.custom.map(y=>y.id===c.id?x:y):[...p.custom,x],on:c||full?p.on:[...p.on,x.id]});if(full)toast(t43('Objectif créé. Désactive-en un pour l’afficher.','Goal created. Turn one off to show it.'));soft91();pick122()}
+  if(c)q('#o122d').onclick=()=>{const p=P122();set122({custom:p.custom.filter(y=>y.id!==c.id),on:p.on.filter(y=>y!==c.id)});soft91();pick122()}})}
 function vObjectifs(){
- const {t:T}=O(),co=st.coachMode,lock=co?{sleep:1,water:1}:{};
+ const co=st.coachMode;
  const s=streak();
- const jour=objTiles()+`<section class="mq-card sk62b">${ic('flame',26)}<div><b>${s} jour${s>1?'s':''} d’affilée</b><span>${s?'tous les objectifs atteints':'atteins les 4 objectifs pour lancer une série'}</span></div></section>${note('Les mesures reçues sont prioritaires. Touche une tuile pour voir sa source ou compléter une valeur manquante.')}`;
- const R=[['sleep','moon','Sommeil',x=>fx(x)+' h','Health Connect ou saisie'],['water','drop','Hydratation',x=>fx(x/1000)+' L','saisie manuelle'],['steps','steps','Pas',nf,'Health Connect ou saisie'],['kcal','flame','Calories',x=>nf(x)+' kcal','Apports · Health Connect ou saisie']];
- const reg=note('Valeurs cibles affichées sur l’accueil. REPUSH n’en suggère aucune.')+R.map(([k,icn,l,f,src])=>lock[k]?`<div class="co62">${row(icn,l,'<b class="v62">'+f(T[k])+' '+ic('lock',14)+'</b>',src)}<div class="t62">${tagC()}</div></div>`:`<div class="me62">${row(icn,l,`<span class="stp62"><button class="btn sm" onclick="tgt62('${k}',-1)" aria-label="Moins">${ic('minus',14)}</button><b>${f(T[k])}</b><button class="btn sm" onclick="tgt62('${k}',1)" aria-label="Plus">${ic('plus',14)}</button></span>`,src)}<div class="t62">${tagM()}</div></div>`).join('')+link('activity','Remplissage automatique','applis','<small class="lk62">Applis connectées</small>');
+ const jour=objTiles()+`<section class="mq-card sk62b">${ic('flame',26)}<div><b>${s} jour${s>1?'s':''} d’affilée</b><span>${s?'tous les objectifs atteints':t43('atteins tous tes objectifs du jour pour lancer une série','reach all your daily goals to start a streak')}</span></div></section>${note('Les mesures reçues sont prioritaires. Touche une tuile pour voir sa source ou compléter une valeur manquante.')}`;
  const N=st.hist,D=[...Array(N)].map((_,i)=>Date.now()-(N-1-i)*DAY),M=D.map(metDay);
- const lab=['Sommeil','Eau','Pas','Calories'];
+ const lab=on122().map(k=>all122()[k].h||all122()[k].n);
  const head=N==7?D.map(t=>`<em>${'DLMMJVS'[new Date(t).getDay()]}</em>`).join(''):'';
  const g=lab.map((l,j)=>`<div class="hg62 n${N}"><span>${l}</span>${M.map(m=>`<i class="${m[j]?'on':''}"></i>`).join('')}</div>`).join('');
- const all=M.map(m=>`<i class="${m.every(Boolean)?'on':''}"></i>`).join('');
- const full=M.filter(m=>m.every(Boolean)).length;
+ const all=M.map(m=>`<i class="${m.length&&m.every(Boolean)?'on':''}"></i>`).join('');
+ const full=M.filter(m=>m.length&&m.every(Boolean)).length;
  const his=tabs('hist',[[7,'7 jours'],[30,'30 jours']])+`<section class="identity40 s62"><div class="numbers40"><div><b>${s} j</b>Série en cours</div><div><b>${bestStreak()} j</b>Meilleure série</div><div><b>${full} / ${N}</b>Jours complets</div></div></section>
  <section class="mq-card hgw62"><div class="hg62 hd n${N}"><span>${N==7?'7 derniers jours':'30 derniers jours'}</span>${head}</div>${g}<div class="hg62 all n${N}"><span>Tous</span>${all}</div></section>
  <p class="cx-help lgd62"><i class="on"></i>Atteint <i></i>Non atteint ou non saisi</p>`;
- return top('seance','Accueil','Objectifs','Objectifs du jour','',mode(co))+tabs('objTab',[['jour','Aujourd’hui'],['reg','Réglages'],['his','Historique']])+(st.objTab=='jour'?jour:st.objTab=='reg'?reg:his)}
+ return top('seance','Accueil','Objectifs','Objectifs du jour','',mode(co))+tabs('objTab',[['jour','Aujourd’hui'],['reg',t43('Choisir','Choose')],['his','Historique']])+(st.objTab=='jour'?jour:st.objTab=='reg'?note(t43('Active ceux que tu veux voir sur l’accueil. Les cibles sont à toi : REPUSH n’en suggère aucune.','Turn on the ones you want on the home page. Targets are yours: REPUSH suggests none.'))+list122()+link('activity','Remplissage automatique','applis','<small class="lk62">Applis connectées</small>'):his)}
 
 /* ---------- 6 · CHARGES EN SÉANCE (dans la vraie séance) ---------- */
 function lastTxt(sets){const w=(sets||[]).filter(x=>!x.warm&&!x.drop&&x.kg!=null&&x.reps>0);if(!w.length)return '';const kg=new Set(w.map(x=>x.kg)),rp=new Set(w.map(x=>x.reps));
@@ -10937,7 +10997,8 @@ home47=function(){if(canCoach52&&!window.as101?.())return '';const free=account5
 
 /* --- tuile Eau réagencée --- */
 const _objTiles=objTiles;
-objTiles=function(){let h=_objTiles();const {t:T}=O(),v=dayLog(),w=v.water||0,wp=w/T.water;
+objTiles=function(){return tiles122(eau122())}
+function eau122(){let h=_objTiles();const {t:T}=O(),v=dayLog(),w=v.water||0,wp=w/T.water;
  const a=h.indexOf('<div class="mq-card ob62 wa"'),b=h.indexOf('<div class="mq-card ob62 st"');if(a<0||b<0)return h;
  const left=w>=T.water?ic('check',14)+' atteint':`${Math.ceil((T.water-w)/250)} verre${Math.ceil((T.water-w)/250)>1?'s':''}`;
  const tile=`<div class="mq-card ob62 wa" role="button" tabindex="0" onclick="edit62('water')"><div class="ob62-h"><span class="ob62-i">${ic('drop',16)}</span><h3>Eau</h3><em>${left}</em></div>
@@ -13483,5 +13544,24 @@ html:root[data-skin] body #sheet .op117.main{background:var(--ac)!important;colo
 #first115 .f-vl{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 14px 30px;touch-action:pan-y}#first115 .f-vl section{padding:14px 16px 8px;margin-bottom:12px;border-radius:24px;background:var(--in);border:1px solid var(--il)}#first115 .f-vl h3{margin:0;font-size:18px;font-weight:640;letter-spacing:-.03em;color:inherit}#first115 .f-vl p{font-size:13px;color:var(--mut)!important;margin:3px 0 8px}
 #first115 .bas .f-rc{display:none!important}#first115 .bas .f-pn{font-size:24px}
 @media(max-width:350px){#sheet .sg117 button{font-size:12px;padding:0 3px}#sheet .hd117 h3{font-size:19px}}
+</style>
+<style id="css122">
+#app .ob115{grid-template-columns:repeat(var(--n122,4),minmax(0,1fr));row-gap:16px}#app .ob115 small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}#app .ob115 button{min-width:0}
+#app .ob115.vide122{display:block;padding:8px}#app .ob115.vide122 button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;font-size:15px;font-weight:600}
+#app .hd122{display:flex;align-items:center;gap:4px}#app .ch122{width:44px;height:44px;margin:-8px -8px -8px 0;border:0;background:none;color:inherit;display:grid;place-items:center;opacity:.8;cursor:pointer}
+html[data-skin=gympt] :is(#app .ob115 .gpro .r115,.go122 .gpro){color:#7a4fd0}html[data-skin=gympt] :is(#app .ob115 .gfru .r115,.go122 .gfru){color:#2f8a45}html[data-skin=gympt] :is(#app .ob115 .gent .r115,.go122 .gent){color:#135dc6}html[data-skin=gympt] :is(#app .ob115 .gcar .r115,.go122 .gcar){color:#c93a4b}html[data-skin=gympt] :is(#app .ob115 .geti .r115,.go122 .geti){color:#0e8a8a}html[data-skin=gympt] :is(#app .ob115 .gdep .r115,.go122 .gdep){color:#c8561a}html[data-skin=gympt] :is(#app .ob115 .gpes .r115,.go122 .gpes){color:#48607c}html[data-skin=gympt] :is(#app .ob115 .gcom .r115,.go122 .gcom){color:#a8489a}html[data-skin=gympt] .go122 .sl{color:#2b6fd6}html[data-skin=gympt] .go122 .wa{color:#1f8fd0}html[data-skin=gympt] .go122 .st{color:#d8345f}html[data-skin=gympt] .go122 .ca{color:#d2691e}
+html[data-skin=gympt] .ob62.gpro{--o:#7a4fd0;--o2:#ddd0f7;--o3:#f1ebfd}html[data-skin=gympt] .ob62.gfru{--o:#2f8a45;--o2:#c9e6d0;--o3:#eaf6ed}html[data-skin=gympt] .ob62.gent{--o:#135dc6;--o2:#c6defd;--o3:#e4f0ff}html[data-skin=gympt] .ob62.gcar{--o:#c93a4b;--o2:#f5cfd4;--o3:#fdeef0}html[data-skin=gympt] .ob62.geti{--o:#0e7f7f;--o2:#c3e6e6;--o3:#e6f6f6}html[data-skin=gympt] .ob62.gdep{--o:#c8561a;--o2:#f8d8c5;--o3:#fdf0e8}html[data-skin=gympt] .ob62.gpes{--o:#48607c;--o2:#cfd9e6;--o3:#ebf0f6}html[data-skin=gympt] .ob62.gcom{--o:#a8489a;--o2:#edcfe8;--o3:#faeef8}
+.go122{--li:rgba(255,255,255,.14);--fo:rgba(255,255,255,.06);--on:#f4f4f4;--kn:#121213;display:grid;gap:8px}html[data-skin=gympt] .go122{--li:#ffffffe0;--fo:#ffffff8c;--on:#1e5bcc;--kn:#fff}
+.it122{border:1px solid var(--li);background:var(--fo);border-radius:20px;overflow:hidden}.it122 :is(b,small,span,i){color:inherit;font-style:normal}
+.it122 .sw122{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:9px 14px 9px 10px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.it122 .sw122>i{flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:color-mix(in srgb,currentColor 12%,transparent)}.it122 .sw122>span{flex:1;min-width:0}.it122 .sw122 b{display:block;font-size:15.5px;font-weight:640;letter-spacing:-.3px}.it122 .sw122 small{display:block;font-size:12.5px;opacity:.74;margin-top:1px}
+.it122 .sw122 u{flex:none;position:relative;width:50px;height:30px;border-radius:16px;background:color-mix(in srgb,currentColor 20%,transparent);transition:background .2s}.it122 .sw122 u::after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0005;transition:transform .24s cubic-bezier(.3,1.2,.4,1)}.it122.on .sw122 u{background:var(--on)}.it122.on .sw122 u::after{transform:translateX(20px);background:var(--kn)}
+.it122 .tg122{display:flex;align-items:center;gap:10px;padding:0 12px 10px 62px;font-size:13.5px}.it122 .tg122>span{flex:1;opacity:.78}.it122 .tg122>div{display:flex;align-items:center;gap:4px}.it122 .tg122 b{min-width:84px;text-align:center;font-size:14.5px;font-variant-numeric:tabular-nums}.it122 .tg122 button{width:44px;height:40px;border-radius:13px;border:1px solid var(--li);background:var(--fo);color:inherit;display:grid;place-items:center;cursor:pointer}.it122 .tg122 .ed122{width:auto;padding:0 13px;font:inherit;font-weight:600;font-size:13px}
+.nw122{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin:10px 0 14px;border-radius:20px;border:1.5px dashed color-mix(in srgb,currentColor 42%,transparent);background:none;color:inherit;font:inherit;font-weight:600;font-size:15px;cursor:pointer}
+#sheet #o122s{margin-top:16px}#app .s62 .numbers40{border-top:0;margin-top:0;padding-top:0}#app .hg62 span{letter-spacing:-.2px}
+#sheet .kd122{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 14px}#sheet .kd122 button{display:grid;gap:3px;justify-items:start;padding:14px;border-radius:20px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);background:color-mix(in srgb,currentColor 5%,transparent);color:inherit;font:inherit;text-align:left;cursor:pointer}#sheet .kd122 b{font-size:15.5px;color:inherit}#sheet .kd122 small{font-size:12.5px;opacity:.75;color:inherit}#sheet .kd122 [aria-pressed=true]{background:#f4f4f4;color:#121213!important}#sheet .kd122 [aria-pressed] :is(b,small,svg){color:inherit!important}html[data-skin=gympt] #sheet .kd122 [aria-pressed=true]{background:linear-gradient(136deg,#2872d8,#1e5bcc);color:#fff!important}
+#sheet .nb122{display:grid;grid-template-columns:1fr 1fr;gap:10px}#sheet .nb122[hidden]{display:none}
+@media(max-width:350px){.it122 .tg122{padding-left:14px}.it122 .tg122 b{min-width:70px}}
+@media(prefers-reduced-motion:reduce){.it122 .sw122 u,.it122 .sw122 u::after{transition:none}}
 </style>
 </body></html>
