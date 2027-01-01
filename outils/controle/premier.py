@@ -8,8 +8,8 @@ import controle as c
 from playwright.sync_api import sync_playwright
 ETATS=[('ajouter',"add117()"),('ajouter-seance',"add117('seance')"),('ajouter-programme',"add117('programme')"),('ajouter-pretes',"add117('pretes')"),('ajouter-voir',"add117('voir','full')"),
  ('modeles',"closeModal();models41()"),('nouveau-programme',"closeModal();planForm(false)"),('nouvelle-seance',"closeModal();editRoutine(null)"),('modifier-programme',"closeModal();editRoutine(S.routines[0])"),
- ('filtre-muscle',"closeModal();location.hash='exercices';setTimeout(()=>document.querySelector('#app .fil113-b button')?.click(),700)"),('filtre-materiel',"document.querySelectorAll('#app .fil113-b button')[1]?.click()"),
- ('choisir-exercice',"closeModal();pickExercise(()=>{})"),('mes-programmes',"closeModal();location.hash='seance';setTimeout(()=>document.querySelector('#app .hw-name,#app .hw-n115')?.click(),700)")]
+ ('choisir-exercice',"closeModal();pickExercise(()=>{})"),('filtre-muscle',"document.querySelector('#sheet .fil113-b button')?.click()"),('filtre-materiel',"document.querySelectorAll('#sheet .fil113-b button')[1]?.click()"),
+ ('eau',"closeModal();edit62('water')"),('eau-saisie',"document.querySelector('#sheet [data-fix]').click()"),('sommeil',"closeModal();edit62('sleep')"),('pas',"closeModal();edit62('steps')"),('mes-programmes',"closeModal();location.hash='seance';setTimeout(()=>document.querySelector('#app .hw-name,#app .hw-n115')?.click(),700)")]
 if __name__=='__main__':
   port=c.servir()
   with sync_playwright() as pw:
