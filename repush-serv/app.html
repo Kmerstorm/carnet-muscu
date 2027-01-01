@@ -134,7 +134,7 @@ html[data-skin=gympt] #ilLoad .il-prof i{background:linear-gradient(135deg,#7064
 </style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>REPUSH · V119</title>
+<title>REPUSH · V120</title>
 <meta name="theme-color" content="#050505">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -5866,17 +5866,14 @@ function planForm(rename){
 function openDrawer(modes=false){
  const dr=$('#drawer'),trigger=modes?$('.glassIcon53'):$('#hub');if(!trigger)return;dr.classList.toggle('mode54',modes)
  if(dr.classList.contains('open'))return;
- const links=[['profil','user','Mon profil'],['historique','history','Historique'],['corps','body','Mensurations'],...(account52?.role==='free'||canCoach52||window.solo91?.()?[]:[['mycoach','profile','My Coach']]),['plans','bookmark','Mes programmes'],['charges','weight',l40('Programmes de charge','Load plans')],['wrapped','medal','Bilan '+wrapYear()],['plates','plates',t43('Calculateur de disques','Plate calculator')],['plus','plus',t43('Ajouter ou saisir une séance','Add or log a workout')],['reglages','settings','Réglages']];
- if(canCoach52){links.unshift(['mycoach-coach','profile','Mode Coach'],['seance','dumbbell','Mode Athlète']);if(creator101ok())links.push(['maker101','eye',l40('Accès créateur','Creator access')]);links.push(['pc101','wall',l40('Version ordinateur','Desktop version')])}
- links.unshift(['offers76','medal','Abonnements']);links.unshift(['account','shield','Mon compte']);if(S.active)links.unshift(['resume','play','Reprendre']);
- if(modes)links.splice(0,links.length,['seance','dumbbell','Mode Athlète'],['mycoach-coach','profile','Mode Coach'],['account','shield','Mon compte'],['offers76','medal','Abonnements'],...(creator101ok()?[['maker101','eye',l40('Accès créateur','Creator access')]]:[]),['pc101','wall',l40('Version ordinateur','Desktop version')])
- /* L'entraînement d'abord, le compte et les réglages à la fin. */
- const order=['resume','mycoach-coach','seance','plus','plans','charges','historique','corps','wrapped','plates','mycoach','profil','account','offers76','maker101','pc101','reglages'];if(!modes)links.sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0]));
- const first=modes?1:links.findIndex(x=>x[0]===view); // page ouverte en ce moment, s'il y en a une dans la liste
+ /* L'essentiel seulement. Le reste est à sa place : ajouter (Accueil), charges, disques, bilan, compte et abonnement (Profil). */
+ const links=modes?[['seance','dumbbell','Mode Athlète'],['mycoach-coach','profile','Mode Coach'],['account','shield','Mon compte'],['offers76','medal','Abonnements'],...(creator101ok()?[['maker101','eye',l40('Accès créateur','Creator access')]]:[]),['pc101','wall',l40('Version ordinateur','Desktop version')]]
+  :[...(S.active?[['resume','play','Reprendre']]:[]),...(canCoach52?[['mycoach-coach','profile','Mode Coach']]:[]),['historique','history','Historique'],['corps','body','Mensurations'],['plans','bookmark','Mes programmes'],...(account52?.role==='free'||canCoach52||window.solo91?.()?[]:[['mycoach','profile','My Coach']]),['profil','user','Mon profil'],['reglages','settings','Réglages']];
+ const here=links.findIndex(x=>x[0]===view),first=modes?1:S.active?0:here>=0?here:links.findIndex(x=>x[0]==='plans');
  dr.innerHTML=`<div class="dr-back" data-dr="close"></div><aside role="dialog" aria-modal="true" aria-label="Menu" tabindex="-1">
  <div class="wall-header"><div class="menu-title"><small>REPUSH</small><h3>${modes?'Mon espace':'Menu'}</h3></div><button class="icon-btn" aria-label="Fermer" data-dr="close">${ic('close',26)}</button></div>
  <div class="orbit"><svg class="rail33" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" stroke-width="1"/></svg><div class="wheel" tabindex="0" role="listbox" aria-label="Pages" style="--edge90:${dr['edge'+modes]||'0px'}">${links.map(([v,i,l],k)=>`<button role="option" tabindex="-1" id="option${k}" aria-selected="${k===first}"><span>${l}</span><i>${ic(i,26)}</i></button>`).join('')}</div></div>
- <a class="wheelGo" data-dr="plans">Ouvrir</a></aside>`;
+ <a class="wheelGo" data-dr="plans"><span></span>${ic('arrow-right',23)}</a></aside>`;
  trigger.setAttribute('aria-expanded','true');dr.inert=false;
  /* Le menu recouvre l'écran et garde Tab pour lui : aria-hidden suffit. `inert` recalculait les ≈ 350 éléments cachés, à l'ouverture et à la fermeture. */
  $('#app').setAttribute('aria-hidden','true');$('#nav').setAttribute('aria-hidden','true');
@@ -5888,31 +5885,44 @@ function openDrawer(modes=false){
  const center=modes?.73:.77, bend=modes?.23:.15;
  rail.setAttribute('d','M'+(center+bend)*100+' 0 Q'+(center-bend)*100+' 50 '+(center+bend)*100+' 100');
  orbit.style.setProperty('--axis33',center*100+'%');
- /* Toutes les pages visibles d'un coup le long de l'arc, un seul toucher pour ouvrir. Écran trop petit : la liste défile. */
- let frame=0,pos=-1,half=1,span=1,mid=[];
- w.classList.add('tout110');
- const measure=()=>{half=Math.max(1,w.clientHeight/2);span=bend*w.clientWidth;mid=opts.map(o=>o.offsetTop+o.offsetHeight/2)};
+ /* On fait défiler les pages le long de l'arc ; celle du milieu est choisie. Toucher une page l'ouvre tout de suite. */
+ let frame=0,step=1,pos=-1,half=1,span=1,aim=-1;
+ const arc90=!!window.CSS?.supports?.('animation-timeline:view()');w.classList.toggle('arc90',arc90);
+ const measure=()=>{
+   const range=w.scrollHeight-w.clientHeight;
+   step=range>0?range/(opts.length-1):opts[0].offsetHeight||1;
+   half=Math.max(1,w.clientHeight/2);span=bend*w.clientWidth;
+   const edge=(span*((half+step/2)/half)**2).toFixed(1)+'px';
+   if(w.style.getPropertyValue('--edge90')!==edge)w.style.setProperty('--edge90',dr['edge'+modes]=edge)
+ };
  function paint(){
    if(!dr.classList.contains('open')||!w.isConnected)return;
-   const y=w.scrollTop;
-   opts.forEach((o,k)=>{const u=Math.min(1,Math.abs(mid[k]-y-half)/half),dx=(span*u*u).toFixed(1);if(o.arc33!==dx){o.arc33=dx;o.style.setProperty('--dx33',dx+'px')}})
+   const y=Math.min(step*(opts.length-1),Math.max(0,w.scrollTop));
+   if(!arc90)opts.forEach((o,k)=>{const u=Math.min(1,Math.abs((k*step-y)/half)),dx=(span*u*u).toFixed(1);if(o.arc33!==dx){o.arc33=dx;o.style.setProperty('--dx33',dx+'px')}});
+   choose(Math.max(0,Math.min(opts.length-1,Math.round(y/step))))
  }
  function choose(k){
    if(k===pos||!links[k])return;
-   opts[pos]?.setAttribute('aria-selected','false');pos=k;
+   opts[pos>=0?pos:first].setAttribute('aria-selected','false');pos=k;
    opts[k].setAttribute('aria-selected','true');w.setAttribute('aria-activedescendant',opts[k].id);
-   const v=links[k][0];go.dataset.dr=v;go.href=['plans','plus','plates','wrapped','resume'].includes(v)?'#':'#'+v
+   const [v,,l]=links[k];go.dataset.dr=v;go.href=['plans','resume'].includes(v)?'#':'#'+v;go.firstElementChild.textContent=l
  }
+ function move(k,smooth=true){
+   k=Math.max(0,Math.min(opts.length-1,k));const glide=smooth&&!reduced();aim=glide?k:-1;
+   w.scrollTo({top:k*step,behavior:glide?'smooth':'instant'});if(!glide)paint()
+ }
+ const open=k=>{choose(k);if(links[k][0]==='mycoach'){closeDrawer();location.hash='mycoach'}else go.click()};
  w.addEventListener('scroll',()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;paint()})},{passive:true});
- const reflow=()=>{if(w.isConnected&&dr.classList.contains('open')){measure();paint()}};
- opts.forEach((o,k)=>{o.onclick=()=>{choose(k);if(links[k][0]==='mycoach'){closeDrawer();location.hash='mycoach'}else go.click()}});
+ for(const k of ['touchstart','pointerdown','wheel'])w.addEventListener(k,()=>{aim=-1},{passive:true});
+ const reflow=()=>{if(w.isConnected&&dr.classList.contains('open')){const k=aim>=0?aim:pos;measure();move(k,false)}};
+ opts.forEach((o,k)=>{o.onclick=()=>open(k)});
  w.onkeydown=e=>{
   if(!['ArrowDown','ArrowUp','Home','End','Enter',' '].includes(e.key))return;
-  e.preventDefault();const n=opts.length-1;
-  if(e.key==='Enter'||e.key===' '){if(pos>=0)opts[pos].click();return}
-  choose(e.key==='Home'?0:e.key==='End'?n:Math.max(0,Math.min(n,pos+(e.key==='ArrowDown'?1:-1))));opts[pos].scrollIntoView({block:'nearest'})
+  e.preventDefault();
+  if(e.key==='Enter'||e.key===' ')return open(aim>=0?aim:pos);
+  move(e.key==='Home'?0:e.key==='End'?opts.length-1:(aim>=0?aim:pos)+(e.key==='ArrowDown'?1:-1))
  };
- measure();choose(first);paint();
+ measure();move(first,false);
  requestAnimationFrame(()=>setTimeout(()=>{if(w.isConnected&&dr.classList.contains('open'))w.focus({preventScroll:true})})); // après la première image
  if(window.ResizeObserver){dr.ro=new ResizeObserver(reflow);dr.ro.observe(w);dr.ro.observe(opts[0])}
  else window.addEventListener('resize',reflow);
@@ -5928,7 +5938,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){
  if($('#modal.open'))closeModal();else if($('#drawer.open'))closeDrawer();else if($('#workout.open'))closeWorkout();
  }else if(e.key==='Tab'&&$('#drawer.open')){
- const opts=[...document.querySelectorAll('#drawer aside button.icon-btn,#drawer aside .wheel')];
+ const opts=[...document.querySelectorAll('#drawer aside button.icon-btn,#drawer aside .wheel,#drawer aside .wheelGo')];
  if(e.shiftKey&&(document.activeElement===opts[0]||document.activeElement.tagName==='ASIDE')){e.preventDefault();opts.at(-1).focus()}
  else if(!e.shiftKey&&document.activeElement===opts.at(-1)){e.preventDefault();opts[0].focus()}
  }
@@ -8245,7 +8255,7 @@ function vSeance(){
   h+=`<div class="hw-h"><h2><button class="plan-pick" onclick="plans()" aria-label="Changer de programme">${esc(planBook().name)} ${ic('chevron-down',18)}</button></h2><button class="ad117b" onclick="add117()">${ic('plus',18)}${t43('Ajouter','Add')}</button></div>`;
   if(!S.routines.length)h+=`<div class="mq-card empty">Aucune séance dans ce programme.<br><button class="mq-btn" onclick="add117()" style="margin-top:12px">${t43('Ajouter une séance ou un programme','Add a workout or a program')}</button></div>`;
   else h+=`<div class="mq-card hw-list">${S.routines.map(r=>{const exs=r.items.map(i=>getEx(i.exId)).filter(Boolean),isN=nextR&&r.id===nextR.id,dn=doneWk(r),pp=pwk&&(r.id===P.dayA||(P.freq===2&&r.id===P.dayB));
-      const pc=progColor(r);return `<div class="hw-row${isN?' next':''}${dn?' done':''}" style="--c1:${pc[0]};--c2:${pc[1]}"><button class="hw-ic" data-a="routineSheet" data-id="${r.id}" aria-label="${esc(r.name)}">${exs[0]?thumbOf(exs[0],'hw-icimg'):progSvg(r,24)}${dn?`<b class="hw-ick">${ic('check',11)}</b>`:''}</button><button class="hw-name" data-a="routineSheet" data-id="${r.id}">${esc(({PUSH:'Push',PULL:'Pull',LEG:'Jambes','ÉPAULES + BRAS':'Épaules et bras'})[r.name]||r.name)}${pp?` <span class="hw-tag">S${pwk}</span>`:''}${dn?` <span class="hw-ok">${ic('check',14)}</span>`:''}</button><button class="hw-n115" data-a="routineSheet" data-id="${r.id}">${exs.length} ${exs.length>1?t43('exercices','exercises'):t43('exercice','exercise')}</button>${isN?`<button class="hw-play" data-a="startRoutine" data-id="${r.id}" aria-label="Démarrer">${PLAY}</button>`:''}</div>`}).join('')}</div>`;
+      const pc=progColor(r);return `<div class="hw-row${isN?' next':''}${dn?' done':''}" style="--c1:${pc[0]};--c2:${pc[1]}"><button class="hw-ic" data-a="routineSheet" data-id="${r.id}" aria-label="${esc(routineLabel(r))}">${exs[0]?thumbOf(exs[0],'hw-icimg'):progSvg(r,24)}${dn?`<b class="hw-ick">${ic('check',11)}</b>`:''}</button><button class="hw-name" data-a="routineSheet" data-id="${r.id}">${esc(({PUSH:'Push',PULL:'Pull',LEG:'Jambes','ÉPAULES + BRAS':'Épaules et bras'})[r.name]||r.name)}${pp?` <span class="hw-tag">S${pwk}</span>`:''}${dn?` <span class="hw-ok">${ic('check',14)}</span>`:''}</button><button class="hw-n115" data-a="routineSheet" data-id="${r.id}">${exs.length} ${exs.length>1?t43('exercices','exercises'):t43('exercice','exercise')}</button>${isN?`<button class="hw-play" data-a="startRoutine" data-id="${r.id}" aria-label="Démarrer">${PLAY}</button>`:''}</div>`}).join('')}</div>`;
   h=home47()+repushHome(h,nextR,pwk,doneWk);
   return h;
 }
@@ -11960,7 +11970,7 @@ vProfil=function(){
   <div class="mq-field"><label for="pfBw">${unit97(t43('Poids (kg)','Weight (kg)'))}</label><input id="pfBw" inputmode="decimal" value="${s.bw!=null?kgf97(+s.bw):''}"></div>
   <div class="mq-field"><label for="pfGoal">${t43('Séances / semaine','Workouts / week')}</label><input id="pfGoal" inputmode="numeric" value="${goal}"></div></div>
   <button class="mq-btn mq-gap" data-a="profSave">${t43('Enregistrer','Save')}</button></div></section>`
- +group89(t43('Entraînement','Training'),[row89('goal',t43('Objectifs du jour','Daily goals'),'#objectifs'),row89('dumbbell',l40('Programmes de charge','Load plans'),'#charges'),row89('body',l40('Mensurations','Measurements'),'#corps'),row89('bell',t43('Rappels','Reminders'),'reminders89()',summary89())])
+ +group89(t43('Entraînement','Training'),[row89('goal',t43('Objectifs du jour','Daily goals'),'#objectifs'),row89('dumbbell',l40('Programmes de charge','Load plans'),'#charges'),row89('body',l40('Mensurations','Measurements'),'#corps'),row89('plates',t43('Calculateur de disques','Plate calculator'),'plateSheet(null)'),row89('medal',t43('Bilan ','Recap ')+wrapYear(),'openWrapped()'),row89('bell',t43('Rappels','Reminders'),'reminders89()',summary89())])
  +group89('Coach',[row89('search',t43('Trouver un coach','Find a coach'),'#coachs'),canCoach52?'':row89('user',row91()?.coach?'My Coach':t43('Ajouter mon coach','Add my coach'),'#mycoach',esc(row91()?.coach||t43('Avec son lien ou son code','With their link or code'))),canCoach52?'':solo91()?row89('eye',t43('Afficher My Coach sur l’accueil','Show My Coach on the home page'),'coachOn91()'):row89('eye',t43('M’entraîner sans coach','Train without a coach'),'coachAsk91()',t43('Masque My Coach de l’accueil','Hides My Coach from the home page')),row89('send',t43('Mes demandes de suivi','My coaching requests'),'#demandes'),canCoach52?row89('shield',t43('Passer en mode Coach','Switch to Coach'),'#mycoach-coach'):window.STORE84?row89('shield',t43('Devenir coach sur REPUSH','Become a REPUSH coach'),'./offres.html#coach'):row89('shield','Connexion Coach','logout751(this,true)')])
  +group89(t43('Applis et données','Apps and data'),[row89(music89,t43('Mes playlists','My playlists'),'musicToggle64()','','music65'),row89('activity',t43('Applis connectées','Connected apps'),'#applis'),row89('download',t43('Importer un historique','Import history'),'#import')])
  +group89(t43('Compte et réglages','Account and settings'),[row89('user',t43('Compte et sauvegarde','Account and backup'),'cloudMenu74()'),row89('medal',t43('Abonnement','Subscription'),'./offres.html#premium'),row89('eye',t43('Profils et apparence','Profiles and look'),'profileSwitch()'),row89('settings',t43('Paramètres','Settings'),'#reglages'),row89('help',t43('Aide et confidentialité','Help and privacy'),'help89()')])
@@ -12067,17 +12077,10 @@ html[data-skin] #workout #wkSlider .sets .srow:not(.head):not(.done) .sn{width:3
 html[data-skin] #workout:is(.c2,.c3) #wkSlider .sets .srow:not(.head):not(.done) .sn{height:30px!important;border-radius:9px!important}
 #app .todo110{display:inline-flex;align-items:center;gap:3px;padding:4px 9px 4px 6px;margin:-4px -4px -4px 0;border-radius:20px;border:1px solid var(--rim);background:var(--tile);color:var(--ink);font-weight:600;font-style:normal}
 .toast{text-wrap:balance}
-/* Menu : toutes les pages visibles sans glisser, un toucher ouvre. */
-html[data-skin] body #drawer.drawer aside .orbit{flex:1 1 0;min-height:0;height:auto;margin:clamp(4px,1.4svh,14px) 0 0;--diam33:clamp(36px,5.2svh,46px)}
-html[data-skin] body #drawer.drawer aside .orbit:after{display:none}
-html[data-skin] body #drawer.drawer .wheel.tout110{height:100%;padding:0;display:flex;flex-direction:column;scroll-snap-type:none;mask-image:none;-webkit-mask-image:none;outline:none}
-html[data-skin] body #drawer.drawer .wheel.tout110 button[aria-selected]{flex:1 1 0;height:auto;min-height:44px;opacity:1!important;font-size:clamp(16px,4.3vw,19px)!important}
-html[data-skin] body #drawer.drawer .wheel.tout110 button[aria-selected] span{opacity:.92}
-html[data-skin] body #drawer.drawer .wheel.tout110 button:active i{background:var(--active)!important;color:var(--inverse)!important}
-html[data-skin] body #drawer.drawer .wheelGo{display:none}
-html[data-skin] body #drawer.drawer.mode54 aside .orbit{--diam33:clamp(44px,7svh,60px)}
-html[data-skin] body #drawer.drawer.mode54 .wheel.tout110 button[aria-selected]{max-height:120px;font-size:clamp(18px,5.2vw,25px)!important}
-html[data-skin] body #drawer.drawer.mode54 .wheel.tout110{justify-content:space-evenly}
+/* Menu : peu de pages, en grand, à faire défiler le long de l'arc. */
+html[data-skin] body #drawer.drawer:not(.mode54) aside .orbit{--step:clamp(56px,12.4svh,120px);--half:calc(2.4 * var(--step));--diam33:clamp(46px,7.6svh,66px)}
+html[data-skin] body #drawer.drawer:not(.mode54) .wheel button[aria-selected]{font-size:clamp(18px,5.3vw,24px)!important;cursor:pointer}
+@media(max-height:560px){html[data-skin] body #drawer.drawer:not(.mode54) aside .orbit{--step:clamp(46px,12.5svh,70px);--half:calc(1.6 * var(--step));--diam33:42px}}
 /* Messages courts : calés à 50 % de l'écran, ils passaient à la ligne dès la moitié de la largeur. */
 #toast{width:max-content;max-width:min(90vw,440px)}
 #toast .tst-u{position:relative;flex:none}#toast .tst-u::before{content:'';position:absolute;inset:-12px -14px}
@@ -13271,7 +13274,8 @@ function add117(step='',arg){
   <button class="big117" data-to="programme">${week([0,1,3,4])}<b>${t('Un programme','A program')}</b><small>${t('Plusieurs séances réparties dans la semaine.','Several workouts spread over the week.')}</small><em>${t('Tes autres programmes sont gardés','Your other programs are kept')}</em></button>`
  else if(step==='seance')html=head(t('Ajouter une séance','Add a workout'),'')+`<p class="in117">${t('Elle s’ajoutera à','It will be added to')} « ${plan} ».</p>`+
   opt('pretes','bolt',t('Choisir une séance toute faite','Pick a ready-made workout'),t('Exercices, séries et repos déjà réglés','Exercises, sets and rest already set'),1)+
-  opt('vide','plus',t('Créer ma séance','Build my workout'),t('Je choisis mes exercices un par un','I pick my exercises one by one'))
+  opt('vide','plus',t('Créer ma séance','Build my workout'),t('Je choisis mes exercices un par un','I pick my exercises one by one'))+
+  opt('passee','history',t('Saisir une séance déjà faite','Log a past workout'),t('Elle s’ajoute à ton historique','It goes to your history'))
  else if(step==='programme')html=head(t('Ajouter un programme','Add a program'),'')+`<p class="in117">${t('Il deviendra ton programme actif.','It becomes your active program.')} ${S.routines.length?`« ${plan} » ${t('reste dans Mes programmes.','stays in My programs.')}`:''}</p>`+
   opt('mesure','bolt',t('Créer selon mes réponses','Build it from my answers'),t('4 questions, et tes séances sont prêtes','4 questions and your workouts are ready'),1)+
   opt('modeles','bookmark',t('Choisir un programme REPUSH','Pick a REPUSH program'),t('Full Body, Upper / Lower, Split, PPL','Full Body, Upper / Lower, Split, PPL'))+
@@ -13285,6 +13289,7 @@ function add117(step='',arg){
    const to=d.to
    if(to==='x')return closeModal()
    if(to==='vide'){closeModal();return editRoutine(null)}
+   if(to==='passee'){closeModal();return setTimeout(()=>addPastSheet(),190)}
    if(to==='modeles')return models41()
    if(to==='zero')return planForm(false)
    if(to==='mesure'){if(S.active)return toast(t('Termine ta séance avant de changer de programme','Finish your workout before switching programs'));closeModal();return setTimeout(()=>first115(true),reduced()?0:190)}
