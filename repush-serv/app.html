@@ -134,7 +134,7 @@ html[data-skin=gympt] #ilLoad .il-prof i{background:linear-gradient(135deg,#7064
 </style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>REPUSH · V117</title>
+<title>REPUSH · V118</title>
 <meta name="theme-color" content="#050505">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -11163,7 +11163,7 @@ if(V[(location.hash||'').slice(1)]){view=location.hash.slice(1)}
  const ap=(id,i,t)=>`<button class="ap62" onclick="closeModal();setTimeout(()=>document.getElementById('${id}')?.click(),60)">${ic(i,18)}<span>${t}</span></button>`
  window.mode48=function(){
   const dark=(document.documentElement.dataset.skin||'core')==='core'
-  return `<div class="ap62w"><small>Apparence</small><div class="ap62r">${ap('wallPick','wall','Fond d’écran')}${ap('skinPick',dark?'sun':'moon',dark?'Thème clair':'Thème sombre')}</div>${(typeof demo50!=='undefined'&&demo50)?'':'<button class="ap62 full" onclick="closeModal();accountView53()">'+ic('profile',18)+'<span>Mon compte</span></button>'}</div>`
+  return `<div class="ap62w"><small>Apparence</small><div class="ap62r">${ap('wallPick','wall','Fond d’écran')}${ap('skinPick',dark?'sun':'moon',dark?'Thème clair':'Thème sombre')}</div>${(typeof demo50!=='undefined'&&demo50)||!location.hash.startsWith('#mycoach-coach')?'':'<button class="ap62 full" onclick="closeModal();accountView53()">'+ic('profile',18)+'<span>Mon compte</span></button>'}</div>`
  }
 })();
 
