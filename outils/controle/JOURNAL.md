@@ -30,7 +30,7 @@ Ergonomie
 - 01/01 · Ordinateur : séance en cours plus large, photo sur toute la fenêtre ; menu clair sans bande au milieu ; les 7 groupes d'exercices sur une ligne.
 - 01/01 · Anglais : trois options de menu restaient en français.
 Vitesse
-- 01/01 · Nombres formatés avec un seul formateur gardé (comme les dates) : environ 5 ms de script en moins sur Progression (processeur ralenti 4×).
+- 01/01 · Nombres formatés avec un seul formateur gardé (comme les dates) : 4,8 → 1,6 ms de script sur Progression (processeur ralenti 4×).
 - `index.html` à la racine (version sans compte) n'est pas régénéré ici : passer `outils/sans_compte.py` à la mise en ligne.
 
 ## Décisions de Francois
@@ -87,7 +87,7 @@ Vitesse
 - « Message de Camille » sur presque toutes les photos : le banc recréait un message à chaque lecture (corrigé le 24/12 21 h).
 
 ## Zones contrôlées en plus
-- 01/01 : tous les boutons de tous les écrans et volets touchés un par un (`touches.py` : 128 + 183 + 150 côté athlète, 162 côté coach), 1 erreur trouvée et réparée ; mouvement image par image (`film.py`) ; écrans ajoutés depuis V112 (`premier.py`) ; 3 456 combinaisons de séances toutes faites (aucun exercice manquant ni en double) ; volets modifiés en anglais. Reste : lecture d'une playlist enregistrée, clavier côté coach.
+- 01/01 : tous les boutons de tous les écrans et volets touchés un par un (`touches.py` : 311 dans les pages et 150 dans les volets côté athlète, 162 côté coach), 1 erreur trouvée et réparée ; mouvement image par image (`film.py`) ; écrans ajoutés depuis V112 (`premier.py`) ; 3 456 combinaisons de séances toutes faites (aucun exercice manquant ni en double) ; volets modifiés en anglais. Reste : lecture d'une playlist enregistrée, clavier côté coach.
 - 28/12 : ergonomie. Aucun défilement horizontal caché dans les écrans à 390 et 360 px. Gestes sans équivalent visible : tous ont maintenant un bouton (glisser une série = « Supprimer la série » en touchant son numéro ; appui long = « Drop »).
 - 25/12 20 h 38 : écran de départ image par image, messages courts (validé, record, annuler), animation d'ouverture, page de connexion (390, 360, 1 280 px, deux thèmes : rien à signaler), temps d'ouverture des panneaux (`panneaux.py`), messages en anglais (`messages.py`). Reste : lecture d'une playlist enregistrée, clavier côté coach.
 - 25/12 12 h : toute l'appli en anglais (athlète, coach, séance, bilan de l'année) avec le nouvel outil `anglais.py` ; interrupteurs dans les deux thèmes ; position de l'accueil après une séance réduite. Reste : lecture d'une playlist enregistrée, clavier côté coach.
@@ -108,4 +108,4 @@ Vitesse
 - 25/12 12 h : main dba9f9b (V105), 260 écrans, 5 corrections dont 3 de vitesse. Défauts : 7 types, inchangé ; aucun écran français modifié. Séance complète et accueil réaffiché vérifiés dans les deux thèmes, aucune erreur. Le banc gagne `anglais.py` et `repetes.py`.
 - 25/12 20 h 38 (dernier) : main c525839 (V107), 260 écrans, 5 corrections dont 2 de vitesse. Défauts : 7 types, inchangé ; aucun autre écran modifié. Séance complète, écran de départ passé d'un toucher et accueil réaffiché vérifiés dans les deux thèmes, aucune erreur. Le banc gagne `demarrer.py`, `panneaux.py` et `messages.py`.
 - 28/12 (demande de Francois, ergonomie) : main e3a3114 (V108), 260 écrans, défauts inchangés (7 types), seuls les écrans visés bougent. Menu : ouverture 46 → 38 / 77 → 66 ms. Séance complète et menu vérifiés dans les deux thèmes, aucune erreur.
-- 01/01 (demande de Francois, revue complète) : main 3859411 (V118). @@BILAN@@ Le banc gagne `premier.py`, `touches.py` et `film.py`.
+- 01/01 (demande de Francois, revue complète) : main 3859411 (V118). 260 écrans, défauts 10 → 9 types (les 9 restants sont connus et voulus ou minimes), 110 écrans modifiés, tous voulus. Séance complète, bouton retour, menu, clavier et accueil réaffiché vérifiés dans les deux thèmes, 40 points sur 40, aucune erreur. Écrans de téléphone mesurés sur ordinateur, pas sur un vrai téléphone. Le banc gagne `premier.py`, `touches.py`, `film.py` et `hauteur.py`.
