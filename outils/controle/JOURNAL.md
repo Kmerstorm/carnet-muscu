@@ -18,6 +18,7 @@ Mouvement (`css119`, `js119`, `morph119`)
 - 01/01 · Historique : les séances suivantes glissent quand on en déplie ou replie une.
 - 01/01 · Séance : la barre de repos monte du bas, reflet sur la série validée ; cercles d'objectifs et semaine partent de l'ancienne valeur.
 Ergonomie
+- 01/01 · Pages courtes qui dépassaient de peu (demande de Francois, 18 h 32) : les espaces se resserrent juste assez pour tenir sur un écran, puis la page réduit de 7 % au plus ; rien n'est retiré ; si ça ne suffit pas, espaces normaux. Accueil (3 séances) entier en 390 × 844, 412 × 870 et 430 × 932, comme My Coach, Applis connectées, Objectifs, Importer, Bilan du mois, messages, et côté coach planning, athlètes, nutrition, bilans, fiche. Volets : montent jusqu'à 94 % de l'écran quand ça suffit (Toute la séance, aperçus). Code : `fit119`, `fitSheet119`, règles `[data-fit]` avec `--f` de 0 à 1.
 - 01/01 · Eau : + 250, + 500, + 750 ml d'un toucher, cercle, − 250 ml, saisie du total en option. Avant : taper des millilitres au clavier dans un volet vide aux deux tiers.
 - 01/01 · Sommeil : − / + par 15 minutes, maintenir pour aller vite, « Effacer ». Pas et calories : même en-tête.
 - 01/01 · Menu « … » d'un exercice : tuiles avec icônes sur deux colonnes, tout tient sans défiler ; mêmes icônes dans les options d'une série.
@@ -56,6 +57,8 @@ Vitesse
 - 25/12 : `x+x` entre balises (`div+div`, `span+span`), `*+*` et `input:checked+span` obligent à recalculer tout le contenu des blocs suivants à chaque ajout. Écrire `div:is(:where(:not(:first-of-type)),b)` (même priorité) et `input:where([type=checkbox]):checked+span`. `:not(:checked)+span` reste coûteux même ainsi : poser l'état normal puis l'état coché.
 - `pointer-events` s'hérite : le changer sur un grand bloc recalcule tout son contenu (écouter et bloquer les touchers à la place).
 - `patch78` : ne vaut que pour l'accueil ; l'état est dans `home78`. `parcours` vérifie que le résultat est identique à un affichage complet.
+
+- 01/01 : lire `innerWidth` ou `innerHeight` pendant un affichage oblige à tout mettre en page (+ 40 ms par écran, processeur ralenti 4×) : garder la valeur et la relire au `resize`. Poser un attribut sur `#app` après un `animate()` recalcule tout : le faire juste après `innerHTML`.
 
 ## Essayé, sans gain mesuré (annulé)
 - Attendre la fin de lecture de la page avant le premier affichage ; poser le grain sur deux éléments au lieu de toute la page ; une image d'attente de moins avant le fondu.

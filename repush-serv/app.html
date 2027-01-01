@@ -6234,6 +6234,15 @@ function sheetIn33(el,swap){
 /* Changement d'étape : le panneau reste en place, seule sa hauteur glisse ; le contenu entre du côté où l'on va. */
 let way119=1,still119=false;
 document.addEventListener('click',e=>{const b=e.target.closest?.('button,a');way119=b&&(/^(Retour|Back)$/.test(b.getAttribute('aria-label')||'')||/^(Retour|Back|Annuler|Cancel)$/.test(b.textContent.trim()))?-1:1},true);
+/* Volet qui dépasse de peu : il monte un peu plus haut (94 % de l'écran au plus), ou sa photo se réduit, pour tout montrer sans défiler. */
+function fitSheet119(sh){
+ if(iw119>=700)return;const o=sh.scrollHeight-sh.clientHeight;if(o<2)return
+ const hero=sh.classList.contains('full')&&sh.querySelector('.rs-hero')
+ if(hero){const to=hero.offsetHeight-o-2;if(to>=210){hero.style.setProperty('min-height',to+'px','important');hero.style.setProperty('padding-top',Math.max(60,parseFloat(getComputedStyle(hero).paddingTop)-o)+'px','important');if(sh.scrollHeight-sh.clientHeight>1){hero.style.removeProperty('min-height');hero.style.removeProperty('padding-top')}}return}
+ if(sh.classList.contains('full'))return
+ const k=sh.currentCSSZoom||1,want=sh.offsetHeight+o+2;if(want>ih119*.94/k)return
+ sh.style.setProperty('max-height',want+'px','important');const rest=sh.scrollHeight-sh.clientHeight;if(rest>0&&rest<8)sh.style.setProperty('max-height',want+rest+1+'px','important')
+}
 function morph119(sh,h0){
  const h1=sh.offsetHeight,still=still119;still119=false;
  movement33.get(sh)?.cancel();
@@ -7791,10 +7800,11 @@ function render(){
     while(tabs.nextSibling)tabs.nextSibling.remove()
     const area=document.createElement('div');area.className='progress29'
     while(incoming.nextSibling)area.append(incoming.nextSibling)
-    tabs.after(area)
+    tabs.after(area);window.fit119?.(true)
     if(changed)render.anim=enter33(area,dir33*10,1,190,0,.43)
   }else{
     if(!(same78&&view==='seance'&&patch78(app,h)))app.innerHTML=h
+    window.fit119?.(true)
     home78.h=h;home78.page=app.querySelector('.page33');home78.skin=document.documentElement.dataset.skin
     if(changed&&view==='historique'&&wide32<700)late107(app)
     if(changed&&!crossFrame33&&pj>=0)render.anim=enter33(app.querySelector('.page33'),Math.sign(pi-pj)*11,pi===pj?6:1,215,0,.36)
@@ -9662,7 +9672,7 @@ function cross110(sh){
 }
 (()=>{const om=openModal,cm=closeModal,od=openDrawer,cd=closeDrawer,ow=openWorkout,cw=closeWorkout,owr=openWrapped,cwr=closeWrapped;
   let lastClose=0;
-  openModal=function(){const was=$('#modal').classList.contains('open');const sh=$('#sheet'),swap=was||Date.now()-lastClose<260,h0=swap&&sh.firstChild&&!sh.classList.contains('full')&&!reduced()?sh.offsetHeight:0;sh.classList.remove('sh-up','sh-swap','c110');const r=om.apply(this,arguments);cross110(sh);sh.classList.add(swap?'sh-swap':'sh-up');h0&&!sh.classList.contains('full')?morph119(sh,h0):sheetIn33(sh,swap);if(!was)ovPush('modal');return r};
+  openModal=function(){const was=$('#modal').classList.contains('open');const sh=$('#sheet'),swap=was||Date.now()-lastClose<260,h0=swap&&sh.firstChild&&!sh.classList.contains('full')&&!reduced()?sh.offsetHeight:0;sh.classList.remove('sh-up','sh-swap','c110');sh.style.removeProperty('max-height');const r=om.apply(this,arguments);cross110(sh);fitSheet119(sh);sh.classList.add(swap?'sh-swap':'sh-up');h0&&!sh.classList.contains('full')?morph119(sh,h0):sheetIn33(sh,swap);if(!was)ovPush('modal');return r};
   closeModal=function(){const was=$('#modal').classList.contains('open');const r=cm.apply(this,arguments);if(was){lastClose=Date.now();ovDone('modal')}return r};
   openDrawer=function(){const r=od.apply(this,arguments);ovPush('drawer');return r};
   closeDrawer=function(){const was=$('#drawer').classList.contains('open');const r=cd.apply(this,arguments);if(was)ovDone('drawer');return r};
@@ -13557,7 +13567,7 @@ html:root[data-skin] body #sheet .op117.main{background:var(--ac)!important;colo
 html:root[data-skin] body #app#app[data-fit]{padding-bottom:var(--pb)!important}
 #app#app[data-fit] .mc49{padding-bottom:0!important}
 html:not([data-coach58]) #app[data-fit=z] .page33,html[data-coach58] #app[data-fit=z] .mc49>:not(#dock51){zoom:var(--z)}
-html body #app#app[data-fit] :is(.page33>:last-child,.mc49>:nth-last-child(2):has(+#dock51)){margin-bottom:0!important}
+html body #app#app[data-fit] .page33>:last-child,html[data-coach58] body #app#app[data-fit] .mc49>:nth-last-child(2){margin-bottom:0!important}
 #app#app[data-fit] .ph{margin-bottom:calc(20px - 11px*var(--f))!important}
 #app#app[data-fit] .mq-tabs{margin-bottom:calc(20px - 9px*var(--f))!important}
 #app#app[data-fit] :is(.hw-h,.mq-sec){margin-top:calc(16px - 7px*var(--f))!important;margin-bottom:calc(9px - 2px*var(--f))!important}
@@ -13653,30 +13663,40 @@ html[data-skin=core] #sheet .sw119 .switch>span{background:#0d0d0e!important}htm
 })();
 /* Page courte qui dépasse de peu : les espaces se resserrent (--f de 0 à 1), puis la page réduit de 7 % au plus, pour tenir sans défiler.
    Rien n'est retiré. Si ça ne suffit pas, la page garde ses espaces normaux. Le résultat est gardé par écran et par taille : une seule mesure. */
-const plans119=new Map()
-function fit119(){
+/* innerWidth et innerHeight obligent le navigateur à tout mettre en page : lus une fois, puis au changement de taille. */
+const plans119=new Map();let early119='',iw119=innerWidth,ih119=innerHeight
+/* Appelée deux fois par affichage : juste après l'insertion (tôt), pour appliquer un résultat déjà connu avant que le navigateur calcule les styles ; puis à la fin, pour mesurer un écran nouveau. */
+function fit119(early){
  const app=$('#app'),host=app&&(app.querySelector('.mc49')||app.querySelector('.page33'));if(!host)return
- const off=()=>{if(app.dataset.fit)delete app.dataset.fit},coach=!!app.querySelector('#dock51'),typing=/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')
- if(innerWidth>=700||innerHeight<560||typing&&!app.dataset.fit)return off()
- const key=[view,coach?page50+'/'+id50:window.page50||'',innerWidth,innerHeight,document.documentElement.dataset.skin,document.documentElement.style.zoom,host.getElementsByTagName('*').length,host.textContent.length>>4].join('|')
+ const use=q=>{if(app.fit119===q)return;app.fit119=q;if(!q){delete app.dataset.fit;return}
+  app.style.setProperty('--f',q.f);app.style.setProperty('--z',q.z);app.style.setProperty('--pb',q.pb+'px');app.dataset.fit=q.z<1?'z':'1'}
+ if(iw119>=700||ih119<560)return use(null)
+ const coach=!!app.querySelector('#dock51'),key=[view,coach?page50+'/'+id50:window.page50||'',iw119,ih119,document.documentElement.dataset.skin,document.documentElement.style.zoom,host.getElementsByTagName('*').length].join('|')
+ if(early){early119='t'+key;const q=plans119.get(early119);if(q!==undefined)use(q);return}
  let p=plans119.get(key)
- const set=q=>{app.dataset.fit=q.z<1?'z':'1';app.style.setProperty('--f',q.f);app.style.setProperty('--z',q.z);app.style.setProperty('--pb',q.pb+'px')}
  if(p===undefined){
-  const bar=document.querySelector(coach?'#dock51':'#nav .in')?.getBoundingClientRect();if(!bar?.height||bar.top<innerHeight/2)return off()
-  const k=app.currentCSSZoom||parseFloat(getComputedStyle(document.documentElement).zoom)||1,L=bar.top-8,pb=Math.ceil((innerHeight-L)/k)
-  const over=q=>{set({...q,pb});const d=document.documentElement.scrollHeight-innerHeight,e=host.getBoundingClientRect().bottom+scrollY-L;return d>0?Math.max(d,e):e}
-  app.dataset.fitting='';const top=host.getBoundingClientRect().top+scrollY,a=over({f:0,z:1});p=null
-  if(a<=0)p={f:0,z:1,pb}
-  else if(a<(L-top)*.34){
-   const b=over({f:1,z:1})
-   if(b<=0){for(let f=Math.min(1,a/(a-b)+.02);;f=Math.min(1,f+.12)){if(over({f,z:1})<=0||f===1){p={f,z:1,pb};break}}}
-   else for(let z=(L-top)/(L-top+b)-.003,i=0;z>=.93&&i<4;z-=.006,i++)if(over({f:1,z})<=0){p={f:1,z,pb};break}
+  if(/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||''))return
+  const bar=document.querySelector(coach?'#dock51':'#nav .in')?.getBoundingClientRect();if(!bar?.height||bar.top<ih119/2)return use(null)
+  const k=app.currentCSSZoom||parseFloat(getComputedStyle(document.documentElement).zoom)||1,L=bar.top-8,pb=Math.ceil((ih119-L)/k)
+  const over=q=>{use({...q,pb});const d=document.documentElement.scrollHeight-ih119,e=host.getBoundingClientRect().bottom+scrollY-L;return d>0?Math.max(d,e):e}
+  p=null
+  /* trop long de toute façon : une seule lecture */
+  const top=host.getBoundingClientRect().top+scrollY,was=host.getBoundingClientRect().bottom+scrollY-L
+  if(was<(L-top)*.34+150){
+   app.dataset.fitting='';const a=over({f:0,z:1})
+   if(a<=0)p={f:0,z:1,pb}
+   else if(a<(L-top)*.34){
+    const b=over({f:1,z:1})
+    if(b<=0){for(let f=Math.min(1,a/(a-b)+.02);;f=Math.min(1,f+.12)){if(over({f,z:1})<=0||f===1){p={f,z:1,pb};break}}}
+    else for(let z=(L-top)/(L-top+b)-.003,i=0;z>=.93&&i<4;z-=.006,i++)if(over({f:1,z})<=0){p={f:1,z,pb};break}
+   }
+   delete app.dataset.fitting
   }
-  delete app.dataset.fitting;if(plans119.size>80)plans119.clear();plans119.set(key,p)
+  if(plans119.size>120)plans119.clear();plans119.set(key,p)
  }
- p?set(p):off()
+ if(early119)plans119.set(early119,p);use(p)
 }
-{let t=0;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(!/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||''))fit119()},160)});document.fonts?.ready.then(()=>{plans119.clear();try{fit119()}catch(e){}})}
+{let t=0;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||''))return;iw119=innerWidth;ih119=innerHeight;fit119()},160)});document.fonts?.ready.then(()=>{plans119.clear();try{fit119()}catch(e){}})}
 /* Cercles et semaine : ils partent de l'ancienne valeur au lieu de sauter. */
 (()=>{
  const rings=()=>new Map([...document.querySelectorAll('#app .ob115 button,#app .hl-ring')].map((e,i)=>[i+(e.className||''),e.querySelector('circle[stroke-dasharray]')?.getAttribute('stroke-dasharray')||'0 999']))
