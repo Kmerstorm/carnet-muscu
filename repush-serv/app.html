@@ -4313,6 +4313,14 @@ Date.prototype.toLocaleDateString=function(lang,opt){
  const key=lang+JSON.stringify(opt)+this.getTimezoneOffset()
  let f=kept.get(key);if(!f){if(kept.size>60)kept.clear();kept.set(key,f=new Intl.DateTimeFormat(lang,opt))}
  return f.format(this)
+}
+/* Nombres : même principe. */
+const plainN=Number.prototype.toLocaleString,keptN=new Map()
+Number.prototype.toLocaleString=function(lang,opt){
+ if(typeof lang!=='string'||opt&&!Object.keys(opt).every(k=>/^(minimum|maximum)FractionDigits$/.test(k)))return plainN.call(this,lang,opt)
+ const key=lang+(opt?'/'+opt.minimumFractionDigits+'/'+opt.maximumFractionDigits:'')
+ let f=keptN.get(key);if(!f)keptN.set(key,f=new Intl.NumberFormat(lang,opt))
+ return f.format(+this)
 }}
 document.documentElement.lang=eng29?'en':'fr'
 const lang29=()=>`<div class="lang29" role="group" aria-label="${eng29?'Language':'Langue'}"><span>${eng29?'Language':'Langue'}</span><button type="button" aria-pressed="${!eng29}" data-lang="fr">Français</button><button type="button" aria-pressed="${eng29}" data-lang="en">English</button></div>`
@@ -6229,7 +6237,9 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('button,a');way
 function morph119(sh,h0){
  const h1=sh.offsetHeight,still=still119;still119=false;
  movement33.get(sh)?.cancel();
- if(Math.abs(h1-h0)>1)play33(sh,[{height:h0+'px',overflow:'hidden'},{height:h1+'px',overflow:'hidden'}],still?210:270);
+ /* Il grandit : on le fait monter (aucun calcul de mise en page) ; il rétrécit : sa hauteur suit, sinon le bas de l'écran se découvrirait. */
+ if(h1-h0>1)play33(sh,[{transform:'translate3d(0,'+(h1-h0)+'px,0)'},{transform:'none'}],still?210:270);
+ else if(h0-h1>1)play33(sh,[{height:h0+'px',overflow:'hidden'},{height:h1+'px',overflow:'hidden'}],still?210:270);
  if(still)return;
  const list=[...sh.children].filter(e=>e.offsetHeight&&!e.matches('.x110,.grab,.sh-grab')).slice(0,16);
  for(const e of list)play33(e,[{opacity:.12,transform:'translate3d('+way119*22+'px,0,0)'},{opacity:1,transform:'none'}],250)
@@ -8470,14 +8480,19 @@ function sessCard(s){
         <div class="h2-act"><button class="btn sm" data-a="redo" data-id="${s.id}">${ic('repeat',15,'mi')}Refaire</button><button class="btn sm" data-a="editSess" data-id="${s.id}">Modifier</button><div class="grow"></div><button class="h2-del" data-a="delSess" data-id="${s.id}" aria-label="Supprimer">${ic('trash',18)}</button></div></div>`:''}
     </div>`;
 }
-/* Déplier ou replier : seule la séance touchée change, le reste de la page reste en place. */
+/* Déplier ou replier : seule la séance touchée change ; les suivantes glissent de leur ancienne place à la nouvelle. */
 function toggleSess(id){
   const was=openSess;openSess=was===id?null:id
+  const H=innerHeight,near=reduced()?[]:[...document.querySelectorAll('#app .h2-c,#app .h2-m')].map(e=>[e,e.getBoundingClientRect()]).filter(([,b])=>b.bottom>-60&&b.top<H+420)
   for(const x of new Set([was,id])){
     const el=x&&document.getElementById('s-'+x),s=el&&S.sessions.find(q=>q.id===x);if(!s)continue
     el.classList.toggle('open',openSess===x);el.querySelector('.h2-d')?.remove()
     if(openSess===x){const t=document.createElement('template');t.innerHTML=sessCard(s);el.append(t.content.querySelector('.h2-d'))}
   }
+  for(const [e,a] of near.map(([e,a])=>[e,a,e.getBoundingClientRect()]).filter(([,a,b])=>(Math.abs(a.top-b.top)>1||b.height-a.height>1)&&(a.top<H||b.top<H)).map(([e,a,b])=>[e,{y:a.top-b.top,grow:b.height-a.height}])){
+   const to=a.y?{transform:'none'}:{},from=a.y?{transform:'translate3d(0,'+a.y+'px,0)'}:{}
+   if(a.grow>1){from.clipPath='inset(0 0 '+a.grow+'px 0 round 18px)';to.clipPath='inset(0 0 0 0 round 18px)'}
+   play33(e,[from,to],250)}
 }
 function vHist(){
   const names=[...new Set(S.sessions.map(s=>s.name))].sort((a,b)=>S.sessions.filter(x=>x.name===b).length-S.sessions.filter(x=>x.name===a).length);if(histF&&!names.includes(histF))histF='';
@@ -13530,7 +13545,7 @@ html:root[data-skin] body #app#app .mk77.pri119{background:linear-gradient(170de
 #sheet .ft119{display:flex;justify-content:space-between;margin-top:8px}#sheet .ft119[hidden],#sheet .fx119[hidden]{display:none}#sheet .ft119 button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 8px;border:0;background:none;font-size:13.5px;font-weight:560;opacity:.86}#sheet .ft119 button:disabled{opacity:.35}
 #sheet .fx119{display:flex;gap:8px;margin-top:12px}#sheet .fx119 input{flex:1;min-width:0;margin:0}#sheet .fx119 .btn{flex:none;padding-inline:18px;text-align:center}
 #sheet .ft117{display:flex;gap:8px}#sheet .ft117 .btn{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:7px;min-height:54px;padding-inline:12px;text-align:center;white-space:nowrap}
-html[data-skin=core] #sheet .sw119 .switch input:where(:not(:checked))+span{background:#0d0d0e!important}
+html[data-skin=core] #sheet .sw119 .switch>span{background:#0d0d0e!important}html[data-skin=core] #sheet .sw119 .switch input:where([type=checkbox]):checked+span{background:#f2f2f2!important}
 #sheet .sw119{display:flex;align-items:center;gap:14px;min-height:64px;padding:12px 16px;margin:14px 0;border-radius:22px;background:var(--in);border:1px solid var(--il);cursor:pointer}#sheet .sw119>span:first-child{flex:1;min-width:0}#sheet .sw119 b{display:block;font-size:15.5px;font-weight:620;letter-spacing:-.3px}#sheet .sw119 small{display:block;margin-top:3px;font-size:13px;line-height:1.35;opacity:.84}
 #modal #sheet .opt>svg{flex:none;opacity:.82}
 #sheet .lk119{display:inline-flex;align-items:center;gap:7px;min-height:44px;margin:2px 0 -8px;padding:0 10px 0 2px;font-size:13px;font-weight:560}#sheet .lk119.on{color:var(--violet);font-weight:620}
