@@ -717,7 +717,7 @@ nav.bar a.on svg{transform:translateY(-1px)}
 nav.bar a.on:after{content:"";width:4px;height:4px;border-radius:50%;background:var(--royal);margin-top:-1px}
 nav.bar .nav-plus{width:52px;height:52px;border-radius:18px;background:var(--grad);color:#fff;margin:-18px auto 0;box-shadow:var(--sh-float);display:grid;place-items:center}
 nav.bar .nav-plus svg{width:24px;height:24px;stroke:#fff;stroke-width:2.4;fill:none;stroke-linecap:round}
-body:has(#workout.open) nav.bar,body.resting nav.bar{transform:translateY(120%)}
+body:has(#workout.open) nav.bar{transform:translateY(120%)}
 /* ---------- page transitions ---------- */
 .app.pg-in>*{animation:pgIn .42s var(--ease) both}
 .app.pg-in>*:nth-child(2){animation-delay:.03s}.app.pg-in>*:nth-child(3){animation-delay:.06s}.app.pg-in>*:nth-child(4){animation-delay:.09s}.app.pg-in>*:nth-child(5){animation-delay:.12s}.app.pg-in>*:nth-child(6){animation-delay:.15s}.app.pg-in>*:nth-child(n+7){animation-delay:.18s}
@@ -8805,11 +8805,11 @@ function startWorkout(name,exs,routineId){
   S.active={id:uid(),start:Date.now(),name,routineId:routineId||null,exercises:exs,cur:0};Store.saveActive();openWorkout(true);
 }
 let recCache={};
-function openWorkout(fresh=false){dismiss34?.();clearTimeout(closeWorkout.exit33);recCache={};keepAwake(true);$('#workout').classList.remove('returning');$('#workout').classList.add('open');document.body.style.overflow='hidden';drawWorkout();resumeRest();launch33(fresh===true)}
-function resumeRest(){const R=S.active&&S.active.rest;if(!R||rest.iv)return;if(Number.isFinite(R.end)){rest.alert55=R.end<Date.now();rest.paused=R.paused||0;clockButton();rest.total=R.total;rest.end=R.end;$('#rest').classList.add('open');document.body.classList.add('resting');tickRest();rest.iv=setInterval(tickRest,250);if(!rest.paused)armNotif()}else{delete S.active.rest}}
+function openWorkout(fresh=false){dismiss34?.();clearTimeout(closeWorkout.exit33);recCache={};keepAwake(true);$('#workout').classList.remove('returning');$('#workout').classList.add('open');mini123();document.body.style.overflow='hidden';drawWorkout();resumeRest();launch33(fresh===true)}
+function resumeRest(){const R=S.active&&S.active.rest;if(!R||rest.iv)return;if(Number.isFinite(R.end)){rest.alert55=R.end<Date.now();rest.paused=R.paused||0;clockButton();rest.total=R.total;rest.end=R.end;$('#rest').classList.add('open');document.body.classList.add('resting');tickRest();rest.iv=setInterval(tickRest,250);mini123();if(!rest.paused)armNotif()}else{delete S.active.rest}}
 /* Séance qui se referme (0,2 s) : touchers ignorés ici plutôt que par pointer-events, dont l'héritage recalculait les 170 éléments de la séance. */
 for(const t of ['pointerdown','touchstart','mousedown','click'])$('#workout').addEventListener(t,e=>{const c=e.currentTarget.classList;if(c.contains('returning')&&!c.contains('open')){e.stopPropagation();if(t==='click')e.preventDefault()}},{capture:true,passive:t==='touchstart'})
-function closeWorkout(){const y33=window.scrollY/* lu avant tout changement, comme dans render */;document.getElementById("music64").hidden=true;dismiss34?.();clearTimeout(autoNext32);reo=null;keepAwake(false);const panel=$('#workout');movement33.get(panel)?.cancel();clearTimeout(closeWorkout.exit33);if(panel.classList.contains('open')&&!reduced()){panel.classList.add('returning');closeWorkout.exit33=setTimeout(()=>panel.classList.remove('returning'),178)}panel.classList.remove('open');document.body.style.overflow='';if(!S.active)stopRest();render.y33=y33;try{render()}finally{render.y33=null}}
+function closeWorkout(){const y33=window.scrollY/* lu avant tout changement, comme dans render */;document.getElementById("music64").hidden=true;dismiss34?.();clearTimeout(autoNext32);reo=null;keepAwake(false);const panel=$('#workout');movement33.get(panel)?.cancel();clearTimeout(closeWorkout.exit33);if(panel.classList.contains('open')&&!reduced()){panel.classList.add('returning');closeWorkout.exit33=setTimeout(()=>panel.classList.remove('returning'),178)}panel.classList.remove('open');document.body.style.overflow='';if(!S.active)stopRest();mini123();render.y33=y33;try{render()}finally{render.y33=null}}
 function recOf(e){const k=e.uid+':'+e.min+':'+e.max;if(!recCache[k])recCache[k]=recommend(e.exId,e.min,e.max);return recCache[k]}
 function slidesOf(A){const out=[];for(const e of A.exercises){const last=out[out.length-1];if(e.group&&last&&last[0].group===e.group)last.push(e);else out.push([e])}return out}
 const workOf=e=>e.sets.filter(s=>!s.warm);
@@ -9465,7 +9465,7 @@ function swPost(msg){try{navigator.serviceWorker&&navigator.serviceWorker.contro
 function nextSetLabel(){const A=S.active;if(!A)return '';for(const e of [activeTarget()?.e,...A.exercises].filter(Boolean)){const i=e.sets.findIndex(x=>!x.done&&!x.warm);if(i>=0){const n=e.sets.slice(0,i+1).filter(x=>!x.warm).length;const q=e.sets[i],t=target95(e,i),r={w:q.kg??t.kg,reps:q.timed?(q.t??t.t)+' s':q.reps??t.reps};return `${dn(getEx(e.exId).n)} — ${eng29?'set':'série'} ${n}${r.w!=null?` · ${w97(r.w)} × ${r.reps}`:''}`}}return eng29?'Last set logged. Remember to finish the workout.':'Dernière série faite — pense à terminer la séance'}
 let wakeLock=null;
 async function keepAwake(on){try{if(on&&S.settings.wake&&'wakeLock' in navigator&&!wakeLock&&document.visibilityState==='visible'){wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null})}else if(!on&&wakeLock){await wakeLock.release();wakeLock=null}}catch(e){wakeLock=null}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(S.active&&$('#workout').classList.contains('open'))keepAwake(true);if(rest.iv){tickRest();if(rest.iv&&S.active&&!rest.alert55)restBig(true)}}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(S.active&&$('#workout').classList.contains('open'))keepAwake(true);if(rest.iv){tickRest();if(rest.iv&&S.active&&!rest.alert55&&$('#workout').classList.contains('open'))restBig(true)}}});
 
 const support44='repush-support@gmail.com'
 const oldKey44=PROF==='main'?'palier.apikey':'palier.apikey.'+PROF
@@ -9529,7 +9529,10 @@ function feedback44(){
 /* rest timer */
 let rest={end:0,total:0,iv:null},actx=null;
 function startRest(sec){rest.alert55=false;rest.paused=0;clockButton();if(!sec){stopRest();return}try{if(!actx&&S.settings.sound)actx=new (window.AudioContext||window.webkitAudioContext)();actx&&actx.resume&&actx.resume()}catch(e){}
-  rest.total=sec;rest.end=Date.now()+sec*1000;if(S.active){S.active.rest={end:rest.end,total:sec};Store.saveActive()}$('#rest').classList.add('open');document.body.classList.add('resting');tickRest();clearInterval(rest.iv);rest.iv=setInterval(tickRest,250);armNotif()}
+  rest.total=sec;rest.end=Date.now()+sec*1000;if(S.active){S.active.rest={end:rest.end,total:sec};Store.saveActive()}$('#rest').classList.add('open');document.body.classList.add('resting');tickRest();clearInterval(rest.iv);rest.iv=setInterval(tickRest,250);mini123();armNotif()}
+/* Chrono hors de la séance : une pastille au-dessus de la barre du bas, qui reste visible et utilisable. */
+function mini123(){const r=$('#rest'),b=document.body.classList,on=!!rest.iv&&!$('#workout').classList.contains('open');if(on===b.contains('mini123'))return;b.toggle('mini123',on)
+ if(r.classList.contains('open')&&!r.classList.contains('big')&&!reduced())play33(r,[{opacity:.1,transform:on?'translate3d(0,26px,0) scale(.9)':'translate3d(0,40px,0)'},{opacity:1,transform:'none'}],280)}
 function restBig(on){window.rpResize?.(on);const r=$('#rest');if(!r)return;r.classList.toggle('big',!!on);rest.arc86=null;if(on&&rest.total)$('#restT').parentNode.style.setProperty('--rem111',Math.max(0,Math.min(1,(rest.paused||rest.end-Date.now())/1000/rest.total)));if(on){const ni=typeof nextSetInfo==='function'&&nextSetInfo();const nx=$('#restNx');if(nx)nx.innerHTML=ni?`${thumbOf(getEx(ni.e.exId),'nx36')}<div><span class="label36">${eng29?'Up next':'À suivre'} · ${ni.drop?'Drop':(eng29?'Set ':'Série ')+ni.n}</span>${esc(dn(getEx(ni.e.exId).n))}${ni.kg!=null?`<br><b>${w97(ni.kg)} × ${ni.reps}</b>`:''}</div>`:''}}
 function restFlash(){document.querySelector('#restFlash b').textContent=l40('C’est reparti','Rest complete');const f=$('#restFlash');if(!f)return;const ni=nextSetInfo();$('#rfTxt').textContent=ni?`${dn(getEx(ni.e.exId).n)} · ${ni.drop?'drop':l40('série ','set ')+ni.n}${ni.kg!=null?' · '+kgf97(ni.kg)+' × '+ni.reps:''}`:'';f.classList.remove('on');void f.offsetWidth;f.classList.add('on');clearTimeout(restFlash.t);restFlash.t=setTimeout(()=>f.classList.remove('on'),950);f.onclick=()=>f.classList.remove('on')}
 function armNotif(){rest.token43=uid();try{window.IronNative&&IronNative.restStart(rest.end,nextSetLabel())}catch(e){}if(!window.IronNative&&rest.end>Date.now()&&NOTIF_OK&&S.settings.notif&&Notification.permission==='granted'){swPost({type:'rest-start',token:rest.token43,en:eng29,end:rest.end,body:nextSetLabel()});if(document.hidden)setTimeout(showTimer43,200)}}
@@ -9539,7 +9542,7 @@ try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',
   rest.token43=null;
   hideGo();if(d.action==='done'){if(!$('#workout').classList.contains('open'))openWorkout();setTimeout(()=>{if(validateTarget())toast('✓ Série validée depuis la notification',2500,'ok')},300)}
   else if(d.action==='add30'){startRest(30)}})}catch(e){}
-function stopRest(){rest.token43=null;rest.paused=0;clockButton();swPost({type:'rest-cancel'});try{window.IronNative&&IronNative.restCancel()}catch(e){}restBig(false);if(S.active&&S.active.rest){delete S.active.rest;Store.saveActive()}clearInterval(rest.iv);rest.iv=null;$('#rest').classList.remove('open');document.body.classList.remove('resting')}
+function stopRest(){rest.token43=null;rest.paused=0;clockButton();swPost({type:'rest-cancel'});try{window.IronNative&&IronNative.restCancel()}catch(e){}restBig(false);if(S.active&&S.active.rest){delete S.active.rest;Store.saveActive()}clearInterval(rest.iv);rest.iv=null;$('#rest').classList.remove('open');document.body.classList.remove('resting');mini123()}
 function tickRest(){const left=(rest.paused||rest.end-Date.now())/1000;
   const over=left<=0
   $('#rest').classList.toggle('over55',over)
@@ -9562,7 +9565,7 @@ function showGo(){const g=$('#go');if(!g)return;const ni=nextSetInfo();
 function hideGo(){const g=$('#go');if(g)g.classList.remove('open');clearTimeout(goT)}
 function beep(){try{navigator.vibrate&&navigator.vibrate([700,150,700,150,700])}catch(e){}
   if(!S.settings.sound||!actx)return;try{[0,0.22,0.44,0.9,1.12,1.34].forEach(d=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);const t=actx.currentTime+d;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.18);o.start(t);o.stop(t+.2)})}catch(e){}}
-$('#rest').addEventListener('click',e=>{if(e.target.closest('#restRing,#restT')){restBig(!$('#rest').classList.contains('big'));return}const b=e.target.closest('[data-rest]');if(!b)return;const v=b.dataset.rest;
+$('#rest').addEventListener('click',e=>{if(e.target.closest('#restRing,#restT')){restBig(!$('#rest').classList.contains('big'));return}const b=e.target.closest('[data-rest]');if(!b){if(document.body.classList.contains('mini123')&&!$('#rest').classList.contains('big'))restBig(true);return}const v=b.dataset.rest;
   if(v==='small'||v==='expand'){restBig(v==='expand');return}
   if(v==='pause')return pauseClock();
   if(rest.paused&&v!=='skip'){rest.paused+=Number(v)*1000;if(!rest.paused)rest.paused=-1;rest.total=Math.max(rest.total,rest.paused/1000);if(S.active){S.active.rest={end:rest.end,total:rest.total,paused:rest.paused};Store.saveActive()}tickRest();return}
@@ -13663,6 +13666,19 @@ html[data-skin=gympt] .ob62.gpro{--o:#7a4fd0;--o2:#ddd0f7;--o3:#f1ebfd}html[data
 @keyframes rest119{from{transform:translate3d(0,120%,0);opacity:.2}}
 @keyframes sweep119{to{transform:translateX(-100%)}}
 </style>
+<style id="css123">
+/* Chrono hors de la séance : pastille centrée, juste au-dessus de la barre du bas. */
+html:root[data-skin] body.mini123 #rest#rest:not(.big){left:0!important;right:0!important;bottom:calc(95px + var(--sb,0px))!important;width:max-content;margin-inline:auto;padding:6px!important;border-radius:30px!important;cursor:pointer}
+html:root[data-skin] body.mini123 #rest#rest:not(.big) .in{gap:9px!important}
+body.mini123 #rest#rest:not(.big) :is(.faint,#clockText,.expandClock,#restNx,#pauseClock,.grow,[data-rest="15"],[data-rest="-15"]){display:none!important}
+html:root[data-skin] body.mini123 #rest#rest:not(.big) .mq-ring{display:grid!important;width:36px!important;height:36px!important}body.mini123 #rest#rest:not(.big) .mq-ring:before{inset:3px!important}body.mini123 #rest#rest:not(.big) .mq-ring svg{width:16px;height:16px}
+html:root[data-skin] body.mini123 #rest#rest:not(.big) #restT{font-size:19px!important;line-height:36px!important;min-width:54px;white-space:nowrap}
+html:root[data-skin] body.mini123 #rest#rest:not(.big) .rest-btns .btn{min-height:36px!important;height:36px;padding:0 14px!important;border-radius:18px!important;font-size:13px!important}
+html:root[data-skin] body.mini123 .toast{bottom:calc(156px + var(--sb,0px))}
+/* la page peut monter un peu plus haut, pour que rien ne reste caché sous la pastille */
+html:root[data-skin] body.mini123 #app#app:not([data-fitting]){padding-bottom:calc(186px + var(--sb,0px))!important}html:root[data-skin] body.mini123 #app#app[data-fit]:not([data-fitting]){padding-bottom:calc(var(--pb) + 58px)!important}
+html.desk100 body.mini123 #rest#rest:not(.big){bottom:22px!important}
+</style>
 <style id="css119b">
 /* Page resserrée pour tenir à l'écran (fit119) */
 #app[data-fitting] *{transition:none!important}
@@ -13763,7 +13779,7 @@ html[data-skin=core] #sheet .sw119 .switch>span{background:#0d0d0e!important}htm
   requestAnimationFrame(look)
  },true)
 })();
-/* Page courte qui dépasse de peu : les espaces se resserrent (--f de 0 à 1), puis la page réduit de 7 % au plus, pour tenir sans défiler.
+/* Page courte qui dépasse de peu : les espaces se resserrent (--f de 0 à 1), puis la page réduit de 8 % au plus, pour tenir sans défiler.
    Rien n'est retiré. Si ça ne suffit pas, la page garde ses espaces normaux. Le résultat est gardé par écran et par taille : une seule mesure. */
 /* innerWidth et innerHeight obligent le navigateur à tout mettre en page : lus une fois, puis au changement de taille. */
 const plans119=new Map();let early119='',iw119=innerWidth,ih119=innerHeight
@@ -13778,8 +13794,9 @@ function fit119(early){
  let p=plans119.get(key)
  if(p===undefined){
   if(/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||''))return
-  const bar=document.querySelector(coach?'#dock51':'#nav .in')?.getBoundingClientRect();if(!bar?.height||bar.top<ih119/2)return use(null)
-  const k=app.currentCSSZoom||parseFloat(getComputedStyle(document.documentElement).zoom)||1,L=bar.top-8,pb=Math.ceil((ih119-L)/k)
+  /* offsetTop : place de la barre même quand elle est glissée hors de l'écran (séance ouverte). */
+  const bar=document.querySelector(coach?'#dock51':'#nav'),k=app.currentCSSZoom||parseFloat(getComputedStyle(document.documentElement).zoom)||1,at=(bar?.offsetTop||0)*k;if(!bar?.offsetHeight||at<ih119/2)return use(null)
+  const L=at-(coach?8:3),pb=Math.ceil((ih119-L)/k)
   const over=q=>{use({...q,pb});const d=document.documentElement.scrollHeight-ih119,e=host.getBoundingClientRect().bottom+scrollY-L;return d>0?Math.max(d,e):e}
   p=null
   /* trop long de toute façon : une seule lecture */
@@ -13790,7 +13807,7 @@ function fit119(early){
    else if(a<(L-top)*.34){
     const b=over({f:1,z:1})
     if(b<=0){for(let f=Math.min(1,a/(a-b)+.02);;f=Math.min(1,f+.12)){if(over({f,z:1})<=0||f===1){p={f,z:1,pb};break}}}
-    else for(let z=(L-top)/(L-top+b)-.003,i=0;z>=.93&&i<4;z-=.006,i++)if(over({f:1,z})<=0){p={f:1,z,pb};break}
+    else for(let z=(L-top)/(L-top+b)-.003,i=0;z>=.92&&i<4;z-=.006,i++)if(over({f:1,z})<=0){p={f:1,z,pb};break}
    }
    delete app.dataset.fitting
   }
