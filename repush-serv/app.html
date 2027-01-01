@@ -7354,7 +7354,7 @@ function mcPage49(){
  }
  const rows=data50?.rows||[],a=pro?rows.find(x=>x.id===id50):rows[0],p=page50
  if(a)id50=a.id
- const go=(s,label,icon='chevron-right',id='',cl='action49')=>`<button class="${cl}" onclick="goto50('${s}'${id?`,'${id}'`:''})">${I(icon,20)}${label}</button>`
+ const go=(s,label,icon='chevron-right',id='',cl='action49')=>`<button class="${cl}" onclick="goto50('${s}'${id?`,'${id}'`:s==='people'?',null':''})">${I(icon,20)}${label}</button>`
  const box=s=>`<section class="glass49">${s}</section>`
  const form=(op,fields,title)=>box(`<form oninput="this.dataset.dirty=1" onsubmit="submit50(event,'${op}')">${fields}<button class="action49">${title}</button></form>`)
  const input=(key,label,type='text')=>`<label>${label}<input required maxlength="70" type="${type}" name="${key}"></label>`
@@ -9056,7 +9056,7 @@ function setTypeSheet(ent,si){
   openModal(`<h3>${s.warm?'Échauffement':s.drop?'Dropset':'Série '+ent.sets.slice(0,si+1).filter(x=>!x.warm&&!x.drop).length}</h3>
     ${[['normal','var(--tx2)',t43('Série normale','Normal set'),'',!s.warm&&!s.drop&&!s.fail&&!s.rp&&!s.timed],['warm','var(--warn)',t43('Échauffement','Warm-up'),t43('Ne compte pas','Not counted'),s.warm],['fail','var(--bad)',t43('À l’échec','To failure'),t43('Compte comme une série normale','Counts as a normal set'),s.fail],['rp','#4d8cff',t43('Repos-pause','Rest-pause'),t43('Total des répétitions, courtes pauses comprises','Total reps, short pauses included'),s.rp],['timed','#2fbf71',t43('Au temps','Timed'),t43('En secondes','In seconds'),s.timed]].map(([k,c,l,d,on])=>`<button class="opt opt96" data-t="${k}"><i style="background:${c}"></i><span>${l}${d?`<small>${d}</small>`:''}</span>${on?ic('check',16,'inl'):''}</button>`).join('')}
     ${!s.warm?`<button class="opt" data-t="adddrop">${ic('plus',19)}Ajouter un dropset sous cette série</button>`:''}
-    <button class="opt" data-t="drop">${ic('arrow-down',19)}Transformer en dropset${s.drop?' '+ic('check',16,'inl'):''}</button>
+    <button class="opt" data-t="drop">${ic('arrow-down',19)}${t43('Transformer en dropset','Turn into a drop set')}${s.drop?' '+ic('check',16,'inl'):''}</button>
     ${s.done?'<button class="opt" data-t="undo">'+ic('repeat',19)+'Dé-valider la série</button>':''}
     <button class="opt" data-t="del" style="color:var(--bad)">${ic('trash',19)}Supprimer la série</button>`,
   sh=>{sh.onclick=ev=>{const b=ev.target.closest('[data-t]');if(!b)return;const t=b.dataset.t;
@@ -9149,8 +9149,8 @@ function exMenu(ent){
     ${window.myobj62?`<button class="opt" id="emGoal">${ic('goal',19)}${(S.settings.myObj62||{})[ent.exId]?t43('Modifier mon objectif','Edit my goal'):t43('Fixer mon objectif','Set my goal')}</button>`:''}
     <button class="opt" id="emWarm">${ic('flame',19)}Séries d’échauffement</button>
     <button class="opt" id="emPlates">${ic('plates',19)}Calculateur de disques</button>
-    <button class="opt" id="emNote">${ic('note',19)}${(S.notes||{})[ent.exId]?'Modifier la note':'Ajouter une note'}</button>
-    ${inGroup?'<button class="opt" id="emUnlink">'+ic('close',19)+'Séparer du biset</button>':nx?`<button class="opt" id="emLink">${ic('repeat',19)}Biset avec « ${esc(shortName(getEx(nx.exId).n))} »</button>`:''}
+    <button class="opt" id="emNote">${ic('note',19)}${(S.notes||{})[ent.exId]?t43('Modifier la note','Edit the note'):t43('Ajouter une note','Add a note')}</button>
+    ${inGroup?'<button class="opt" id="emUnlink">'+ic('close',19)+'Séparer du biset</button>':nx?`<button class="opt" id="emLink">${ic('repeat',19)}${t43('Biset avec','Superset with')} « ${esc(shortName(eng29?dn(getEx(nx.exId).n):getEx(nx.exId).n))} »</button>`:''}
     ${!inGroup&&!exDone(ent)&&getEx(ent.exId).k!=='cardio'?`<button class="opt" id="combo43">${ic('repeat',19)}${t43('Biset avec un autre exercice','Superset with another exercise')}</button>`:''}
     <div class="duo110"><button class="opt" id="emUp" ${i===0?'disabled style="opacity:.4"':''}>${ic('arrow-up',17)}Monter</button><button class="opt" id="emDn" ${i===A.exercises.length-1?'disabled style="opacity:.4"':''}>${ic('arrow-down',17)}Descendre</button></div>
     <button class="opt" id="emDel" style="color:var(--bad)">${ic('trash',19)}Retirer l’exercice</button></div>`,
@@ -13557,7 +13557,7 @@ html:root[data-skin] body #app#app .mk77.pri119{background:linear-gradient(170de
 #sheet .ad119{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#sheet .ad119 button{min-height:54px;padding:0 4px;border-radius:20px;border:1px solid var(--il);background:var(--in);display:flex;align-items:center;justify-content:center;gap:5px;font-size:14.5px;font-weight:620;letter-spacing:-.3px;white-space:nowrap;transition:transform .16s}#sheet .ad119 button:active{transform:scale(.95)}
 #sheet .ft119{display:flex;justify-content:space-between;margin-top:8px}#sheet .ft119[hidden],#sheet .fx119[hidden]{display:none}#sheet .ft119 button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 8px;border:0;background:none;font-size:13.5px;font-weight:560;opacity:.86}#sheet .ft119 button:disabled{opacity:.35}
 #sheet .fx119{display:flex;gap:8px;margin-top:12px}#sheet .fx119 input{flex:1;min-width:0;margin:0}#sheet .fx119 .btn{flex:none;padding-inline:18px;text-align:center}
-#sheet .ft117{display:flex;gap:8px}#sheet .ft117 .btn{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:7px;min-height:54px;padding-inline:12px;text-align:center;white-space:nowrap}
+#sheet .ft117.foot110{display:flex;gap:8px;bottom:-24px;padding-top:14px}@media(max-width:350px){#sheet .ft117 .btn{font-size:13px;padding-inline:8px}#modal #sheet .mn119>.opt{font-size:12.5px;padding-inline:10px;gap:8px}}#sheet .ft117 .btn{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:7px;min-height:54px;padding-inline:12px;text-align:center;white-space:nowrap}
 html[data-skin=core] #sheet .sw119 .switch>span{background:#0d0d0e!important}html[data-skin=core] #sheet .sw119 .switch input:where([type=checkbox]):checked+span{background:#f2f2f2!important}
 #sheet .sw119{display:flex;align-items:center;gap:14px;min-height:64px;padding:12px 16px;margin:14px 0;border-radius:22px;background:var(--in);border:1px solid var(--il);cursor:pointer}#sheet .sw119>span:first-child{flex:1;min-width:0}#sheet .sw119 b{display:block;font-size:15.5px;font-weight:620;letter-spacing:-.3px}#sheet .sw119 small{display:block;margin-top:3px;font-size:13px;line-height:1.35;opacity:.84}
 #modal #sheet .opt>svg{flex:none;opacity:.82}
