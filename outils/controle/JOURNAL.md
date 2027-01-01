@@ -4,7 +4,8 @@ Branche `agent-controle`. Rien ici n'est en ligne tant que Francois n'a pas donn
 
 ## État
 - Passages automatiques terminés le 25/12. Revue complète du 01/01 à la demande de Francois (fonctions, ergonomie, fluidité, mouvement), sur `main` 3859411 (V118, Android 1.0.35).
-- Dernière version de `main` contrôlée : 3859411 (V118). Les corrections du 28/12 y sont (arrivées en V110) : la liste ci-dessous repart de zéro.
+- V119 à V122 publiées pendant la revue : réunies à la branche le 01/01 (39dcd64), quatre conflits réglés en gardant les deux côtés ; la saisie en trois touches sert aussi aux nouveaux objectifs à compter (protéines, fruits, cardio, étirements, objectifs personnels).
+- Dernière version de `main` contrôlée : 39dcd64 (V122), revue faite sur 3859411 (V118). Les corrections du 28/12 y sont (arrivées en V110) : la liste ci-dessous repart de zéro.
 - 01/01, `gestes.py` V118 → branche, 3 passages, sombre / clair, ms jusqu'à l'image : aucun geste ralenti au-delà du bruit, sauf l'écran Progression (62 → 85 / 57 → 96) parce qu'il n'est plus vide : il s'ouvre sur 28 jours avec ses graphiques au lieu de 7 jours à zéro.
 - 01/01, images pendant les animations (processeur ralenti 4×) : changement d'étape d'un volet 20-26 images avant et après, pas d'image de plus perdue.
 - Bilan V89 → 25/12 : démarrer 309 → 119 / 336 → 144 · historique 160 → 96 / 188 → 110 · déplier une séance 141 → 48 / 144 → 42 · réduire 163 → 72 / 150 → 76 · + 250 ml 89 → 65 / 104 → 46 · cocher 114 → 77 / 91 → 86 · menu 107 → 87 / 94 → 83. Ouverture inchangée (2,65 s).
