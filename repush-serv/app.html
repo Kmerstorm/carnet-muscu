@@ -7838,7 +7838,7 @@ function vCorps(){
    <div class="chips" style="padding:0">${BODYF.map(([k,l])=>`<button class="chip ${bodyM===k?'on':''}" data-a="bodyM" data-id="${k}">${l}</button>`).join('')}</div>`;
   const bu=f[2]==='kg'?U97():f[2],bv=v=>f[2]==='kg'?kgf97(v):fmt(v)
   vCorps.pts=pts;if(!pts.length)return h+`<div class="empty" style="margin-top:14px">Aucune mesure.<br><button class="btn sm pri" data-a="addBody" style="margin-top:12px">Ajouter</button></div>`;
-  h+=`<div class="card" style="margin-top:12px;display:flex;align-items:baseline;gap:10px"><b class="num" style="font-size:38px">${bv(last.y)}</b><span class="faint">${bu}</span><div class="grow"></div><span class="num" style="color:${d<=0?'var(--ok)':'var(--warn)'};font-size:16px">${d>0?'+':''}${bv(d)} ${bu}</span></div>
+  h+=`<div class="card" style="margin-top:12px;display:flex;align-items:baseline;gap:10px"><b class="num" style="font-size:38px">${bv(last.y)}</b><span class="faint">${bu}</span><div class="grow"></div><span class="num" style="color:var(--tx);font-size:16px">${d>0?'+':''}${bv(d)} ${bu}</span></div>
    <div class="card" style="margin-top:8px;padding:14px 8px 6px"><div class="chart-wrap" id="bodyChart" data-u="${f[2]}"></div>${more96()}</div>
    <div class="card" style="margin-top:8px;padding:4px 16px">${[...B].reverse().slice(0,20).map(x=>`<div class="ir" style="align-items:center"><span style="font-weight:500">${fshort(x.t)}</span><b>${BODYF.filter(q=>x[q[0]]!=null).map(q=>q[2]==='kg'?w97(x[q[0]]):fmt(x[q[0]])+' '+q[2]).join(' · ')}</b><button class="icon-btn" data-a="delBody" data-id="${x.t}" aria-label="Supprimer" style="color:var(--tx3);width:30px;height:30px">${ic('close',18)}</button></div>`).join('')}</div>`;
   vCorps.pts=long96()?pts:pts.filter(x=>x.t>=Date.now()-FREE96);return h;
@@ -12422,7 +12422,9 @@ window.cycleEnd97=async id=>{const c=cycles97().find(x=>x.id===id);if(!c||!await
 window.cycleDel97=async id=>{if(!await ask(t('Supprimer ce cycle ? Tes séances ne changent pas.','Delete this cycle? Your workouts are untouched.'),t('Supprimer','Delete'),true))return;S.settings.cycles97=cycles97().filter(x=>x.id!==id);Store.saveMeta();setTimeout(soft91,50)}
 window.cycleOld97=id=>{const c=cycles97().find(x=>x.id===id);if(!c)return;openModal(`<div class="sh62"><h2>${esc(c.name)}</h2><p class="faint">${span(c.start,endC(c)-1)}</p><div class="card" style="padding:8px 14px"><div class="cyc97 hd97"><span>${t('Semaine','Week')}</span><span>${t('Séances','Workouts')}</span><span>${t('Séries','Sets')}</span></div>${rowsC(c).map(r=>`<div class="cyc97"><span><b>S${r.i+1}</b><small>${dm(r.a)}</small></span><span>${r.ses} / ${r.ps}</span><span>${r.sets} / ${r.pt}</span></div>`).join('')}</div><button class="more40" id="cyDel97">${t('Supprimer ce cycle','Delete this cycle')}</button></div>`,sh=>{sh.querySelector('#cyDel97').onclick=()=>{closeModal();setTimeout(()=>cycleDel97(id),350)}})}
 /* ---------- croisements : des faits côte à côte, aucune interprétation ---------- */
-let cm='sleep',cp='vol',cw=12,ck=-1
+let cm='sleep',cp='vol',cw=12,ck=-1,autoC=true
+/* Au premier affichage : la première mesure qui contient des données. */
+const firstC=()=>{const any=k=>{for(let d=0;d<84;d++)if(log75(addD(day0(),-d)+432e5)[k]>0)return true;return false},from=addD(day0(),-84);return any('sleep')?'sleep':S.body.some(x=>x.w>0&&x.t>=from)?'w':any('kcal')?'kcal':'sleep'}
 const mean=l=>l.length?l.reduce((a,b)=>a+b,0)/l.length:null
 function cross97(){
  const o=[];for(let i=cw-1;i>=0;i--){const a=addD(week0(),-7*i),b=addD(a,7),v=[]
@@ -12442,6 +12444,7 @@ function plot97(o,k,f,line){
 const bar97=(x,y,w,h)=>{const r=Math.min(4,w/2,h);return `M${x.toFixed(1)},${(y+h).toFixed(1)}V${(y+r).toFixed(1)}q0,-${r} ${r},-${r}H${(x+w-r).toFixed(1)}q${r},0 ${r},${r}V${(y+h).toFixed(1)}Z`}
 function vCross(){
  if(lock())return locked97(t('Sommeil, poids, calories','Sleep, weight, calories'))
+ if(autoC){cm=firstC();autoC=false}
  const o=cross97(),seg=(l,cur,fn)=>`<div class="seg97" style="--n:${l.length}">${l.map(([k,n])=>`<button type="button" aria-pressed="${cur===k}" onclick="${fn}('${k}')">${n}</button>`).join('')}</div>`
  if(ck>=o.length)ck=-1;const x=o[ck<0?o.length-1:ck],[mn,mf]=CM[cm],[pn,pf]=CP97[cp],any=o.some(q=>q.m!=null)
  return head97(t('Sommeil, poids, calories','Sleep, weight, calories'))+seg(Object.entries(CM).map(([k,v])=>[k,v[0]]),cm,'cm97')+seg(Object.entries(CP97).map(([k,v])=>[k,v[0]]),cp,'cp97')+seg([[8,t('8 sem.','8 wk')],[12,t('12 sem.','12 wk')],[26,t('26 sem.','26 wk')]],cw,'cw97')
@@ -13549,6 +13552,31 @@ html:root[data-skin] body #sheet .op117.main{background:var(--ac)!important;colo
 @keyframes sweep119{to{transform:translateX(-100%)}}
 </style>
 <style id="css119b">
+/* Page resserrée pour tenir à l'écran (fit119) */
+#app[data-fitting] *{transition:none!important}
+html:root[data-skin] body #app#app[data-fit]{padding-bottom:var(--pb)!important}
+#app#app[data-fit] .mc49{padding-bottom:0!important}
+html:not([data-coach58]) #app[data-fit=z] .page33,html[data-coach58] #app[data-fit=z] .mc49>:not(#dock51){zoom:var(--z)}
+html body #app#app[data-fit] :is(.page33>:last-child,.mc49>:nth-last-child(2):has(+#dock51)){margin-bottom:0!important}
+#app#app[data-fit] .ph{margin-bottom:calc(20px - 11px*var(--f))!important}
+#app#app[data-fit] .mq-tabs{margin-bottom:calc(20px - 9px*var(--f))!important}
+#app#app[data-fit] :is(.hw-h,.mq-sec){margin-top:calc(16px - 7px*var(--f))!important;margin-bottom:calc(9px - 2px*var(--f))!important}
+#app#app[data-fit] .co115{margin-bottom:calc(12px - 4px*var(--f))}
+html:root[data-skin] body #app#app[data-fit] .next-work{min-height:calc(226px - 62px*var(--f))!important;padding-block:calc(22px - 7px*var(--f))!important;margin-bottom:calc(14px - 5px*var(--f))!important}
+#app#app[data-fit] .next-work h1{zoom:calc(1 - .18*var(--f));margin-block:calc(7px - 3px*var(--f)) calc(10px - 4px*var(--f))}
+#app#app[data-fit] .next-work .start-now{margin-top:calc(16px - 6px*var(--f))}
+#app#app[data-fit] .wk115{margin-bottom:0;padding-block:calc(12px - 3px*var(--f)) calc(16px - 5px*var(--f))!important}#app#app[data-fit] .wk115 .calHead40{padding-bottom:calc(12px - 5px*var(--f))}#app#app[data-fit] .st115{padding-top:calc(14px - 5px*var(--f))}#app#app[data-fit] .seg115{margin-top:calc(14px - 5px*var(--f))}
+html:root[data-skin] body #app#app[data-fit] .hw-list .hw-row{min-height:calc(70px - 13px*var(--f))!important;padding-block:calc(8px - 4px*var(--f))!important}#app#app[data-fit] .hw-list .hw-ic{zoom:calc(1 - .12*var(--f))}
+#app#app[data-fit] .ob115{padding-block:calc(16px - 5px*var(--f)) calc(14px - 4px*var(--f))}#app#app[data-fit] .ob115 .r115{zoom:calc(1 - .12*var(--f));margin-bottom:calc(5px - 3px*var(--f))}
+#app#app[data-fit] .apps90{gap:calc(10px - 3px*var(--f))}#app#app[data-fit] .apps90 .hero90{padding-block:calc(18px - 6px*var(--f))}#app#app[data-fit] .apps90 .hint90{padding-block:calc(10px - 3px*var(--f)) calc(12px - 8px*var(--f))}#app#app[data-fit] .apps90 .grid90{padding-block:calc(14px - 4px*var(--f));gap:calc(8px - 3px*var(--f)) 8px}#app#app[data-fit] .apps90 .grid90>div{padding-block:calc(7px - 3px*var(--f))}
+#app#app[data-fit] .src62{gap:calc(11px - 3px*var(--f)) 11px}#app#app[data-fit] .src62 .tile56{padding-block:calc(14px - 5px*var(--f))}
+#app#app[data-fit] .cv97{display:block;width:calc(100% - 15%*var(--f));margin-inline:auto}#app#app[data-fit] .two97{margin-block:calc(14px - 5px*var(--f)) 0}
+/* My Coach et espace coach */
+html:root[data-skin] body #app#app[data-fit] .cover56{min-height:calc(165px - 52px*var(--f))!important;padding-block:calc(20px - 7px*var(--f))!important;margin-bottom:calc(15px - 6px*var(--f))}#app#app[data-fit] .cover56 h1{margin-top:calc(12px - 6px*var(--f))}
+#app#app[data-fit] .member56 .tiles56{gap:calc(11px - 3px*var(--f)) 11px}#app#app[data-fit] .member56 .tiles56:not(.mini56) .tile56{padding-block:calc(17px - 6px*var(--f))}#app#app[data-fit] .member56 .tiles56:not(.mini56) .tile56>i{margin-bottom:calc(7px - 5px*var(--f))}#app#app[data-fit] .member56 .mini56 .tile56{padding-block:calc(16px - 5px*var(--f))}
+#app#app[data-fit] .member56 h2{margin-block:calc(21px - 9px*var(--f)) calc(12px - 5px*var(--f))}#app#app[data-fit] .member56~.action49{margin-top:calc(12px - 10px*var(--f));padding-block:calc(14px - 4px*var(--f))}
+#app#app[data-fit] .studio53 .glass49{margin-block:calc(12px - 5px*var(--f));padding-block:calc(14px - 4px*var(--f))}#app#app[data-fit] .studio53>:is(h2,section h2){margin-block:calc(23px - 10px*var(--f)) calc(12px - 5px*var(--f))}
+#app#app[data-fit] .studio53 .grid98{gap:calc(10px - 3px*var(--f)) 10px}#app#app[data-fit] .studio53 .grid98>*{padding-block:calc(14px - 5px*var(--f))}#app#app[data-fit] .studio53 textarea[name=msg]{max-height:calc(124px - 44px*var(--f))}#app#app[data-fit] .detail68 h2{margin-block:calc(23px - 12px*var(--f)) calc(10px - 4px*var(--f))}#app#app[data-fit] .detail68 .glass49{margin-block:calc(12px - 6px*var(--f));padding-block:calc(14px - 5px*var(--f))}#app#app[data-fit] .detail68 h1{margin-block:calc(10px - 5px*var(--f))}
 /* Ergonomie (1er janvier) */
 #sheet .mn119{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}#modal #sheet .mn119>.opt{margin:0!important;min-height:58px;padding:9px 12px;gap:10px;font-size:13.5px;line-height:1.25;letter-spacing:-.2px}#sheet .mn119>:is(.duo110,#emDel),#sheet .mn119>.opt:nth-last-of-type(2):nth-child(odd){grid-column:1/-1}#sheet .mn119>.duo110{margin-top:0}#modal #sheet .mn119>#emDel{justify-content:center}
 /* tuile seule sur sa ligne : elle prend toute la largeur */
@@ -13623,6 +13651,32 @@ html[data-skin=core] #sheet .sw119 .switch>span{background:#0d0d0e!important}htm
   requestAnimationFrame(look)
  },true)
 })();
+/* Page courte qui dépasse de peu : les espaces se resserrent (--f de 0 à 1), puis la page réduit de 7 % au plus, pour tenir sans défiler.
+   Rien n'est retiré. Si ça ne suffit pas, la page garde ses espaces normaux. Le résultat est gardé par écran et par taille : une seule mesure. */
+const plans119=new Map()
+function fit119(){
+ const app=$('#app'),host=app&&(app.querySelector('.mc49')||app.querySelector('.page33'));if(!host)return
+ const off=()=>{if(app.dataset.fit)delete app.dataset.fit},coach=!!app.querySelector('#dock51'),typing=/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')
+ if(innerWidth>=700||innerHeight<560||typing&&!app.dataset.fit)return off()
+ const key=[view,coach?page50+'/'+id50:window.page50||'',innerWidth,innerHeight,document.documentElement.dataset.skin,document.documentElement.style.zoom,host.getElementsByTagName('*').length,host.textContent.length>>4].join('|')
+ let p=plans119.get(key)
+ const set=q=>{app.dataset.fit=q.z<1?'z':'1';app.style.setProperty('--f',q.f);app.style.setProperty('--z',q.z);app.style.setProperty('--pb',q.pb+'px')}
+ if(p===undefined){
+  const bar=document.querySelector(coach?'#dock51':'#nav .in')?.getBoundingClientRect();if(!bar?.height||bar.top<innerHeight/2)return off()
+  const k=app.currentCSSZoom||parseFloat(getComputedStyle(document.documentElement).zoom)||1,L=bar.top-8,pb=Math.ceil((innerHeight-L)/k)
+  const over=q=>{set({...q,pb});const d=document.documentElement.scrollHeight-innerHeight,e=host.getBoundingClientRect().bottom+scrollY-L;return d>0?Math.max(d,e):e}
+  app.dataset.fitting='';const top=host.getBoundingClientRect().top+scrollY,a=over({f:0,z:1});p=null
+  if(a<=0)p={f:0,z:1,pb}
+  else if(a<(L-top)*.34){
+   const b=over({f:1,z:1})
+   if(b<=0){for(let f=Math.min(1,a/(a-b)+.02);;f=Math.min(1,f+.12)){if(over({f,z:1})<=0||f===1){p={f,z:1,pb};break}}}
+   else for(let z=(L-top)/(L-top+b)-.003,i=0;z>=.93&&i<4;z-=.006,i++)if(over({f:1,z})<=0){p={f:1,z,pb};break}
+  }
+  delete app.dataset.fitting;if(plans119.size>80)plans119.clear();plans119.set(key,p)
+ }
+ p?set(p):off()
+}
+{let t=0;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(!/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||''))fit119()},160)});document.fonts?.ready.then(()=>{plans119.clear();try{fit119()}catch(e){}})}
 /* Cercles et semaine : ils partent de l'ancienne valeur au lieu de sauter. */
 (()=>{
  const rings=()=>new Map([...document.querySelectorAll('#app .ob115 button,#app .hl-ring')].map((e,i)=>[i+(e.className||''),e.querySelector('circle[stroke-dasharray]')?.getAttribute('stroke-dasharray')||'0 999']))
@@ -13636,7 +13690,7 @@ html[data-skin=core] #sheet .sw119 .switch>span{background:#0d0d0e!important}htm
  }
  let done=null
  const paint=render
- render=function(){const r=paint.apply(this,arguments);if(view==='seance'){const l=document.querySelectorAll('#app .seg115 i.on');if(done!=null&&l.length>done)for(const e of [...l].slice(done)){e.style.transformOrigin='left';e.animate([{transform:'scaleX(0)'},{transform:'none'}],{duration:reduced()?0:550,delay:150,fill:'backwards',easing:'cubic-bezier(.22,.9,.24,1)'}).onfinish=()=>{e.style.transformOrigin='';if(!e.getAttribute('style'))e.removeAttribute('style')}};done=l.length}return r}
+ render=function(){const r=paint.apply(this,arguments);try{fit119()}catch(e){}if(view==='seance'){const l=document.querySelectorAll('#app .seg115 i.on');if(done!=null&&l.length>done)for(const e of [...l].slice(done)){e.style.transformOrigin='left';e.animate([{transform:'scaleX(0)'},{transform:'none'}],{duration:reduced()?0:550,delay:150,fill:'backwards',easing:'cubic-bezier(.22,.9,.24,1)'}).onfinish=()=>{e.style.transformOrigin='';if(!e.getAttribute('style'))e.removeAttribute('style')}};done=l.length}return r}
  for(const k in paint)render[k]=paint[k]
 })();
 </script>

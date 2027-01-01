@@ -3,20 +3,33 @@
 Branche `agent-controle`. Rien ici n'est en ligne tant que Francois n'a pas donné son accord pour fusionner dans `main`.
 
 ## État
-- Passages automatiques terminés le 25/12. Contrôle ergonomie du 28/12 à la demande de Francois, sur V108 (e3a3114) puis revérifié sur V109 (982f65e) ; toutes les corrections du 25/12 soir étaient déjà dans `main`.
-- Dernière version de `main` contrôlée : c525839 (V107, Android 1.0.25). Les corrections du 25/12 12 h y sont arrivées : la liste ci-dessous repart de zéro.
-- 25/12 20 h 38, main → branche (`demarrer.py`, 7 tours, appli rouverte à chaque fois, sombre / clair) : démarrer une séance 190 → 127 / 188 → 115 ms, plus longue tâche 115 → 66 / 109 → 65 ms · historique 92 → 87 / 90 → 79 ms (petit gain, plages qui se recouvrent).
-- Bilan V89 (0ee476f, 22/12) → branche, mêmes scripts, même machine, sombre / clair, ms : démarrer 309 → 119 / 336 → 144 · historique 160 → 96 / 188 → 110 · déplier une séance 141 → 48 / 144 → 42 · réduire 163 → 72 / 150 → 76 · rouvrir 123 → 80 / 137 → 84 · + 250 ml 89 → 65 / 104 → 46 · corps 138 → 79 / 104 → 78 · exercices 123 → 87 / 100 → 71 · cocher 114 → 77 / 91 → 86 · menu 107 → 87 / 94 → 83.
-- Sans gain depuis V89 : ouverture 2 654 → 2 669 ms (`duel.py`, 9 passages), écran Progression 94 → 120 / 99 → 104 ms (bruit important).
+- Passages automatiques terminés le 25/12. Revue complète du 01/01 à la demande de Francois (fonctions, ergonomie, fluidité, mouvement), sur `main` 3859411 (V118, Android 1.0.35).
+- Dernière version de `main` contrôlée : 3859411 (V118). Les corrections du 28/12 y sont (arrivées en V110) : la liste ci-dessous repart de zéro.
+- 01/01, `gestes.py` V118 → branche, 3 passages, sombre / clair, ms jusqu'à l'image : aucun geste ralenti au-delà du bruit, sauf l'écran Progression (62 → 85 / 57 → 96) parce qu'il n'est plus vide : il s'ouvre sur 28 jours avec ses graphiques au lieu de 7 jours à zéro.
+- 01/01, images pendant les animations (processeur ralenti 4×) : changement d'étape d'un volet 20-26 images avant et après, pas d'image de plus perdue.
+- Bilan V89 → 25/12 : démarrer 309 → 119 / 336 → 144 · historique 160 → 96 / 188 → 110 · déplier une séance 141 → 48 / 144 → 42 · réduire 163 → 72 / 150 → 76 · + 250 ml 89 → 65 / 104 → 46 · cocher 114 → 77 / 91 → 86 · menu 107 → 87 / 94 → 83. Ouverture inchangée (2,65 s).
 
 ## Corrections en attente de l'accord de Francois
-- 28/12 · Menu : toutes les pages visibles sans glisser (12 au lieu de 7), un toucher ouvre au lieu de deux, entraînement en premier, icônes toutes différentes.
-- 28/12 · Mes programmes : tous les noms affichés sous la carte, au lieu de « ‹ 1 / 5 › ».
-- 28/12 · Panneaux : croix de fermeture partout où il n'y avait aucun bouton pour sortir.
-- 28/12 · Séance en cours : « Changer l'ordre » et « Ajouter un exercice » toujours visibles dans « Toute la séance » (l'ordre ne se changeait que par appui long) ; numéro de série dessiné comme un bouton ; aide = point d'interrogation ; options regroupées, « biset » partout.
-- 28/12 · Modifier une séance : « Enregistrer » toujours visible ; sortie par mégarde rattrapable (« Reprendre »).
-- 28/12 · Objectifs : bouton « + Saisir » au lieu de « à saisir » ; planning coach : « Annuler » discret.
-- 28/12 · Démarrer une séance : la V109 le ramenait de 94 à 146 ms (ajustement d'écran calculé pendant l'écran de départ) ; revenu à 94 ms, ajustement identique ensuite.
+Bug
+- 01/01 · Coach : « ← Athlètes » en haut d'une fiche ne faisait rien (erreur `a[p] is not iterable`, déjà dans V118) : réparé.
+Mouvement (`css119`, `js119`, `morph119`)
+- 01/01 · Volets à étapes (Ajouter, séances toutes faites…) : le volet disparaissait puis revenait à chaque étape ; il reste en place, change de hauteur et le contenu glisse dans le sens du parcours.
+- 01/01 · Onglets, périodes, réglages à choix, barre du bas : la pastille glisse de l'ancien choix au nouveau.
+- 01/01 · Historique : les séances suivantes glissent quand on en déplie ou replie une.
+- 01/01 · Séance : la barre de repos monte du bas, reflet sur la série validée ; cercles d'objectifs et semaine partent de l'ancienne valeur.
+Ergonomie
+- 01/01 · Eau : + 250, + 500, + 750 ml d'un toucher, cercle, − 250 ml, saisie du total en option. Avant : taper des millilitres au clavier dans un volet vide aux deux tiers.
+- 01/01 · Sommeil : − / + par 15 minutes, maintenir pour aller vite, « Effacer ». Pas et calories : même en-tête.
+- 01/01 · Menu « … » d'un exercice : tuiles avec icônes sur deux colonnes, tout tient sans défiler ; mêmes icônes dans les options d'une série.
+- 01/01 · Progression, Bilan du mois, Sommeil/poids/calories : s'ouvrent sur une période ou une mesure qui contient des données, tant que rien n'a été choisi.
+- 01/01 · Aperçu d'une séance toute faite : deux boutons côte à côte sur un pied opaque (la liste passait derrière). Créer un programme : croix, retour, interrupteur.
+- 01/01 · Tuiles seules sur leur ligne (Cardio, Bilans, Partage) : toute la largeur. « Mode seul / Avec coach » retiré des pages où il ne disait rien (gardé sur Objectifs avec un coach).
+- 01/01 · Interrupteurs éteints visibles en sombre ; écart de poids en couleur neutre ; zones de toucher agrandies (biset, « 6 exercices », « Voir tout »).
+- 01/01 · Coach : un seul bouton principal par écran, envoyer un programme = une liste ; volets et menu bleu nuit au lieu de noir.
+- 01/01 · Ordinateur : séance en cours plus large, photo sur toute la fenêtre ; menu clair sans bande au milieu ; les 7 groupes d'exercices sur une ligne.
+- 01/01 · Anglais : trois options de menu restaient en français.
+Vitesse
+- 01/01 · Nombres formatés avec un seul formateur gardé (comme les dates) : environ 5 ms de script en moins sur Progression (processeur ralenti 4×).
 - `index.html` à la racine (version sans compte) n'est pas régénéré ici : passer `outils/sans_compte.py` à la mise en ligne.
 
 ## Décisions de Francois
@@ -30,7 +43,7 @@ Branche `agent-controle`. Rien ici n'est en ligne tant que Francois n'a pas donn
 1. Écran Progression : seul écran sans gain depuis le 22/12.
 2. Changement d'écran : ≈ 40 ms de style pour 240-300 éléments neufs ; seconde passe à l'arrivée des lignes de l'historique (`content-visibility`).
 3. Cocher une série : ≈ 100 ms de style et mise en page en plusieurs passes. Remplacer la mise en page forcée de `toast()` par une lecture d'opacité : essayé, aucun gain mesuré.
-4. Ordinateur, athlète : séance en cours et menu encore en colonne étroite ; fenêtres du coach noires au lieu de bleu nuit.
+4. Ordinateur, athlète : « Toute la séance » pourrait rester ouverte à gauche de l'exercice en cours ; menu encore en colonne au centre.
 5. Anglais : fenêtres côté coach non passées en revue ; `messages.py` liste les messages, `anglais.py` les écrans.
 6. Page « WhatsApp » encore dans le code côté athlète (`goto50('contact')`), sans bouton pour y aller : à retirer du code un jour.
 7. Flous : à mesurer sur un vrai téléphone avant d'y toucher.
@@ -47,6 +60,7 @@ Branche `agent-controle`. Rien ici n'est en ligne tant que Francois n'a pas donn
 ## Essayé, sans gain mesuré (annulé)
 - Attendre la fin de lecture de la page avant le premier affichage ; poser le grain sur deux éléments au lieu de toute la page ; une image d'attente de moins avant le fondu.
 - Menu : figer l'écran caché après l'animation, seul (≈ 10 ms) ; le gain n'arrive qu'en retirant aussi `pointer-events` de `.inMenu33` (fait le 23/12 21 h).
+- 01/01 · Progression, réglages, profil : blocs sous l'écran dessinés à l'image suivante (`content-visibility`) : aucun gain sur 11 tours alternés, annulé.
 - Ouverture : code principal dans des fichiers séparés (≈ −0,1 s, trop risqué pour ce gain) ; tous les flous retirés (rien) ; bas de l'accueil dessiné à l'approche (rien).
 
 - Éclater les règles `:is(…)` du dernier composant en sélecteurs simples (68 règles) : aucun gain mesurable.
@@ -70,6 +84,7 @@ Branche `agent-controle`. Rien ici n'est en ligne tant que Francois n'a pas donn
 - « Message de Camille » sur presque toutes les photos : le banc recréait un message à chaque lecture (corrigé le 24/12 21 h).
 
 ## Zones contrôlées en plus
+- 01/01 : tous les boutons de tous les écrans et volets touchés un par un (`touches.py` : 128 + 183 + 150 côté athlète, 162 côté coach), 1 erreur trouvée et réparée ; mouvement image par image (`film.py`) ; écrans ajoutés depuis V112 (`premier.py`) ; 3 456 combinaisons de séances toutes faites (aucun exercice manquant ni en double) ; volets modifiés en anglais. Reste : lecture d'une playlist enregistrée, clavier côté coach.
 - 28/12 : ergonomie. Aucun défilement horizontal caché dans les écrans à 390 et 360 px. Gestes sans équivalent visible : tous ont maintenant un bouton (glisser une série = « Supprimer la série » en touchant son numéro ; appui long = « Drop »).
 - 25/12 20 h 38 : écran de départ image par image, messages courts (validé, record, annuler), animation d'ouverture, page de connexion (390, 360, 1 280 px, deux thèmes : rien à signaler), temps d'ouverture des panneaux (`panneaux.py`), messages en anglais (`messages.py`). Reste : lecture d'une playlist enregistrée, clavier côté coach.
 - 25/12 12 h : toute l'appli en anglais (athlète, coach, séance, bilan de l'année) avec le nouvel outil `anglais.py` ; interrupteurs dans les deux thèmes ; position de l'accueil après une séance réduite. Reste : lecture d'une playlist enregistrée, clavier côté coach.
@@ -90,3 +105,4 @@ Branche `agent-controle`. Rien ici n'est en ligne tant que Francois n'a pas donn
 - 25/12 12 h : main dba9f9b (V105), 260 écrans, 5 corrections dont 3 de vitesse. Défauts : 7 types, inchangé ; aucun écran français modifié. Séance complète et accueil réaffiché vérifiés dans les deux thèmes, aucune erreur. Le banc gagne `anglais.py` et `repetes.py`.
 - 25/12 20 h 38 (dernier) : main c525839 (V107), 260 écrans, 5 corrections dont 2 de vitesse. Défauts : 7 types, inchangé ; aucun autre écran modifié. Séance complète, écran de départ passé d'un toucher et accueil réaffiché vérifiés dans les deux thèmes, aucune erreur. Le banc gagne `demarrer.py`, `panneaux.py` et `messages.py`.
 - 28/12 (demande de Francois, ergonomie) : main e3a3114 (V108), 260 écrans, défauts inchangés (7 types), seuls les écrans visés bougent. Menu : ouverture 46 → 38 / 77 → 66 ms. Séance complète et menu vérifiés dans les deux thèmes, aucune erreur.
+- 01/01 (demande de Francois, revue complète) : main 3859411 (V118). @@BILAN@@ Le banc gagne `premier.py`, `touches.py` et `film.py`.
