@@ -6223,6 +6223,17 @@ function sheetIn33(el,swap){
  if(!swap)play33($('#modal'),[{opacity:.25},{opacity:1}],160);
  enter33(el,0,swap?7:28,swap?177:245,0,swap ? .52 : .32)
 }
+/* Changement d'étape : le panneau reste en place, seule sa hauteur glisse ; le contenu entre du côté où l'on va. */
+let way119=1,still119=false;
+document.addEventListener('click',e=>{const b=e.target.closest?.('button,a');way119=b&&(/^(Retour|Back)$/.test(b.getAttribute('aria-label')||'')||/^(Retour|Back|Annuler|Cancel)$/.test(b.textContent.trim()))?-1:1},true);
+function morph119(sh,h0){
+ const h1=sh.offsetHeight,still=still119;still119=false;
+ movement33.get(sh)?.cancel();
+ if(Math.abs(h1-h0)>1)play33(sh,[{height:h0+'px',overflow:'hidden'},{height:h1+'px',overflow:'hidden'}],still?210:270);
+ if(still)return;
+ const list=[...sh.children].filter(e=>e.offsetHeight&&!e.matches('.x110,.grab,.sh-grab')).slice(0,16);
+ for(const e of list)play33(e,[{opacity:.12,transform:'translate3d('+way119*22+'px,0,0)'},{opacity:1,transform:'none'}],250)
+}
 let progEx=null,openSess=null;
 
 function storeStatus(){return navigator.onLine?'<span data-net32 class="dot on"></span>':'<span data-net32 class="dot" title="Hors ligne"></span>'}
@@ -9635,7 +9646,7 @@ function cross110(sh){
 }
 (()=>{const om=openModal,cm=closeModal,od=openDrawer,cd=closeDrawer,ow=openWorkout,cw=closeWorkout,owr=openWrapped,cwr=closeWrapped;
   let lastClose=0;
-  openModal=function(){const was=$('#modal').classList.contains('open');const sh=$('#sheet');sh.classList.remove('sh-up','sh-swap','c110');const r=om.apply(this,arguments);cross110(sh);const swap=was||Date.now()-lastClose<260;sh.classList.add(swap?'sh-swap':'sh-up');sheetIn33(sh,swap);if(!was)ovPush('modal');return r};
+  openModal=function(){const was=$('#modal').classList.contains('open');const sh=$('#sheet'),swap=was||Date.now()-lastClose<260,h0=swap&&sh.firstChild&&!sh.classList.contains('full')&&!reduced()?sh.offsetHeight:0;sh.classList.remove('sh-up','sh-swap','c110');const r=om.apply(this,arguments);cross110(sh);sh.classList.add(swap?'sh-swap':'sh-up');h0&&!sh.classList.contains('full')?morph119(sh,h0):sheetIn33(sh,swap);if(!was)ovPush('modal');return r};
   closeModal=function(){const was=$('#modal').classList.contains('open');const r=cm.apply(this,arguments);if(was){lastClose=Date.now();ovDone('modal')}return r};
   openDrawer=function(){const r=od.apply(this,arguments);ovPush('drawer');return r};
   closeDrawer=function(){const was=$('#drawer').classList.contains('open');const r=cd.apply(this,arguments);if(was)ovDone('drawer');return r};
@@ -13274,7 +13285,7 @@ function add117(step='',arg){
  else if(step==='voir'){const s=session117(arg,P);html=head(s.name,'pretes')+`<p class="in117">${s.sub} · ${s.items.length} ${t('exercices','exercises')} · ~${min117(s.items)} min</p><div class="dt117">${rows117(s.items)}</div><div class="ft117"><button class="btn pri block" data-to="garder">${t('Ajouter à','Add to')} « ${plan} »</button>${S.active?'':`<button class="btn block" data-to="faire">${t('La faire maintenant','Do it now')}</button>`}</div>`}
  openModal(`<div class="ad117" data-step="${step||'choix'}">${html}</div>`,sh=>{
   sh.onclick=e=>{const b=e.target.closest('[data-to],[data-set]');if(!b)return;const d=b.dataset
-   if(d.set){S.settings[d.set]=d.set==='dur117'?+d.v:d.v;Store.saveMeta();const y=sh.scrollTop;add117('pretes');sh.scrollTop=y;return}
+   if(d.set){S.settings[d.set]=d.set==='dur117'?+d.v:d.v;Store.saveMeta();const y=sh.scrollTop;still119=true;add117('pretes');sh.scrollTop=y;return}
    const to=d.to
    if(to==='x')return closeModal()
    if(to==='vide'){closeModal();return editRoutine(null)}
@@ -13462,4 +13473,75 @@ html:root[data-skin] body #sheet .op117.main{background:var(--ac)!important;colo
 #first115 .bas .f-rc{display:none!important}#first115 .bas .f-pn{font-size:24px}
 @media(max-width:350px){#sheet .sg117 button{font-size:12px;padding:0 3px}#sheet .hd117 h3{font-size:19px}}
 </style>
+<style id="css119">
+/* Mouvement (1er janvier) : tout est en transform et opacity, rien ne bouge si le téléphone demande moins d'animations. */
+.gl119{position:absolute;z-index:-1;pointer-events:none;box-sizing:border-box;margin:0!important;padding:0!important}
+@media(prefers-reduced-motion:no-preference){
+ html[data-skin] body #rest.open{animation:rest119 .36s cubic-bezier(.22,.9,.24,1)}
+ html[data-skin] #workout .srow.done.pop{position:relative;overflow:hidden}
+ html[data-skin] #workout .srow.done.pop::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(100deg,transparent 28%,#ffffff52 50%,transparent 72%);transform:translateX(100%);animation:sweep119 .52s cubic-bezier(.3,.1,.25,1) .04s}
+}
+@keyframes rest119{from{transform:translate3d(0,120%,0);opacity:.2}}
+@keyframes sweep119{to{transform:translateX(-100%)}}
+</style>
+<script id="js119">
+/* Pastille de sélection : elle glisse de l'ancien choix au nouveau (barre du bas, onglets, périodes, réglages à choix). */
+(()=>{
+ const isOn=e=>e.matches('.on,[aria-pressed=true],[aria-selected=true],[aria-checked=true]')
+ const only=P=>{const l=[...P.children].filter(e=>!e.classList.contains('gl119')&&isOn(e));return l.length===1?l[0]:null}
+ const sig=P=>P.id?'#'+CSS.escape(P.id):P.tagName.toLowerCase()+(P.classList[0]?'.'+CSS.escape(P.classList[0]):'')
+ const box=(e,P)=>{const in_=e.offsetParent===P;return {x:e.offsetLeft-(in_?0:P.offsetLeft+P.clientLeft),y:e.offsetTop-(in_?0:P.offsetTop+P.clientTop),w:e.offsetWidth,h:e.offsetHeight}}
+ const DUR=300,EASE='cubic-bezier(.3,1.12,.4,1)'
+ let busy=null
+ function glide(P,from,to,ink){
+  const s=getComputedStyle(to),bg=s.backgroundColor,im=s.backgroundImage
+  if(im==='none'&&/rgba\(.*, 0\)|transparent/.test(bg))return
+  const g=document.createElement('i'),pos=getComputedStyle(P).position,keep=[]
+  g.className='gl119';g.setAttribute('aria-hidden','true')
+  g.style.cssText=`background-color:${bg};background-image:${im};border:${s.borderTopWidth} solid ${s.borderTopColor};border-radius:${s.borderRadius};box-shadow:${s.boxShadow}`
+  const set=(e,k,v)=>{keep.push([e,k,e.style.getPropertyValue(k),e.style.getPropertyPriority(k)]);e.style.setProperty(k,v,'important')}
+  if(pos==='static')set(P,'position','relative')
+  set(P,'isolation','isolate')
+  const b=box(to,P);Object.assign(g.style,{left:b.x+'px',top:b.y+'px',width:b.w+'px',height:b.h+'px'})
+  for(const [k,v] of [['transition','none'],['background','none'],['box-shadow','none'],['border-color','transparent']])set(to,k,v)
+  P.prepend(g)
+  const same=Math.abs(from.w-b.w)<2,a=g.animate(same?[{transform:`translate3d(${from.x-b.x}px,0,0)`},{transform:'none'}]:[{transform:`translate3d(${from.x-b.x}px,0,0)`,width:from.w+'px'},{transform:'none',width:b.w+'px'}],{duration:DUR,easing:EASE})
+  /* la couleur du texte suit la pastille ; par transition, car ces couleurs sont en !important dans les thèmes */
+  const was=P.children[from.k+1],tint=(e,a,t)=>{if(!e||!a)return;const c=getComputedStyle(e).color;if(a===c)return;if(e!==to)set(e,'transition','none');set(e,'color',a);void e.offsetWidth;e.style.setProperty('transition','color '+t,'important');e.style.setProperty('color',c,'important')}
+  if(was!==to)tint(was,from.ink,'.1s ease-out');tint(to,ink,'.11s ease-in .03s')
+  const end=()=>{if(busy!==end)return;busy=null;g.remove();for(const [e,k,v,p] of keep.reverse())if(k!=='transition')v?e.style.setProperty(k,v,p):e.style.removeProperty(k)
+   requestAnimationFrame(()=>{for(const [e,k,v,p] of keep)if(k==='transition')v?e.style.setProperty(k,v,p):e.style.removeProperty(k)})}
+  busy=end;a.onfinish=end;a.oncancel=end
+ }
+ document.addEventListener('click',e=>{
+  const b=e.target.closest?.('button,a');if(!b||reduced()||document.hidden)return
+  const P=b.parentElement;if(!P||P.children.length<2||P.children.length>9||isOn(b))return
+  const on=only(P);if(!on||!/^(A|BUTTON)$/.test(on.tagName))return
+  busy?.()
+  const from={...box(on,P),k:[...P.children].indexOf(on),ink:getComputedStyle(on).color},at=box(b,P);if(Math.abs(from.y-at.y)>3||!from.w)return
+  const k=[...P.children].indexOf(b),S=sig(P),n=P.id?0:[...document.querySelectorAll(S)].indexOf(P),ink=getComputedStyle(b).color
+  let left=14;const look=()=>{
+   const Q=P.isConnected?P:document.querySelectorAll(S)[n],q=Q&&only(Q)
+   if(q&&[...Q.children].indexOf(q)===k)return glide(Q,from,q,ink)
+   if(--left>0&&!(Q&&!q))requestAnimationFrame(look)}
+  requestAnimationFrame(look)
+ },true)
+})();
+/* Cercles et semaine : ils partent de l'ancienne valeur au lieu de sauter. */
+(()=>{
+ const rings=()=>new Map([...document.querySelectorAll('#app .ob115 button,#app .hl-ring')].map((e,i)=>[i+(e.className||''),e.querySelector('circle[stroke-dasharray]')?.getAttribute('stroke-dasharray')||'0 999']))
+ const old=window.setLog62
+ window.setLog62=function(){
+  const a=reduced()?null:rings(),r=old.apply(this,arguments)
+  if(a)[...document.querySelectorAll('#app .ob115 button,#app .hl-ring')].forEach((e,i)=>{const c=e.querySelector('circle[stroke-dasharray]'),v=a.get(i+(e.className||''));if(!c||v==null||v===c.getAttribute('stroke-dasharray'))return
+   c.animate([{strokeDasharray:v},{strokeDasharray:c.getAttribute('stroke-dasharray')}],{duration:620,easing:'cubic-bezier(.22,.9,.24,1)'})
+   e.querySelector('b')?.animate([{transform:'scale(1.16)'},{transform:'none'}],{duration:380,easing:'cubic-bezier(.3,1.3,.4,1)'})})
+  return r
+ }
+ let done=null
+ const paint=render
+ render=function(){const r=paint.apply(this,arguments);if(view==='seance'){const l=document.querySelectorAll('#app .seg115 i.on');if(done!=null&&l.length>done)for(const e of [...l].slice(done)){e.style.transformOrigin='left';e.animate([{transform:'scaleX(0)'},{transform:'none'}],{duration:reduced()?0:550,delay:150,fill:'backwards',easing:'cubic-bezier(.22,.9,.24,1)'}).onfinish=()=>{e.style.transformOrigin='';if(!e.getAttribute('style'))e.removeAttribute('style')}};done=l.length}return r}
+ for(const k in paint)render[k]=paint[k]
+})();
+</script>
 </body></html>
