@@ -134,7 +134,7 @@ html[data-skin=gympt] #ilLoad .il-prof i{background:linear-gradient(135deg,#7064
 </style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>REPUSH · V128</title>
+<title>REPUSH · V129</title>
 <meta name="theme-color" content="#050505">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -6172,6 +6172,7 @@ let dismiss34=null;
 function launch33(fresh){
  const panel=$('#workout');
  if(document.hidden)return;
+ panel.classList.remove('net128');
  if(!fresh){enter33(panel,0,9,175,0,.2);return}
  const a=S.active;
  if(!a||a.past)return;
@@ -6192,6 +6193,9 @@ function launch33(fresh){
  for(const logo of document.querySelectorAll('#rpIntro .rp-arm,#rpIntro .rp-name'))q('.logo34').append(logo.cloneNode(true));
  const title=q('.title34');title.textContent=name;
  const quiet=reduced()||!stage.animate;
+ /* V129 : départ depuis un panneau — la séance est opaque tout de suite, l'accueil ne réapparaît jamais entre les deux. Même photo : elle reste en place et s'assombrit. */
+ const md=$('#modal'),net=md.matches('.open,.leaving'),fond=net&&$('#sheet.qs-sheet .qs-photo'),suite=!!fond&&fond.dataset.ex37===q('.photo34')?.dataset.ex37;
+ panel.classList.toggle('net128',net);if(suite)md.classList.remove('leaving');
  const duration=quiet?480:note?2100:1480;
  let timer,hold=[];
  function free(){if(!launch33.hold)return;for(const el of hold)el.style.contentVisibility='';hold=[];launch33.hold=false;reach32();window.fit109?.()}
@@ -6237,8 +6241,9 @@ function launch33(fresh){
  if(quiet)return;
  const anim=(el,frames,ms,delay=0,easing=ease33)=>el?.animate(frames,{duration:ms,delay,fill:'both',easing});
  const rise=(el,dy,ms,delay)=>anim(el,[{opacity:0,transform:'translateY('+dy+'px)'},{opacity:1,transform:'none'}],ms,delay);
- enter33(panel,0,0,200,0,.1);
- anim(q('.photo34'),[{opacity:0},{opacity:.66}],duration,0,'cubic-bezier(.15,.55,.3,1)');
+ if(!net)enter33(panel,0,0,110,0,.1);
+ if(suite){const p=q('.photo34'),f=getComputedStyle(p).filter;anim(p,[{opacity:1,filter:f.replace(/\(.*?\)/,'('+(skin32()==='gympt'?1:0)+')')},{opacity:.66,filter:f}],520,0,'ease-out');anim(q('.wash34'),[{opacity:0},{opacity:1}],380,0,'ease-out')}
+ else anim(q('.photo34'),[{opacity:0},{opacity:.66}],duration,0,'cubic-bezier(.15,.55,.3,1)');
  rise(q('.logo34'),-10,395,35);window.flex33?.(q('.rp-arm'));
  stage.querySelectorAll('.go34 b span').forEach((el,k)=>rise(el,19,285,70+k*36));
  stage.querySelectorAll('.go34 i').forEach((el,k)=>{el.style.transformOrigin=k?'left':'right';anim(el,[{transform:'scaleX(0)'},{transform:'scaleX(1)'}],425,275)});
@@ -13989,6 +13994,12 @@ html.theme-cercle,html.theme-cercle *{transition:none!important}
 html[data-skin=gympt] #app .head62>a{color:#123f96!important}
 html[data-skin=gympt] #app .sectionbar>button{color:#0c2c6e!important}
 html[data-skin=gympt] #app .days40>:is(span,button:disabled){opacity:.78!important}
+/* V129 · Départ de séance : pas de transparence entre deux photos identiques */
+html:root[data-skin] body #workout#workout.net128{animation:none!important}
+html:root[data-skin] body #modal#modal:has(#sheet.qs-sheet){animation:none!important;opacity:1}
+html:root[data-skin] body #modal#modal.open #sheet#sheet.qs-sheet{animation:none!important}
+html:root[data-skin] body #modal#modal.leaving #sheet#sheet.qs-sheet{animation:qs129 .165s cubic-bezier(.5,0,.9,.6) both!important}
+@keyframes qs129{to{transform:translate3d(0,100%,0)}}
 </style>
 <style id="css126">
 /* ===== V126 · Barre du bas : l'encoche et le rond glissent d'un onglet à l'autre, l'icône quittée retombe, la nouvelle remonte. Tout en translations. ===== */
@@ -14265,6 +14276,8 @@ window.openModal=openModal=function(){
  const deja=q('#modal').classList.contains('open'),r=ouvre.apply(this,arguments),v=vise;vise=null
  if(calme())return r
  const sh=q('#sheet'),h=H()
+ /* Panneau « Démarrer » : il monte d'un bloc, opaque, photo déjà à sa taille. Rien ne se voit en transparence derrière. */
+ if(!deja&&sh.classList.contains('qs-sheet')){const m=q('#modal');const net=()=>{movement33.get(m)?.cancel();movement33.get(sh)?.cancel()};net();queueMicrotask(net);joue(sh,[{transform:'translate3d(0,100%,0)'},{transform:'none'}],{duration:460,easing:S3.easing})}
  if(!deja){const L=morceaux(sh,[],4,16).filter(m=>m[1].top<h+60&&!m[0].matches('.grip,.grab,.frame37,.rs-hero,.stage37'));L.forEach(([e],i)=>entre(e,{y:20,s:.985,d:50+Math.min(i,11)*26,r:S2}));lettres(qa('h1,h2,h3',sh).find(t=>t.getBoundingClientRect().height),60)}
  if(v&&performance.now()-v.at<900)requestAnimationFrame(()=>vole(v,sh))
  setTimeout(()=>{if(sh.isConnected&&q('#modal.open'))vivant(sh,60)},30)
@@ -14304,8 +14317,8 @@ addEventListener('change',ev=>{const s=ev.target;if(!s.matches?.('select')||![..
  ev.stopImmediatePropagation();const b=s.getBoundingClientRect();ouvreTheme(b.left+b.width/2,b.top+b.height/2,()=>s.dispatchEvent(new Event('change',{bubbles:true})))},true)
 addEventListener('click',ev=>{const b=ev.target.closest?.('#skinPick,[data-skin57]');if(!b||passe||calme()||!document.startViewTransition||b.getAttribute('aria-pressed')==='true')return
  ev.stopImmediatePropagation();ev.preventDefault();const {x,y}=ev.isTrusted?{x:ev.clientX,y:ev.clientY}:dernier;ouvreTheme(x,y,()=>b.click())},true)
-/* première image */
-requestAnimationFrame(()=>{try{const p=q('#app .mc49')||q('#app .page33');if(p&&!q('#first115')&&!q('#workout.open')&&!calme())cascade(p);avant=view+'|'+(ONG.includes(view)?rang():'')+'|'+sousPage();av=view;ar=rang();ap=sousPage()}catch{}})
+/* première image : sous le rideau, rien ne bouge */
+requestAnimationFrame(()=>{try{avant=view+'|'+(ONG.includes(view)?rang():'')+'|'+sousPage();av=view;ar=rang();ap=sousPage()}catch{}})
 })();
 </script>
 <script id="js126">
