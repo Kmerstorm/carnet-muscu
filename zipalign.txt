@@ -1,0 +1,3 @@
+69143704 res/zw.9.png (OK)
+69145260 resources.arsc (OK)
+Verification successful
