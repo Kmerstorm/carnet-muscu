@@ -6,7 +6,7 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));sys.argv+=['--sort
 import controle as c
 from playwright.sync_api import sync_playwright
 TXT="""()=>{const o=new Set(),w=document.createTreeWalker(document.body,4);while(w.nextNode()){const p=w.currentNode.parentElement,t=w.currentNode.data.trim();if(!t||p.closest('script,style,textarea,[data-usertext]')||!p.checkVisibility())continue;o.add(t)}for(const e of document.querySelectorAll('[placeholder],[aria-label]'))if(e.checkVisibility())for(const k of ['placeholder','aria-label'])if(e.getAttribute(k))o.add('@'+e.getAttribute(k));return [...o]}"""
-GESTES=["openDrawer()","closeDrawer();location.hash='seance'","document.querySelector('#nav [data-a=navSeance]').click()","document.querySelector('.qs-go').click()","document.querySelector('#workout [data-w=menu]')?.click()","closeModal();startRest(90);restBig(true)","stopRest();closeWorkout();openWrapped()",*["wrGo(WR.i+1)"]*7]
+GESTES=["openDrawer()","closeDrawer();location.hash='seance'","document.querySelector('#app [data-a=navSeance]').click()","document.querySelector('.qs-go').click()","document.querySelector('#workout [data-w=menu]')?.click()","closeModal();startRest(90);restBig(true)","stopRest();closeWorkout();openWrapped()",*["wrGo(WR.i+1)"]*7]
 Z={'fr':set(),'en':set()}
 with sync_playwright() as pw:
   nav=pw.chromium.launch(args=['--no-sandbox']);port=c.servir()

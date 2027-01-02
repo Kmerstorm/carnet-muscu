@@ -33,7 +33,7 @@
  let last=null
  const paint=()=>{const root=document.documentElement,b=document.getElementById('boot78')
   const dark=b?!b.classList.contains('light'):root.dataset.skin?root.dataset.skin!=='gympt':localStorage.getItem('look76')!=='light'&&!root.classList.contains('light')&&!document.body?.classList.contains('light')
-  if(dark!==last){last=dark;app('theme',{dark})}}
+  if(dark!==last){last=dark;let start=dark;try{start=localStorage.getItem('look76')!=='light'}catch{}app('theme',{dark,start})}}
  const start=()=>{paint();new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['data-skin','class']});new MutationObserver(paint).observe(document.body,{childList:true,attributes:true,attributeFilter:['class']})}
  document.body?start():document.addEventListener('DOMContentLoaded',start)
 })();

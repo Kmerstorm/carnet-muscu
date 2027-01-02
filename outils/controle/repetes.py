@@ -15,7 +15,7 @@ with sync_playwright() as pw:
   for peau in('core','gympt'):
     P=[]
     for d in D:
-      p=c.ouvrir(nav,srv(d),'athlete',peau,frein=4);p.wait_for_timeout(2500);p.evaluate("document.querySelector('#nav [data-a=navSeance]').click()");p.wait_for_timeout(1200);p.evaluate("document.querySelector('.qs-go').click()");p.wait_for_timeout(5500);P.append((d,p))
+      p=c.ouvrir(nav,srv(d),'athlete',peau,frein=4);p.wait_for_timeout(2500);p.evaluate("document.querySelector('#app [data-a=navSeance]').click()");p.wait_for_timeout(1200);p.evaluate("document.querySelector('.qs-go').click()");p.wait_for_timeout(5500);P.append((d,p))
     G=[('cocher',"document.querySelector('#workout .chk').click()",900),('réduire',"document.querySelector('#workout [data-w=min]').click()",800),('eau +250',"document.querySelector('#app .ob62-btn').click()",800),('rouvrir',"openWorkout()",800),('décocher',"document.querySelector('#workout .chk').click()",800)]
     for i in range(N):
       for d,p in (P if i%2 else P[::-1]):

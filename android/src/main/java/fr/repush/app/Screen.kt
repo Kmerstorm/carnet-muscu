@@ -10,9 +10,11 @@ import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.provider.Settings
 import android.util.Base64
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.view.WindowManager
 import android.webkit.*
 import android.widget.FrameLayout
@@ -38,6 +40,8 @@ class Screen : ComponentActivity() {
     private var picker: ValueCallback<Array<Uri>>? = null
     private var pending: ByteArray? = null
     private var crashes = 0
+    private var day = false
+    private var drawn = false
 
     private val pick = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         picker?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(r.resultCode, r.data)); picker = null
@@ -56,16 +60,19 @@ class Screen : ComponentActivity() {
     private fun inside(url: String?) = url != null && url.startsWith(HOME) && !url.contains("/../")
 
     override fun onCreate(b: Bundle?) {
+        day = getSharedPreferences("logo", MODE_PRIVATE).getBoolean("day", false)
+        if (day) setTheme(R.style.RepushDay)
         enableEdgeToEdge()
         super.onCreate(b)
         current = WeakReference(this)
-        frame = FrameLayout(this).apply { setBackgroundColor(NIGHT) }
+        frame = FrameLayout(this).apply { setBackgroundColor(if (day) DAY else NIGHT) }
         setContentView(frame)
         ViewCompat.setOnApplyWindowInsetsListener(frame) { v, i ->
             val s = i.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime())
             v.setPadding(s.left, s.top, s.right, s.bottom); WindowInsetsCompat.CONSUMED
         }
-        theme(true)
+        theme(!day)
+        hold()
         health = Health(this)
         billing = Billing(this)
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -109,6 +116,24 @@ class Screen : ComponentActivity() {
         super.onDestroy()
     }
 
+    /** L'écran d'ouverture d'Android reste en place jusqu'à la première image de la page (0,8 s au plus) : pas de vide entre les deux. */
+    private fun hold() {
+        val until = SystemClock.uptimeMillis() + 800
+        frame.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                if (!drawn && page != null && SystemClock.uptimeMillis() < until) { frame.postInvalidateDelayed(16); return false }
+                frame.viewTreeObserver.removeOnPreDrawListener(this); return true
+            }
+        })
+    }
+
+    /** Thème du prochain lancement : Android ouvre l'appli directement dans la bonne couleur. */
+    private fun remember(light: Boolean) {
+        val p = getSharedPreferences("logo", MODE_PRIVATE)
+        if (p.getBoolean("day", false) != light) p.edit().putBoolean("day", light).apply()
+        if (Build.VERSION.SDK_INT >= 31) try { splashScreen.setSplashScreenTheme(if (light) R.style.RepushDay else R.style.Repush) } catch (_: Exception) {}
+    }
+
     private fun theme(dark: Boolean) {
         val c = if (dark) NIGHT else DAY
         frame.setBackgroundColor(c); page?.setBackgroundColor(c)
@@ -134,7 +159,7 @@ class Screen : ComponentActivity() {
         page = w
         if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) WebView.setWebContentsDebuggingEnabled(true)
         frame.addView(w, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        w.setBackgroundColor(NIGHT)
+        w.setBackgroundColor(if (day) DAY else NIGHT)
         w.overScrollMode = WebView.OVER_SCROLL_NEVER
         w.settings.apply {
             javaScriptEnabled = true; domStorageEnabled = true
@@ -145,6 +170,7 @@ class Screen : ComponentActivity() {
             userAgentString = "$userAgentString RepushAndroid75 RepushHealth76 RepushHealth78 RepushStore/${packageManager.getPackageInfo(packageName, 0).versionName}"
         }
         w.webViewClient = object : WebViewClient() {
+            override fun onPageCommitVisible(v: WebView, url: String) { drawn = true; frame.invalidate() }
             override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest) = assets84.shouldInterceptRequest(r.url)
             override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean {
                 val u = r.url
@@ -215,7 +241,7 @@ class Screen : ComponentActivity() {
             "notif" -> notifState()
             "logo" -> { val p = getSharedPreferences("logo", MODE_PRIVATE); if (q.has("light")) p.edit().putBoolean("light", q.getBoolean("light")).apply(); if (p.getBoolean("light", false)) "light" else "dark" }
             "askNotif" -> { ask(); "ok" }
-            "theme" -> { theme(q.getBoolean("dark")); "ok" }
+            "theme" -> { drawn = true; theme(q.getBoolean("dark")); if (q.has("start")) remember(!q.getBoolean("start")); "ok" }
             "awake" -> { if (q.getBoolean("on")) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); "ok" }
             "share" -> { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, q.getString("text").take(20_000)).putExtra(Intent.EXTRA_SUBJECT, q.optString("title")), null)); "ok" }
             "file" -> file(q.getString("name"), q.getString("type"), q.getString("data"))

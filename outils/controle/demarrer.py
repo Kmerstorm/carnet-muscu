@@ -16,7 +16,7 @@ with sync_playwright() as pw:
       for d in (D if i%2 else D[::-1]): # appli rouverte à chaque tour : c'est la première fois qui compte
         p=c.ouvrir(nav,Q[d],'athlete',peau,frein=4);p.wait_for_timeout(2500)
         R.setdefault((peau,'historique'),{}).setdefault(d,[]).append(p.evaluate(JS,"location.hash='historique'"))
-        p.evaluate("location.hash='seance'");p.wait_for_timeout(700);p.evaluate("document.querySelector('#nav [data-a=navSeance]').click()");p.wait_for_timeout(1200)
+        p.evaluate("location.hash='seance'");p.wait_for_timeout(700);p.evaluate("document.querySelector('#app [data-a=navSeance]').click()");p.wait_for_timeout(1200)
         R.setdefault((peau,'démarrer'),{}).setdefault(d,[]).append(p.evaluate(JS,"document.querySelector('.qs-go').click()"))
         if p.erreurs:print(p.erreurs)
         p.context.close()
