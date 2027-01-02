@@ -134,7 +134,7 @@ html[data-skin=gympt] #ilLoad .il-prof i{background:linear-gradient(135deg,#7064
 </style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>REPUSH · V129</title>
+<title>REPUSH · V130</title>
 <meta name="theme-color" content="#050505">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -14032,6 +14032,16 @@ body:has(#modal.open #sheet.qs-sheet) #nav{transition:visibility 0s .42s}
 /* ce qui flotte juste au-dessus de la barre */
 html:root[data-skin] body.mini123 #rest#rest:not(.big){bottom:calc(98px + var(--sb,0px))!important}
 body.ret125:not(.mini123) #ret125{bottom:calc(98px + var(--sb,0px))}
+
+/* V130 · Barre qui s'efface en descendant, revient en remontant */
+html:root[data-skin] body #nav#nav#nav#nav#nav{transition:translate .46s cubic-bezier(.16,1,.3,1),visibility 0s!important;translate:0 0}
+html:root[data-skin] body #nav#nav#nav#nav#nav.bas130{translate:0 calc(100% + 30px);visibility:hidden;pointer-events:none;transition:translate .3s cubic-bezier(.45,0,.75,.35),visibility 0s .3s!important}
+#nav .nvd i{transition:transform .2s cubic-bezier(.5,0,.9,.6)}#nav.bas130 .nvd i{transform:translate3d(0,26px,0) scale(.82)}
+html:root[data-skin] body :is(#rest#rest:not(.big),#ret125#ret125){transition:translate .46s cubic-bezier(.16,1,.3,1)}
+html:root[data-skin] body :is(#rest#rest:not(.big),#ret125#ret125).bas130{translate:0 74px;transition:translate .32s cubic-bezier(.4,0,.2,1)}
+html:root[data-skin] body #dock51#dock51{transition:translate .46s cubic-bezier(.16,1,.3,1)}
+html:root[data-skin]:not(.desk100) body #dock51#dock51.bas130{translate:0 calc(100% + 12px);transition:translate .3s cubic-bezier(.45,0,.75,.35)}
+@media(prefers-reduced-motion:reduce){html:root[data-skin] body :is(#nav#nav#nav#nav#nav,#rest#rest,#ret125#ret125,#dock51#dock51),#nav .nvd i{transition:none!important}}
 /* ===== V126 · Menu : la page choisie est une languette reliée au panneau par deux arrondis inversés ; elle passe d'une page à l'autre pendant qu'on fait défiler. ===== */
 #drawer#drawer#drawer{--lg:#f7f7f8;--lgt:#15161a;--pn:19%}
 html[data-skin=gympt] #drawer#drawer#drawer:not(.mode54){--lg:#2467d6;--lgt:#fff}
@@ -14378,6 +14388,17 @@ const lache=e=>{if(!dep||e.pointerId!==dep.id)return;dep=null;if(!doigt)return;c
 addEventListener('pointerup',lache,{passive:true});addEventListener('pointercancel',lache,{passive:true})
 N.addEventListener('click',e=>{if(e.detail!==126&&performance.now()-muet<350){e.preventDefault();e.stopImmediatePropagation();return}const i=B.findIndex(b=>b.contains(e.target));if(i>=0&&!document.querySelector('#modal.open'))vers(i)},true)
 forme();vers(quel(),false)
+/* V130 : en descendant, la barre glisse sous l'écran et libère la page ; dès qu'on remonte, elle revient et le rond rebondit. Ce qui flotte au-dessus suit. */
+let y0=scrollY,acc=0,cachee=false,vue=''
+const dock=()=>document.querySelector('#dock51')
+const range=oui=>{for(const e of[N,document.querySelector('#rest'),document.querySelector('#ret125'),document.documentElement.classList.contains('desk100')?null:dock()])e?.classList.toggle('bas130',oui)}
+const montre=oui=>{if(cachee!==oui)return;cachee=!oui;acc=0;range(cachee)
+ if(oui&&!reduced()&&!document.hidden){d.animate([{transform:'translate3d(0,46px,0) scale(.7)'},{transform:'none'}],{duration:620,delay:70,easing:SAUT,fill:'backwards'});B.forEach((b,k)=>{const e=ic(k),f=k===cur?ty(HAUT):'none';e.animate([{transform:k===cur?ty(HAUT+46)+' scale(.7)':ty(18)},{transform:f}],{duration:k===cur?620:440,delay:70+(k===cur?0:Math.abs(k-cur)*28),easing:k===cur?SAUT:RES,fill:'backwards'})})}}
+addEventListener('scroll',()=>{const y=Math.max(0,scrollY),e=y-y0;y0=y;if(!e)return;if(y<40){montre(true);return}if(Math.abs(e)>innerHeight*.6){acc=0;return}if(e*acc<0)acc=0;acc+=e
+ if(acc>20&&y>60){if(!cachee&&!doigt&&!document.querySelector('#modal.open,#drawer.open,#workout.open'))montre(false)}else if(acc<-12)montre(true)},{passive:true})
+N.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))montre(true)})
+/* Nouvelle page : la barre est toujours là. Même page redessinée : elle reste comme elle est. */
+const rendu=render;render=function(){const r=rendu.apply(this,arguments);try{const v=location.hash+view;if(v!==vue){vue=v;y0=Math.max(0,scrollY);montre(true)}if(cachee)range(true)}catch(e){console.warn(e)}return r};for(const k in rendu)render[k]=rendu[k]
 })();
 /* V126 : languette du menu. Elle suit la page choisie pendant le défilement et rejoint la suivante avec un ressort. */
 (()=>{
